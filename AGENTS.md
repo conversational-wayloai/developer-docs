@@ -6,7 +6,7 @@ Rules for this repository. The README covers layout, local setup, syncing, and d
 
 - Use pnpm. Node and pnpm are pinned in `.nvmrc` and `package.json` `packageManager`; do not bump either as a side effect of another change.
 - `pnpm validate` (lint, typecheck, format) before reporting a change as done. `pnpm lint` rewrites files: commit what it changed, since CI fails on any diff after it.
-- Run `pnpm build` when a change touches `scripts/`, `src/modules/llms.ts`, `next.config.mjs` or the MDX components. Those break in the static export or the post-build step, not in typecheck.
+- Run `pnpm build` when a change touches `scripts/`, `src/modules/llms.ts`, `next.config.ts` or the MDX components. Those break in the static export or the post-build step, not in typecheck.
 - New dependencies need approval before installing.
 
 ## Content
