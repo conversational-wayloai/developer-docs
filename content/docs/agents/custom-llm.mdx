@@ -1,0 +1,180 @@
+---
+title: Bring your own agent
+description: Connect an AI agent you already have, and let Waylo handle the call.
+icon: Brain
+---
+
+If you already have an AI agent, you can put it on the phone or on your website. Your agent decides what to say. Waylo answers the call, listens, speaks and hangs up.
+
+The dashboard calls this a **Custom LLM**.
+
+| | Waylo does | Your agent does |
+| --- | --- | --- |
+| Answer the call and say the greeting | ✓ | |
+| Turn speech into text | ✓ | |
+| Decide what to reply | | ✓ |
+| Say the reply in the voice you chose | ✓ | |
+
+Don't have an agent of your own? You don't need this: [create one](/agents) and pick a model.
+
+## What to ask for
+
+Ask whoever runs your agent for these:
+
+| You need | It looks like |
+| --- | --- |
+| **Endpoint URL** | `https://llm.example.com/v1` |
+| **Model name** | `my-agent` |
+| **A secret and its header name**, if the endpoint is protected | Header `authorization`, secret `Bearer 8f2c…` |
+
+You can send them this:
+
+> We're connecting our agent to Waylo Voice. It needs an OpenAI-compatible Chat Completions endpoint, with streaming, on public HTTPS. The details are in [For your developer](/agents/custom-llm#for-your-developer).
+
+## Connect it
+
+### Save the secret
+
+Skip this if there's no secret.
+
+1. Go to **Build → Credentials** and click **Credential**.
+2. Enter a **Name** you'll recognize, the **Header name** and the **Secret**. Paste the secret whole, including a word like `Bearer` if it has one.
+3. Click **Create**. The secret is never shown again.
+
+### Set the agent
+
+1. Go to **Build → Agents** and open the agent, or [create one](/agents).
+2. Edit **Model**. Under **Language model provider**, choose **Custom LLM**.
+3. Enter the **Endpoint URL** and the **Model name**. Below the URL you see the full address Waylo will call. It ends in `/chat/completions`, which Waylo adds.
+4. Choose the **Credential**, or leave **No authentication**.
+5. Set the **Greeting**, **Transcriber** and **Voice** as for any agent.
+
+The **System prompt** becomes optional. What you write is sent to your agent as instructions. Leave it empty if your agent has its own.
+
+### Try it and publish
+
+1. Click **Talk** and say something. The reply comes from your agent.
+2. Click **Publish**.
+
+To go back, choose another **Language model provider** and publish.
+
+## What works differently
+
+<Callout type="warn" title="Your agent must respect callers who say no">
+When a caller doesn't want to talk to an AI, or to be transcribed, Waylo doesn't end the call as it does for other agents. Your agent has to handle it.
+</Callout>
+
+- **Silence**: when the caller goes quiet, the agent says fixed lines in English, whatever its language.
+- **Hanging up**: add an [End call tool](/phone-calls#let-the-agent-hang-up). Your agent decides when to use it.
+- **Documents and tools**: you can attach them in Waylo. Your agent decides when to use them.
+
+## If it doesn't work
+
+| What happens | Check |
+| --- | --- |
+| It says "Sorry, I'm having trouble getting an answer right now." | Your agent failed to answer, or was too slow. After two in a row, the call ends. |
+| It says that once and the call ends | Your endpoint refused the secret, or its address is private. Check the **Credential**, its header name, and the **Endpoint URL**. |
+| The endpoint URL is refused | It must start with `https://`, be reachable from the internet, and leave out `/chat/completions`. |
+| The greeting plays, then replies are slow | Your agent takes long to start answering. Ask its developer to stream. |
+
+To see the reason, open the call in **Build → Sessions**, then **Events**, and look for a `brain_failed` event. Send its code to whoever runs your agent.
+
+## For your developer
+
+### Request
+
+Each reply is a `POST` to `<endpoint URL>/chat/completions`, in the [Chat Completions](https://platform.openai.com/docs/api-reference/chat) format.
+
+| Field | |
+| --- | --- |
+| `model` | The **Model name**. |
+| `messages` | The conversation so far. The system message has Waylo's rules for a live call, the agent's name, the system prompt if set, and the rules of its preset and tools. |
+| `stream` | Always `true`. |
+| `tools` | The agent's tools, when it has any. |
+
+`tool_choice`, `parallel_tool_calls`, `stream_options` and `reasoning_effort` can be present too.
+
+| Header | |
+| --- | --- |
+| `X-Waylo-Call-Id` | The session id. The same on every request of a call. |
+| `X-Waylo-Channel` | `voice`. |
+| `X-Waylo-Metadata` | The session's `metadata` and `endUser`, as base64url JSON. Absent when both are empty. |
+
+`metadata` and `endUser` together are limited to 4 KB of JSON; a session with more is refused with `400`. A credential can't use these header names.
+
+### Answer
+
+Answer `200` with `Content-Type: text/event-stream` and Chat Completions chunks. Send words as you have them.
+
+To use a tool attached in Waylo, stream a tool call: Waylo runs it and sends the result in the next request. Tools of your own can run on your side.
+
+When the caller interrupts, Waylo closes the request. Stop generating.
+
+| Limit | |
+| --- | --- |
+| First response headers | 10 seconds |
+| Between chunks | 10 seconds |
+| Whole reply | 60 seconds |
+| Reply size | 1 MB |
+
+### Failures
+
+A failed or empty reply isn't retried, and no Waylo model answers in its place. The call ends after two in a row, or at once for the codes marked *. A call your agent's failures end has the end reason `brain_error`.
+
+| Code | Means |
+| --- | --- |
+| `brain_unreachable` | The host didn't resolve or connect. |
+| `brain_address_blocked` * | The address is in a private network or isn't allowed. |
+| `brain_auth_rejected` * | `401` or `403`. |
+| `brain_credential_unusable` * | The credential is inactive or can't be used. |
+| `brain_not_configured` * | The session has no usable endpoint. |
+| `brain_rate_limited` | `429`. |
+| `brain_first_response_timeout` | No response headers in 10 seconds. |
+| `brain_bad_response` | Not a `200`, or not an event stream. |
+| `brain_stopped_mid_reply` | The stream broke after it started. |
+| `brain_empty_reply` | No words and no tool call. |
+| `brain_unknown` | Any other failure. |
+
+### Over the API
+
+[Update the agent](/api/reference/agents/updateAgent) with `brainUrl` and `brainModel` together, and `brainCredentialId` if there is a secret. Send all three as `null` to remove it. A key needs `agents:write`, `transcripts:read` to set the URL, and `credentials:write` to attach a credential. [Create agent](/api/reference/agents/createAgent) still requires `llmProvider` and `llmModel`; they don't write the replies.
+
+### Example server
+
+It repeats what the caller said. Replace the marked line with your agent.
+
+```js title="server.mjs"
+// Server. Node 20.6+ with Express. Run it with: node --env-file=.env server.mjs
+import express from 'express';
+
+const app = express();
+
+app.post('/v1/chat/completions', express.json({ limit: '1mb' }), (request, response) => {
+  if (request.get('authorization') !== `Bearer ${process.env.AGENT_SECRET}`) {
+    return response.status(401).end();
+  }
+
+  const { messages, model } = request.body;
+  const caller = messages.findLast(message => message.role === 'user');
+  const words = `You said: ${caller?.content ?? 'nothing yet'}`; // call your agent here
+
+  const send = (delta, finish_reason = null) => {
+    const chunk = {
+      id: `chatcmpl-${request.get('x-waylo-call-id')}`,
+      object: 'chat.completion.chunk',
+      created: Math.floor(Date.now() / 1000),
+      model,
+      choices: [{ index: 0, delta, finish_reason }],
+    };
+
+    response.write(`data: ${JSON.stringify(chunk)}\n\n`);
+  };
+
+  response.status(200).set('Content-Type', 'text/event-stream');
+  send({ role: 'assistant', content: words });
+  send({}, 'stop');
+  response.end('data: [DONE]\n\n');
+});
+
+app.listen(8080);
+```

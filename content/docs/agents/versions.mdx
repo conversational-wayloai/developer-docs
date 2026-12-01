@@ -1,0 +1,35 @@
+---
+title: Drafts and versions
+description: Try a change before callers hear it, publish it, and go back if you need to.
+icon: ClockCounterClockwise
+---
+
+You can edit an agent while it's taking calls. Your changes are saved as a draft, and callers keep hearing the published version until you publish.
+
+## Try and publish
+
+1. Edit the agent. **Draft** appears next to the version, at the top. There's no save button: it saves as you type.
+2. Click **Talk**. The test call uses the draft.
+3. Click **Publish**, look over the changes and confirm.
+
+The arrow next to **Publish** has two more options. **Quick publish** skips the review. **Discard changes…** throws the draft away, which can't be undone.
+
+<Callout type="warn" title="Some changes are live at once">
+These don't wait for you to publish: [disclosures](/phone-calls#opening-disclosure), activating or deactivating the agent, and changes to a tool or a document it uses. Saving a change to the disclosures also discards the draft.
+</Callout>
+
+## Go back
+
+1. Open **More actions → Version history**.
+2. Pick a version to see what would change.
+3. Click **Restore**.
+
+The restored version becomes a new one: going from version 5 back to 3 makes version 6. It keeps the agent's current disclosures, and leaves out documents that were deleted since.
+
+## Over the API
+
+- [Update agent](/api/reference/agents/updateAgent) is live at once, with no draft. A field you leave out keeps its value, but `runtimeConfig`, `toolIds`, `documentIds` and `destinationIds` are each replaced whole.
+- [Save draft](/api/reference/agents/saveAgentDraft) takes the `version` it is based on as `baseVersion`, and answers `409` when the agent has a newer one.
+- A draft isn't validated until you [publish](/api/reference/agents/publishAgentDraft) it. A refused publish keeps the draft.
+- Any new version deletes the draft, wherever it came from.
+- A key can't start a call on a draft. Test it in the dashboard.

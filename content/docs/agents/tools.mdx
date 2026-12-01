@@ -1,0 +1,118 @@
+---
+title: Tools
+description: Let your agent look things up, take action during a call, and hang up.
+icon: Wrench
+---
+
+Without tools, an agent can only talk. A tool lets it do something during the call: look up an order, book a table, or hang up when the conversation is over. The agent decides when to use one, from the description you write.
+
+| Type | Use it to |
+| --- | --- |
+| **API Request** | Connect one action in your own system, such as finding an order. |
+| **MCP** | Connect an MCP server, which offers many actions at once. Some software products provide one. |
+| **End call** | Let the agent hang up. Most agents need this one. |
+| **Spoken number** | Ask for the caller's phone number, read it back and save it. It doesn't check who the caller is. |
+
+**End call** and **Spoken number** need nothing else. For **API Request** and **MCP**, you need an address from whoever runs the system you connect.
+
+## How to add a tool
+
+1. Go to **Build → Tools**, click **Tool** and choose a type.
+2. Fill in the form and click **Create tool**.
+3. Open your agent, then its **Tools** tab. Click **Tool** and tick the one you made.
+4. Click **Publish**.
+
+A tool can be used by any agent in the workspace, up to 20 per agent.
+
+## Example: look up an order
+
+Your system can find an order by its number. Create an **API Request** tool:
+
+1. **Name**: `getOrder`. Letters, numbers, `_` and `-`.
+2. **Description**: "Looks up an order by its number. Use it when the caller asks about an order."
+3. **Method** and **URL**, from your developer: `GET` and `https://api.example.com/orders/{{orderNumber}}`.
+4. **Parameters**: click **Add parameter**. Name it `orderNumber` and describe it: "The order number, digits only". This is what the agent asks the caller for.
+5. **Credential**, if your system needs a secret. Create it in **Build → Credentials**. Don't put secrets in **Headers**: everyone who can see the tool can read them.
+6. **Request start**, under **Messages**: choose **Custom** and write "Let me find that order." The agent says it while it waits.
+
+The name in double braces ties the parameter to the URL. Next to the parameter, **Sent via** shows **URL**. If it shows **Not sent**, the names don't match.
+
+Create the tool, add it to the agent, and click **Talk**: "Where's my order, number 1042?"
+
+## Write a good description
+
+It's how the agent knows when to use the tool. Say what it does and when to use it.
+
+| Instead of | Write |
+| --- | --- |
+| "Order API" | "Looks up an order by its number. Use it when the caller asks about an order." |
+| "Booking" | "Books a table. Use it only after the caller confirms the day, the time and the number of people." |
+
+## Messages
+
+Some systems take a few seconds, and silence feels like a dropped call.
+
+- **Request start** is said as the tool starts. Write several, and one is picked at random.
+- **While working** is said, in order, while the tool is still running.
+
+An **End call** tool has a **Closing message** instead. The agent says it in full before it hangs up. See [Let the agent hang up](/phone-calls#let-the-agent-hang-up).
+
+## Connect an MCP server
+
+1. Create an **MCP** tool. Enter a **Name**, the **Server URL**, and a **Credential** if it needs one.
+2. Open the tool again. **Available tools** lists what the server offers.
+3. Untick what your agent shouldn't use, and save.
+
+While everything is ticked, new actions the server adds are included too.
+
+## Choose which calls use it
+
+Under **Calls**, choose **Every call**, **Web calls**, **Inbound phone calls** or **Outbound phone calls**. A test call with **Talk** is a web call, so a phone-only tool isn't used in it.
+
+## Change or turn off a tool
+
+Saving a tool changes it for every agent that has it, with no draft. To stop using it, open the tool, then **More actions → Deactivate tool**.
+
+## If it doesn't work
+
+| What happens | Check |
+| --- | --- |
+| The agent never uses it | It's on the agent's **Tools** tab, published and active. The description says when to use it. |
+| It works on the phone but not with **Talk** | **Calls** is set to phone calls. |
+| The agent uses it too early | Say in the description what must happen first. |
+| The agent says it didn't work | Open the call in **Build → Sessions**, then **Events**, and send the result to your developer. |
+
+## For your developer
+
+### What is sent
+
+- The URL is HTTPS only, and can't point to a private network.
+- `{{name}}` works in the URL, headers and static body, for a parameter or one of: `session.id`, `workspace.id`, `agent.id`, `caller.number` (empty when there is none), `now` (ISO 8601, UTC).
+- A parameter you don't reference goes in the JSON body for `POST`, `PUT` and `PATCH`. `GET` and `DELETE` have no body.
+- **Static body** is merged over the parameters.
+- Every request has an `idempotency-key` header: the id of the tool call.
+- **Timeout** is 1 to 20 seconds, 12 by default.
+
+### What the model gets back
+
+| Your server | The model gets |
+| --- | --- |
+| `2xx` | The body. |
+| `4xx` | A failure, with the status and body, so it can correct the call. |
+| Any other status | A failure, with no body. |
+| No answer, or a body over 32 KB | A failure. For `POST` and `PATCH`, that the result is unknown, because the call may have gone through. |
+
+### Verify requests
+
+[Rotate the signing secret](/api/reference/tools/rotateToolSigningSecret) to have every API Request call from the workspace signed, with the same headers as [webhooks](/phone-calls/webhooks#verify-the-signature). Calls are unsigned until you do. `GET` and `DELETE` sign an empty body.
+
+### Over the API
+
+[Create the tool](/api/reference/tools/createTool), then [assign it](/api/reference/agent-tools/assignAgentTool). Assigning changes the live agent, with no draft. [Discover](/api/reference/tools/discoverMcpTool) lists an MCP server's functions without saving anything.
+
+| To | A key needs |
+| --- | --- |
+| Create or change a tool | `tools:write` |
+| Create an API Request or MCP tool, or change its URL | Also `transcripts:read` |
+| Attach a credential, or change the configuration of a tool that has one | Also `credentials:write` |
+| Assign a tool to an agent | `agents:write` |

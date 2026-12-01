@@ -1,0 +1,58 @@
+---
+title: Transcriber, model and voice
+description: Choose how your agent hears, thinks and sounds.
+icon: Waveform
+---
+
+Every agent has three parts. A new agent comes with one of each picked for you, and they're a good place to start.
+
+<Cards className="sm:grid-cols-3">
+  <StageCard stage="transcriber" title="How it hears">Turns what the caller says into text.</StageCard>
+  <StageCard stage="model" title="How it thinks">Reads the conversation and writes the reply.</StageCard>
+  <StageCard stage="voice" title="How it sounds">Says the reply out loud.</StageCard>
+</Cards>
+
+Open the agent and click the edit button on **Transcriber**, **Model** or **Voice**. Click **Talk** to hear a change, then **Publish** to make it live.
+
+## When to change one
+
+| What you notice | Change |
+| --- | --- |
+| Callers speak another language | **Language**, under **Transcriber**. The voice must support it too. |
+| It mishears words or numbers | The **STT model**, or its options. |
+| Replies are wrong or too simple | First the prompt. Then the **Language model**. |
+| Replies take too long | A lower **Reasoning effort**, where the model has one, or another **Language model**. |
+| The tone or accent is wrong | The **Voice**. |
+
+Change one thing at a time, so you know what helped.
+
+## Language
+
+Set it under **Transcriber → Language**. It's the language the agent listens and speaks in, and an agent has one. A model or voice that can't speak it can't be picked.
+
+Write the greeting and the prompt in the same language.
+
+## Background sound
+
+Under **Voice**, **Background sound** plays for the whole call, so silence sounds like a real place.
+
+- **Default** plays a quiet office on phone calls and nothing on web calls. New agents use it.
+- **Office (Quiet)**, **Office (Busy)** and **Restaurant** play on every call.
+- **Off** plays nothing.
+
+**Background volume** is how loud it is next to the voice. **Background delay** is how long after the call starts it fades in.
+
+## Thinking sound
+
+**Thinking sound** plays typing when a reply takes longer than its **Delay**, so the caller knows the agent is working. It's off until you turn it on. Use it when your agent often looks things up.
+
+## Use your own accounts
+
+Waylo's provider accounts are used by default. To run on your own, an owner or admin adds your keys in **Integrations → Provider keys**.
+
+If you already have an AI agent that writes the replies, see [Bring your own agent](/agents/custom-llm).
+
+## Over the API
+
+- The [provider catalog](/api/reference/provider-catalog/getProviderCatalog) lists providers, models, voices and each model's options. It includes disabled entries: check each one's `status`.
+- Sounds are `backgroundAudio` and `thinkingSound` in `runtimeConfig`, which is [replaced whole](/agents/advanced#over-the-api).
