@@ -1,0 +1,90 @@
+---
+title: Advanced settings
+description: Fix timing, background noise, silence and how calls end.
+icon: SlidersHorizontal
+---
+
+The defaults suit most agents. Come here when something sounds off in a call. Open the agent and edit **Advanced**, under **More settings**.
+
+## Start from what you hear
+
+| What you hear | Try |
+| --- | --- |
+| It answers before the caller finishes | Raise the shortest [Response wait](#response-timing) |
+| It takes too long to answer | Lower the [Response wait](#response-timing) |
+| It reacts to background noise | Raise the [Speech threshold](#speech-detection) |
+| It misses quiet callers | Lower the [Speech threshold](#speech-detection) |
+| It hangs up on callers who need time | Raise the [Silence timeout](#caller-silence) or the **Check-ins** |
+| It keeps chatting after goodbye | Turn on [End on goodbye](#call-ending), and add an [End call tool](/phone-calls#let-the-agent-hang-up) |
+
+Change one setting, click **Talk**, and listen. Click **Publish** when it's better.
+
+## Response timing
+
+How long the agent waits after the caller stops talking.
+
+| Setting | Does | Default | Range |
+| --- | --- | --- | --- |
+| **Timing mode** | **Fixed** keeps the same wait. **Dynamic** adjusts it to the caller's pace. | Fixed | |
+| **Response wait** | The shortest and longest wait before it replies. | 0.3 to 1 s | 0 to 5 s |
+| **Adaptation speed** | How fast **Dynamic** adjusts. | 10% | 0 to 50% |
+
+If the transcriber is a Flux model, it sets its own timing and these aren't used.
+
+## Speech detection
+
+How the agent tells speech from noise.
+
+| Setting | Does | Default | Range |
+| --- | --- | --- | --- |
+| **Speech threshold** | Lower picks up quiet speech, and also noise. Higher ignores noise, and can miss quiet speech. | 0.5 | 0.1 to 0.9 |
+| **Minimum speech** | How long someone must talk before it counts as speech. | 0.05 s | 0 to 0.5 s |
+| **Minimum silence** | How much silence ends a stretch of speech. | 0.55 s | 0.25 to 2 s |
+
+## Caller silence
+
+What happens when the caller goes quiet. The agent checks in, and after the last check-in it says goodbye and ends the call.
+
+| Setting | Does | Default | Range |
+| --- | --- | --- | --- |
+| **Silence timeout** | How long the caller can be quiet before the agent checks in or ends the call. | 7 s | 3 to 300 s |
+| **Check-ins** | How many times it checks in. With 0 it ends the call after the silence timeout. | 2 | 0 to 10 |
+
+## Call ending
+
+What happens after the agent says its closing line. The agent needs an [End call tool](/phone-calls#let-the-agent-hang-up).
+
+| Setting | Does | Default | Range |
+| --- | --- | --- | --- |
+| **End on goodbye** | Ends the call on the caller's goodbye or a short silence, instead of chatting on. | On | |
+| **Replies after goodbye** | How many more times the agent may reply. One more means the caller is talking again, and the call goes on. | 1 | 0 to 3 |
+| **Goodbye silence** | How long both can be quiet before the call ends. | 3 s | 1 to 10 s |
+
+## Caller declines AI or transcription
+
+What the agent says when a caller doesn't want to talk to an AI, or doesn't want to be recorded or transcribed. The call then ends, and nothing said after that is kept.
+
+The default is "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye." It's in English: choose **Custom** and write your own if the agent speaks another language.
+
+An agent with a [Custom LLM](/agents/custom-llm#what-works-differently) doesn't use it.
+
+## Timezone
+
+The timezone the agent uses for the date and time. It's the workspace's unless you choose another.
+
+## Over the API
+
+These settings are in `runtimeConfig`, in milliseconds, except `objectionClosingLine` and `timezone`, which are on the agent.
+
+<Callout type="warn" title="runtimeConfig is replaced whole">
+A setting you leave out goes back to its default, and the background sound goes off. [Get the agent](/api/reference/agents/getAgent) first and send back everything you want to keep.
+</Callout>
+
+Two groups have no field in the dashboard:
+
+| Field | Does | Default | Range |
+| --- | --- | --- | --- |
+| `interruption.minWords` | Words the caller must say before the agent stops talking. Above 0, a one-word answer said over the agent gets no reply. | 0 | 0 to 2 |
+| `interruption.minSpeechMs` | How long the caller must speak before sound alone stops the agent. | 500 | 0 to 2000 |
+| `noiseSuppression.telephony` | Filter background noise on phone calls. It can make a crowd harder to transcribe. | `false` | |
+| `noiseSuppression.web` | Filter background noise on web calls. Browsers already do. | `false` | |

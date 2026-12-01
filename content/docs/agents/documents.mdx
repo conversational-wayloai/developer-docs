@@ -1,0 +1,48 @@
+---
+title: Documents
+description: Give your agent files to search when a caller asks a question.
+icon: Files
+---
+
+Upload a menu, a price list or your policies, and the agent searches them when a caller asks. You don't have to copy them into the prompt.
+
+## Prompt or document?
+
+| Put in the prompt | Put in a document |
+| --- | --- |
+| Who the agent is and how it speaks | Long or detailed material |
+| What every call needs: hours, address | What only some callers ask about |
+| Rules it must always follow | Reference: menus, policies, product details |
+
+## How to add a document
+
+1. Go to **Build → Documents**, click **Document** and choose a file.
+2. Click **Upload** and wait until its status is **Ready**.
+3. Open your agent and edit **Documents**, under **More settings**. Pick the file.
+4. Click **Talk** and ask something that only the file answers.
+5. Click **Publish**.
+
+Files can be PDF, Word (`.docx`, `.doc`), Markdown (`.md`) or text (`.txt`), up to 5 MB each. An agent can have 100.
+
+## Tips
+
+- Use files with real text. A scanned page is a picture, and the agent can't read it.
+- Use clear headings, and keep related facts together.
+- Remove what is out of date. The agent can't tell which of two answers is right.
+
+## Update or remove a document
+
+A file can't be replaced. Upload the new one, pick it on the agent in place of the old one, and publish.
+
+## If the agent doesn't find the answer
+
+| Check | |
+| --- | --- |
+| **The status** | **Uploaded** and **Processing** mean wait. **Failed** means the file couldn't be read: try another format. |
+| **The agent** | The document is under **Documents**, and published. |
+| **The document** | It's active. |
+| **The text** | The answer is written there, in words close to the ones callers use. |
+
+## Over the API
+
+[Upload](/api/reference/documents/uploadDocument) the file, [get](/api/reference/documents/getDocument) it until `status` is `ready`, then [assign](/api/reference/agent-documents/assignAgentDocument) it. Assigning changes the live agent, with no draft. [Search documents](/api/reference/documents/searchDocuments) shows the passages nearest to a question, across the whole workspace.

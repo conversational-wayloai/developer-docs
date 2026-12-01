@@ -16,7 +16,8 @@ Rules for this repository. The README covers layout, local setup, syncing, and d
 - Link pages by their route (`/api/scopes`, `/api/api-keys#create-a-key`), never by file path or `.md`. The llms output rewrites page links to the Markdown copies.
 - Write the API origin as `{{API_URL}}`, inside code, inline code or a link URL. The build fills it in per environment; a placeholder left anywhere in the output fails the build. Never hard-code an API host.
 - A component used as JSX in content defines its Markdown form in `src/components/MdxComponents.tsx`. Without one, the `.md` copies and llms files show raw JSX.
-- The readers are external developers. Never link to or describe the private repositories (`application`, `client-sdk-web`) or internal infrastructure.
+- The readers are external. Never link to or describe the private repositories (`application`, `client-sdk-web`) or internal infrastructure.
+- `agents/` is for the person setting up an agent in the dashboard, who may not be technical: dashboard steps in the dashboard's labels, and when to change a setting before what it does. No code or API field names in the body; API details go in a closing section. The API, Web SDK and MCP server pages are for developers.
 - Prettier does not format `content/`: it only supports MDX v1.
 
 ## Generated files

@@ -1,0 +1,97 @@
+---
+title: Create an agent
+description: Give your agent a name, a greeting and instructions, then talk to it.
+icon: Plus
+---
+
+An agent is who your callers talk to. You tell it who it is, what it knows and how to speak, and it holds the conversation. It can answer a [phone number](/phone-numbers) or a [button on your website](/get-started/web-calls).
+
+## Create it
+
+1. Go to **Build → Agents** and click **Agent**.
+2. Enter a **Name**. It's what the agent calls itself.
+3. Enter a **Greeting**: the first thing callers hear.
+4. Write the **System prompt**: your instructions to the agent. See [Write the prompt](#write-the-prompt).
+5. Keep the **Transcriber**, **Model** and **Voice** picked for you. You can [change them](/agents/speech-and-model) later.
+6. Click **Create agent**.
+
+The agent is live and active right away. Nobody can reach it until you put it on a number or a website.
+
+## Try it
+
+Click **Talk** and allow the microphone. You're now on a call with your agent. Click **End** to hang up.
+
+Listen for three things: does it greet you as you want, does it answer correctly, and does it know when to stop? Change the prompt and talk to it again. Your changes are [saved as a draft](/agents/versions) until you click **Publish**.
+
+## Write the prompt
+
+Write it the way you'd brief a new employee. A good prompt says:
+
+- **Who it is**: the role and the business.
+- **How it speaks**: formal or relaxed, brief or chatty, words your customers use.
+- **What it knows**: hours, address, prices, policies. Put long material in [documents](/agents/documents).
+- **What it should get done**: what a good call ends with.
+- **What to stay away from**: topics it shouldn't discuss, and what to say instead.
+
+Here's one you can adapt:
+
+```md
+You are Robin, the receptionist at Example Dental, a dental clinic.
+
+## How you speak
+- Warm and calm. Many callers are nervous.
+- One or two sentences at a time. Ask one question at a time.
+
+## What you know
+- Open Monday to Friday, 8 am to 5 pm. Closed on weekends.
+- 120 Main Street, second floor. Free parking behind the building.
+- A first visit takes about one hour. Bring an ID and an insurance card.
+- New patients are welcome.
+
+## What to do
+- Answer questions about the clinic.
+- If you don't know, say so, and suggest calling during opening hours.
+
+## What not to do
+- Don't give medical advice. For severe pain or bleeding, tell the caller to contact emergency services.
+- Don't quote prices. Say the front desk can give an estimate.
+```
+
+Only promise what the agent can do. Without a [tool](/agents/tools) that books appointments, it can talk about booking but can't book.
+
+## Presets
+
+A preset gives the agent a job that Waylo already knows how to do, on top of your prompt. Choose one under **Preset**, or leave **None**.
+
+| Preset | Choose it to |
+| --- | --- |
+| **Catalog Order Assistant** | Take orders from your product catalog. It finds the products, reads the order back and places it. You need a catalog first, in **Commerce → Catalogs**. |
+| **Item Capture Assistant** | Write down what the caller asks for, with no catalog, and send it to you after the call. After you create the agent, choose where it goes under **Destinations**. |
+
+## Put it to work
+
+- **On the phone**: [get a number](/phone-numbers) and assign the agent to it.
+- **On your website**: ask your developer to follow [Web Calls](/get-started/web-calls).
+
+If the law or your policy asks for a notice at the start of a call, add a [disclosure](/phone-calls#opening-disclosure).
+
+## Turn it off
+
+Open the agent, then **More actions → Deactivate agent**. It stops answering right away. Its settings and past calls are kept, and you can activate it again.
+
+## Next
+
+<Cards>
+  <Card title="Transcriber, model and voice" href="/agents/speech-and-model" description="How the agent hears, thinks and sounds." />
+  <Card title="Bring your own agent" href="/agents/custom-llm" description="Already have an AI agent? Put it on the phone." />
+  <Card title="Tools" href="/agents/tools" description="Let the agent look things up, and hang up." />
+  <Card title="Documents" href="/agents/documents" description="Files the agent searches for answers." />
+  <Card title="Advanced settings" href="/agents/advanced" description="Fix timing, noise and how calls end." />
+  <Card title="Drafts and versions" href="/agents/versions" description="Try changes safely, and go back." />
+</Cards>
+
+## Over the API
+
+- [Create agent](/api/reference/agents/createAgent) needs every provider, model and voice. Take them from the [provider catalog](/api/reference/provider-catalog/getProviderCatalog).
+- Documents and tools can't be set on create. Attach them after.
+- The greeting and the prompt can contain `{{calling_for}}` and `{{company}}`. Fill them per call with `variables` in [create web session](/api/reference/sessions/createWebSession). No other names are accepted.
