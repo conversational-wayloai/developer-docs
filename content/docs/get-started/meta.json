@@ -3,5 +3,5 @@
   "description": "What Waylo Voice is, and where to start",
   "icon": "Rocket",
   "defaultOpen": true,
-  "pages": ["index", "web-calls"]
+  "pages": ["index", "phone-calls", "web-calls"]
 }

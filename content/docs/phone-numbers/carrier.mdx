@@ -1,0 +1,20 @@
+---
+title: Your carrier
+description: Put an agent on a number you already have at Twilio.
+icon: Plugs
+---
+
+Twilio is the supported carrier.
+
+1. Go to **Integrations → Telephony** and connect Twilio with your **Account SID** and a Standard **API Key SID** and **API Key Secret** from the United States (US1) region. The secret is stored encrypted and never shown again.
+2. Go to **Build → Phone numbers → Phone number → Import a Twilio number**. Pick the connection and the number, and [assign an agent](/phone-numbers#assign-an-agent).
+
+<Callout type="warn" title="Importing replaces the number's routing">
+Waylo moves the number off any trunk it was on. Retire it in Waylo and it goes back to its own voice configuration at Twilio.
+</Callout>
+
+Importing a number over the API: [import phone number](/api/reference/phone-numbers/importPhoneNumber).
+
+## Retire a number
+
+An imported number is retired, not released, and can be restored. Open it, then **More actions → Retire number**.

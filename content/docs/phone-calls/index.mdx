@@ -1,0 +1,91 @@
+---
+title: Calls
+description: How an agent answers, what it says first, how it hangs up, and what to check when a call goes wrong.
+icon: PhoneIncoming
+---
+
+When someone calls a number, Waylo starts a session with the number's agent. The agent speaks first, the caller talks, and the session ends when either side hangs up.
+
+## Answering
+
+A call is answered when the number is active, is assigned to an active agent in an active workspace, and your organization can start a session. Otherwise it is refused and no session is created.
+
+### Opening disclosure
+
+A disclosure is a fixed text the agent says in full before anything else. Set it on the agent, in **Disclosures**. An agent can carry 5.
+
+- An inbound call plays the disclosure chosen under **Plays on inbound, web and test calls**. Choose **None** to play none.
+- Over the API, mark one `default: true`, or every one `false` to play none. A single disclosure with no mark plays.
+- A call that plays no disclosure starts with the greeting.
+- Disclosures apply to the live agent when you save. They aren't part of the draft or of publishing. Saving a change discards the agent's unpublished draft.
+- A version's text can't change once it is saved. Give new text a new version.
+
+If the disclosure can't be spoken in full, the call ends as `disclosure_failed`. Set disclosures over the API with [update agent](/api/reference/agents/updateAgent).
+
+### Let the agent hang up
+
+Add an **End call** tool to the agent, so it can end the call itself:
+
+1. Go to **Build → Tools**, create an **End call** tool and set its closing message, or keep the default.
+2. Open the agent, then its **Tools** tab, and add the tool. Click **Publish**.
+
+The agent says one closing message, always in full. If the caller asks for something or is still talking after it, the conversation goes on; otherwise the call ends.
+
+### Decide per call
+
+A workspace can ask your server before it answers. Set `inboundDecision` with [update workspace](/api/reference/workspaces/updateWorkspace): an HTTPS address and a credential to present there. A key needs `workspaces:write` and `credentials:write`.
+
+Waylo sends a `POST` before it answers. `callId` is the same on every request about one call. The caller's number is never sent: you get its last four digits and, for each do-not-call key the workspace holds, an HMAC of it. When the caller ID is withheld or isn't a full international number, `fromAddressLast4` is `null` and `callerHmacs` is empty.
+
+```json
+{
+  "workspaceId": "…",
+  "phoneNumberId": "…",
+  "callId": "CA…",
+  "fromAddressLast4": "4567",
+  "callerHmacs": [{ "kid": 1, "hmac": "…" }]
+}
+```
+
+Answer within 3 seconds with one of:
+
+```json
+{ "action": "answer" }
+```
+
+```json
+{ "action": "answer", "agentId": "…" }
+```
+
+```json
+{ "action": "reject", "reason": "…" }
+```
+
+A named agent must be active and in the number's workspace. Anything else, including a timeout, an error status or an unreachable server, refuses the call.
+
+<Callout type="warn" title="A wrong address refuses every call">
+An address that can't be reached, or that points to a private network, makes every call on the workspace go unanswered. Clear `inboundDecision` with `null` to answer again.
+</Callout>
+
+## Read what happened
+
+Open the call in **Build → Sessions**, or [get the session](/api/reference/sessions/getSession). It has:
+
+- **Status**: `pending`, `active`, `completed` or `failed`.
+- **End reason**: why it ended, for example `caller_hangup`, `caller_goodbye`, `caller_inactive` (no answer to the check-ins), `agent_end`, `max_duration` or `disclosure_failed`.
+- **Transcripts**: what was said. A key needs `transcripts:read`.
+- **Events**: what the agent and its tools did.
+
+Calls are transcribed, not recorded. A transcript is kept at most 7 days, or fewer if your organization or workspace sets 1 to 7 days; then it is deleted, unless the session is under a [legal hold](/api/reference/transcripts/setLegalHold). [Webhooks](/phone-calls/webhooks) send it to your server as the call happens.
+
+## If a call isn't answered
+
+A refused call creates no session, so there is nothing to see in **Sessions**. Check in this order:
+
+- **Every call goes unanswered**: the number has no active agent, or it isn't active. Open it in **Build → Phone numbers** and [assign an agent](/phone-numbers#assign-an-agent).
+- **Payment due on the number**: a renewal is unpaid. [Top up](/phone-numbers/billing#credit).
+- **It stopped answering with a prepaid organization**: the balance doesn't cover another call, or too many calls are live at once.
+- **It stopped after you set `inboundDecision`**: your server refused, timed out or couldn't be reached.
+- **An imported number rings somewhere else**: check that it is attached. Its status shows a reason when it failed.
+- **The agent answers but says nothing first**: check the agent's greeting and which disclosure is chosen.
+- **The agent won't hang up**: attach an [End call tool](#let-the-agent-hang-up).
