@@ -1,0 +1,7 @@
+{
+  "title": "Phone calls",
+  "description": "How agents handle a phone call",
+  "icon": "Phone",
+  "defaultOpen": true,
+  "pages": ["index", "webhooks"]
+}

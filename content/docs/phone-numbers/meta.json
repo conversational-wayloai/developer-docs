@@ -1,0 +1,7 @@
+{
+  "title": "Phone numbers",
+  "description": "Numbers your agents answer",
+  "icon": "Hash",
+  "defaultOpen": true,
+  "pages": ["index", "billing", "carrier"]
+}

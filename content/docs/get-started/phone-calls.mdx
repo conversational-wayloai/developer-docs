@@ -1,0 +1,73 @@
+---
+title: Your first phone call
+description: Put an agent on a phone number, call it and read the transcript. About 10 minutes.
+icon: Lightning
+---
+
+You create an agent, get a phone number and call it from your own phone. Your agent answers, and the transcript is there when you hang up.
+
+## Before you start
+
+- Owner or admin access to the organization in the Waylo dashboard.
+- A phone to call with.
+- If your organization is prepaid, credit for the number's first month and for the call. See [credit](/phone-numbers/billing#credit).
+
+<Steps>
+<Step>
+
+### Create an agent
+
+In the Waylo dashboard:
+
+1. Go to **Build → Agents** and create an agent. Give it a name, a prompt and a greeting.
+2. Click **Create agent**. The agent is live and active, so a number can use it right away.
+
+When you change it later, click **Publish** to put the change live.
+
+A greeting is what the caller hears first, unless a [disclosure](/phone-calls#opening-disclosure) plays.
+
+</Step>
+<Step>
+
+### Get a number
+
+1. Go to **Build → Phone numbers**, click **Phone number** and choose **Get a number**.
+2. Enter an **Area code**, then pick a **Phone number** from the list. Each shows its place and monthly price.
+3. Under **Routing**, pick your **Agent**.
+4. Click **Get number**.
+
+<Callout type="warn" title="Buying charges your organization">
+The first month is charged now and each month after, until you release the number. A release can't be undone.
+</Callout>
+
+No **Get a number** in the menu means your environment doesn't sell numbers, or you're not an owner or admin. Use a number from [your own carrier](/phone-numbers/carrier) instead.
+
+</Step>
+<Step>
+
+### Call it
+
+Call the number from your phone. The agent answers and greets you.
+
+</Step>
+<Step>
+
+### Read the transcript
+
+1. Go to **Build → Sessions** and open the newest one.
+2. Open **Transcripts** for what was said, and **Events** for what happened during the call.
+
+</Step>
+</Steps>
+
+## If it doesn't work
+
+- **The line is busy or the call drops at once**: the agent isn't active, the number has no agent, or the call was refused. See [why a call isn't answered](/phone-calls#if-a-call-isnt-answered).
+- **The number is not active**: open it in **Build → Phone numbers**. A failed number shows why.
+- **No numbers for sale**: try a nearby area code.
+
+## Next steps
+
+- [Phone numbers](/phone-numbers): carriers, renewals and credit
+- [Calls](/phone-calls): disclosures, hanging up, reading what happened
+- [Webhooks](/phone-calls/webhooks): call events sent to your server

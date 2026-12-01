@@ -1,0 +1,33 @@
+---
+title: Buy a number
+description: Buy a phone number, assign an agent to it, and release it.
+icon: ShoppingCart
+---
+
+```sh
+curl "{{API_URL}}/phone-numbers/available?areaCode=415" \
+  -H "Authorization: Bearer $WAYLO_API_KEY"
+```
+
+A number belongs to a workspace and is answered by the agent assigned to it. You buy it from Waylo, or [import one from your own carrier account](/phone-numbers/carrier). See [Billing](/phone-numbers/billing) for what it costs.
+
+## How to buy
+
+In the dashboard: **Build → Phone numbers → Phone number → Get a number**. Over the API:
+
+1. [Search](/api/reference/phone-numbers/searchAvailablePhoneNumbers) by area code. The answer has the monthly price your organization pays.
+2. [Purchase](/api/reference/phone-numbers/purchasePhoneNumber) one, with the workspace and, if you like, the agent.
+
+Numbers are US local numbers with voice and SMS. Only organization owners and admins buy and release numbers. A key needs `managed_numbers:read` to search and `managed_numbers:write` to buy or release, plus `phone_numbers:write` to name an agent. See [Scopes](/api/scopes).
+
+Buying may not be available in your environment: [purchase settings](/api/reference/phone-numbers/getPhoneNumberPurchaseSettings) answer `enabled: false`, and search and purchase answer `503`.
+
+A purchase answers with the number, `active` or `failed`. A failed one carries a `statusReason`: [provision](/api/reference/phone-numbers/provisionPhoneNumber) it to try again. If you lost the answer, send the same request again: it returns the number you already bought.
+
+## Assign an agent
+
+Open the number in **Build → Phone numbers** and change the **Agent** under **Routing**, or [update the number](/api/reference/phone-numbers/updatePhoneNumber). Calls that start after the change use the new agent.
+
+## Release a number
+
+Open the number, then **More actions → Release number**, or [release](/api/reference/phone-numbers/releasePhoneNumber) it. It stops taking calls and can't be restored. An imported number is [retired](/phone-numbers/carrier#retire-a-number) instead, and can be restored.

@@ -1,0 +1,21 @@
+---
+title: Billing
+description: What a number costs, how it renews, and where credit is bought.
+icon: CreditCard
+---
+
+## Cost and renewal
+
+A bought number costs its monthly price: the first month when you buy it, then one month at each renewal. A number you import is billed by your carrier.
+
+If your organization is prepaid and a renewal takes the balance below zero:
+
+1. The number is **held** and shows **Payment due**. Its calls are refused while the balance is short.
+2. Top up and calls work again on the next call. The **Payment due** label can take up to an hour to clear.
+3. Still unpaid at the next renewal, the number is **released**: it goes back to the carrier, and anyone may buy it. The unpaid month stays on your balance.
+
+A purchase is refused with `402 PAYMENT_REQUIRED` (`insufficient_balance`) when a prepaid balance doesn't cover the first month.
+
+## Credit
+
+The organization's owner buys credit with **Buy credits** in the sidebar, or on the **Billing** page. Calls and numbers are charged against it when the organization is prepaid. See [errors](/api#errors) for the refusals.
