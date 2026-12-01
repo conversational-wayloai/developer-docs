@@ -52,6 +52,14 @@ A credential's secret is sent wherever its tool or destination points. So a key 
 
 Removing a credential needs nothing extra.
 
+## Caller words
+
+A tool, a destination and a custom LLM are sent what callers say. So a key needs `transcripts:read`, besides the operation's own scope, to:
+
+- create an API Request or MCP tool, or change its URL;
+- create a destination, or change its URL;
+- set or change the URL of an agent's custom LLM.
+
 ## Operations with no scope
 
 `GET /presets` and `GET /provider-catalog` take any key: they list what agents can run on, not your data.
