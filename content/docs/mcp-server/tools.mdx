@@ -16,14 +16,14 @@ A call that runs past 30 seconds returns an error. For anything other than a rea
 
 ## Which tools an agent sees
 
-- **Signed in as a person:** every tool below. A tool still fails if your role doesn't allow it.
+- **Signed in as a person:** every tool below, except those with **Role** "Not available". A tool still fails if your role doesn't allow it.
 - **With an API key:** only the tools the key's [scopes](/api/scopes) allow. A tool that needs two scopes needs both. A workspace key sees no organization-level tools.
 
 A tool the agent doesn't see answers `Unknown tool` and does nothing.
 
 ## Not available as tools
 
-Operations an API key can call are tools, except creating, rotating and revoking keys, and uploading and downloading document files. A person who signed in also gets a few more: reads, and asking to switch organization. These are never tools:
+Operations an API key can call are tools, except creating, rotating and revoking keys, and uploading and downloading document files. A person who signed in also gets a few more: reads, asking to switch organization, and reading what was decided on a request. These are never tools:
 
 - Signing in and out, and changes to your own account.
 - Creating, rotating and revoking API keys.
@@ -44,6 +44,6 @@ It returns `id`, `approvalUrl`, `organizationName` and `expiresAt`. The agent mu
 
 ## All tools
 
-**Role** is the least role a person needs. **API key** is the scope a key needs; "Not available" means only a person who signed in gets the tool.
+**Role** is the least role a person needs; "Not available" means only an API key gets the tool. **API key** is the scope a key needs; "Not available" means only a person who signed in gets the tool.
 
 <McpTools />

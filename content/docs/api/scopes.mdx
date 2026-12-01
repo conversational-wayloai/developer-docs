@@ -6,7 +6,7 @@ icon: ShieldCheck
 
 A key's **Access** is **Standard** or **Scoped**. You choose it when you [create the key](/api/api-keys#create-a-key), and it can't be changed later: create a new key instead. A rotation keeps it.
 
-- **Standard** holds every scope, including scopes added to Waylo later, except a few that only a Scoped key holds, and only when it names them: `transcripts:hold`, `call_policy:write`, `sessions:purge`, `workspaces:purge`, `api_keys:read` and `api_keys:write`.
+- **Standard** holds every scope, including scopes added to Waylo later, except a few that only a Scoped key holds, and only when it names them: `transcripts:hold`, `call_policy:write`, `calls:write`, `sessions:intervene`, `sessions:purge`, `workspaces:purge`, `api_keys:read`, `api_keys:write`, `managed_numbers:write`, `business_profile:read`, `business_profile:write` and `billing:read`. Only the organization's owner can put `billing:read` on a key.
 - **Scoped** holds only the access you set per resource: **None**, **Read** or **Write**. **Write** includes **Read**.
 
 Each operation in the [reference](/api/reference) names the scope it needs on its **Access** line, for example `API key sessions:write`. A key without it gets `403 FORBIDDEN`.
@@ -20,7 +20,8 @@ Workspace resources belong to one workspace:
 | Resource | Scopes | Covers |
 | --- | --- | --- |
 | Agents | `agents:read`, `agents:write` | Agents, drafts and versions. Listing an agent's tools or documents also needs `tools:read` or `documents:read`. |
-| Sessions | `sessions:read`, `sessions:write` | Calls, their events, items and deliveries. `sessions:write` starts web calls. |
+| Sessions | `sessions:read`, `sessions:write` | Calls, their events, items and deliveries. `sessions:write` starts web calls. `sessions:intervene` listens in on a live call and takes it over, where Waylo has enabled it. |
+| Calls | `calls:write` | Placing outbound calls. |
 | Transcripts | `transcripts:read` | What was said on each call. |
 | Orders | `orders:read` | Orders captured on calls. |
 | Catalogs | `catalogs:read`, `catalogs:write` | Catalogs and their items. |
@@ -35,6 +36,9 @@ Organization resources belong to the whole organization:
 | Resource | Scopes | Covers |
 | --- | --- | --- |
 | Telephony | `telephony:read`, `telephony:write` | Carrier connections. |
+| Managed numbers | `managed_numbers:read`, `managed_numbers:write` | Numbers bought from Waylo: search, buy and release. |
+| Business profile | `business_profile:read`, `business_profile:write` | The organization's legal identity for caller ID. |
+| Billing | `billing:read` | The balance and what the organization was charged. |
 | Provider keys | `provider_keys:read`, `provider_keys:write` | Your keys for AI providers. |
 | Workspaces | `workspaces:read`, `workspaces:write` | Workspaces in the organization. |
 | Stats | `stats:read` | Organization counts. |

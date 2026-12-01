@@ -43,13 +43,15 @@ Every error has the same shape:
 }
 ```
 
-`details` is present only on `VALIDATION_FAILED`, one entry per failed field.
+`details` is present only on `VALIDATION_FAILED`, one entry per failed field. `reason` is present on `PAYMENT_REQUIRED` and `BLOCKED_DESTINATION`.
 
 | Code | Status | Means |
 | --- | --- | --- |
 | `VALIDATION_FAILED` | 400 | The request is malformed or a field is invalid. |
 | `UNAUTHORIZED` | 401 | The key is missing, invalid, expired or revoked. |
+| `PAYMENT_REQUIRED` | 402 | A prepaid organization can't start a call or buy a number. `reason` is `insufficient_balance`, or `live_call_limit` when too many calls are live. |
 | `FORBIDDEN` | 403 | The key lacks the scope, or the operation does not accept a key. |
+| `BLOCKED_DESTINATION` | 403 | The number can't be called. `reason` is `country`, `premium`, `emergency`, `do_not_call`, `calling_hours` or `unpriced`. |
 | `NOT_FOUND` | 404 | The resource does not exist, or the key cannot reach it. |
 | `CONFLICT` | 409 | The request conflicts with the resource's current state. |
 | `WORKSPACE_DISABLED` | 409 | The workspace is disabled. Its resources can still be read, not changed. |

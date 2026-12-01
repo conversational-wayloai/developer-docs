@@ -18,7 +18,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 git -C "$API_REPO" show "$API_REF:packages/api/openapi.json" > "$tmp/openapi.json"
 # The MCP server's tools are the key-callable operations, minus file transfer and key management,
-# plus a person's own tools; the MCP tools page reads all three lists.
+# plus a person's own tools; KEY_ONLY marks those no person gets. The MCP tools page reads all four lists.
 # shellcheck disable=SC2016 # `${name}` is a JS template literal, not shell.
 git -C "$API_REPO" show "$API_REF:packages/api/src/modules/mcp/mcp-tools.service.ts" | node -e '
 const source = require("node:fs").readFileSync(0, "utf8");
@@ -31,6 +31,7 @@ const lists = {
   personTools: list("PERSON_TOOLS"),
   fileTransfer: list("FILE_TRANSFER"),
   keyManagement: list("KEY_MANAGEMENT"),
+  keyOnly: list("KEY_ONLY"),
 };
 process.stdout.write(JSON.stringify(lists, null, 2) + "\n");
 ' > "$tmp/mcp-tools.json"
