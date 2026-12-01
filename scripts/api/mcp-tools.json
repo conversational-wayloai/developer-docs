@@ -1,5 +1,6 @@
 {
   "personTools": [
+    "getApprovalRequest",
     "getCurrentUser",
     "getTenantMe",
     "getUser",
@@ -17,5 +18,9 @@
     "createApiKey",
     "revokeApiKey",
     "rotateApiKey"
+  ],
+  "keyOnly": [
+    "joinSession",
+    "setSessionTakeover"
   ]
 }
