@@ -80,8 +80,14 @@ jobs:
             --content-type "text/plain; charset=utf-8"
           aws s3 cp out/api/search "s3://$DOCS_BUCKET/api/search" --content-type "application/json"
           aws cloudfront create-invalidation --distribution-id "$DOCS_DISTRIBUTION_ID" --paths "/*"
-      # Smoke test: a script in the docs repo requests every page in out/ on the
-      # live host. The script is provided separately by the repo owner; wire it
-      # up here once it lands.
-      # - name: Smoke test live host
-      #   run: ./scripts/smoke-test.sh
+      # Fails the run unless the live host answers 200, e.g. a 403 from a bucket or alias mismatch.
+      - name: Check live host returns 200
+        env:
+          DOCS_URL: ${{ vars.DOCS_URL }}
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 10 "$DOCS_URL")
+          if [[ "$code" != 200 ]]; then
+            echo "::error::$DOCS_URL returned HTTP $code, expected 200."
+            exit 1
+          fi
+          echo "$DOCS_URL returned HTTP 200."
