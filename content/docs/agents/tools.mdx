@@ -32,7 +32,7 @@ Your system can find an order by its number. Create an **API Request** tool:
 2. **Description**: "Looks up an order by its number. Use it when the caller asks about an order."
 3. **Method** and **URL**, from your developer: `GET` and `https://api.example.com/orders/{{orderNumber}}`.
 4. **Parameters**: click **Add parameter**. Name it `orderNumber` and describe it: "The order number, digits only". This is what the agent asks the caller for.
-5. **Credential**, if your system needs a secret. Create it in **Build → Credentials**. Don't put secrets in **Headers**: everyone who can see the tool can read them.
+5. **Credential**, if your system needs a secret. See [Credentials](/integrations/credentials). Don't put secrets in **Headers**: everyone who can see the tool can read them.
 6. **Request start**, under **Messages**: choose **Custom** and write "Let me find that order." The agent says it while it waits.
 
 The name in double braces ties the parameter to the URL. Next to the parameter, **Sent via** shows **URL**. If it shows **Not sent**, the names don't match.
