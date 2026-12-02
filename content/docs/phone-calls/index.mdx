@@ -69,12 +69,9 @@ An address that can't be reached, or that points to a private network, makes eve
 
 ## Read what happened
 
-Open the call in **Build → Sessions**, or [get the session](/api/reference/sessions/getSession). It has:
+Open the call in **Build → Sessions**: its transcript, why it ended and what the agent did. See [Review calls](/monitoring).
 
-- **Status**: `pending`, `active`, `completed` or `failed`.
-- **End reason**: why it ended, for example `caller_hangup`, `caller_goodbye`, `caller_inactive` (no answer to the check-ins), `agent_end`, `max_duration` or `disclosure_failed`.
-- **Transcripts**: what was said. A key needs `transcripts:read`.
-- **Events**: what the agent and its tools did.
+Over the API, [get the session](/api/reference/sessions/getSession). Its `endReason` is a code, such as `caller_hangup`, `caller_goodbye` or `caller_inactive`. A key needs `transcripts:read` for what was said.
 
 Calls are transcribed, not recorded. A transcript is kept at most 7 days, or fewer if your organization or workspace sets 1 to 7 days; then it is deleted, unless the session is under a [legal hold](/api/reference/transcripts/setLegalHold). [Webhooks](/phone-calls/webhooks) send it to your server as the call happens.
 

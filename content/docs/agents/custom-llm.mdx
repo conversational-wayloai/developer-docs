@@ -77,7 +77,7 @@ When a caller doesn't want to talk to an AI, or to be transcribed, Waylo doesn't
 | The endpoint URL is refused | It must start with `https://`, be reachable from the internet, and leave out `/chat/completions`. |
 | The greeting plays, then replies are slow | Your agent takes long to start answering. Ask its developer to stream. |
 
-To see the reason, open the call in **Build → Sessions**, then **Events**, and look for a `brain_failed` event. Send its code to whoever runs your agent.
+To see why, open the call in [Build → Sessions](/monitoring), then **Events**. Look for **Custom LLM reply failed** and the reason under it, such as **Credential rejected** or **Too slow**. Send that reason to whoever runs your agent.
 
 ## For your developer
 
@@ -121,19 +121,19 @@ When the caller interrupts, Waylo closes the request. Stop generating.
 
 A failed or empty reply isn't retried, and no Waylo model answers in its place. The call ends after two in a row, or at once for the codes marked *. A call your agent's failures end has the end reason `brain_error`.
 
-| Code | Means |
-| --- | --- |
-| `brain_unreachable` | The host didn't resolve or connect. |
-| `brain_address_blocked` * | The address is in a private network or isn't allowed. |
-| `brain_auth_rejected` * | `401` or `403`. |
-| `brain_credential_unusable` * | The credential is inactive or can't be used. |
-| `brain_not_configured` * | The session has no usable endpoint. |
-| `brain_rate_limited` | `429`. |
-| `brain_first_response_timeout` | No response headers in 10 seconds. |
-| `brain_bad_response` | Not a `200`, or not an event stream. |
-| `brain_stopped_mid_reply` | The stream broke after it started. |
-| `brain_empty_reply` | No words and no tool call. |
-| `brain_unknown` | Any other failure. |
+| Code | Dashboard | Means |
+| --- | --- | --- |
+| `brain_unreachable` | Cannot connect | The host didn't resolve or connect. |
+| `brain_address_blocked` * | Address not allowed | The address is in a private network or isn't allowed. |
+| `brain_auth_rejected` * | Credential rejected | `401` or `403`. |
+| `brain_credential_unusable` * | Credential unusable | The credential is inactive or can't be used. |
+| `brain_not_configured` * | Custom LLM not set up | The session has no usable endpoint. |
+| `brain_rate_limited` | Rate limited | `429`. |
+| `brain_first_response_timeout` | Too slow | No response headers in 10 seconds. |
+| `brain_bad_response` | Bad response | Not a `200`, or not an event stream. |
+| `brain_stopped_mid_reply` | Stopped mid-reply | The stream broke after it started. |
+| `brain_empty_reply` | Empty reply | No words and no tool call. |
+| `brain_unknown` | Unknown error | Any other failure. |
 
 ### Over the API
 

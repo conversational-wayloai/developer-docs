@@ -1,0 +1,7 @@
+{
+  "title": "Monitoring",
+  "description": "See what happened on each call, and how fast your agent answers",
+  "icon": "ChartLine",
+  "defaultOpen": true,
+  "pages": ["index", "response-times"]
+}
