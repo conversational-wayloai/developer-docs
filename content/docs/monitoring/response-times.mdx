@@ -1,0 +1,52 @@
+---
+title: Response times
+description: See how long callers wait for your agent to answer, and what to change when it's slow.
+icon: Timer
+---
+
+A caller notices a pause of more than a second or two. Response times show how long your agent takes to start answering, and which step is slow. Only owners, admins and workspace admins see them.
+
+## For an agent
+
+Open the agent, then its **Sessions** tab. **Response time** shows the last 7 days, by channel:
+
+- **Typical**: half of the replies were faster than this.
+- **Slow (1 in 10)**: one reply in ten was slower than this.
+
+Phone calls have targets: under 1 second typical, under 1.6 seconds slow.
+
+Replies are split by kind, because a reply that waits for a tool is slower:
+
+| Kind | Means |
+| --- | --- |
+| **Simple replies** | The agent answered without using a tool. |
+| **Replies after a tool** | The agent used a tool, then wrote its reply. |
+| **Fixed replies after a tool** | The agent used a tool and said a confirmation it had ready, without writing a new reply. |
+
+## For a call
+
+On a call, **Latency** shows the same figures for that call alone. In **Events**, each agent reply shows three times:
+
+| Time | Means |
+| --- | --- |
+| **E2E** | The whole wait: from the moment the caller stopped talking until they heard the agent. |
+| **TTFT** | How long the model took to start writing the reply. |
+| **TTFB** | How long the voice took to start speaking it. |
+
+Click a time to see every step: deciding the caller had finished, transcribing, the model, any tool, the voice, and the delay before the sound played. The longest step is the one to fix.
+
+## When it's slow
+
+| Slow step | Try |
+| --- | --- |
+| Deciding the caller had finished | Lower the [Response wait](/agents/advanced#response-timing). |
+| The model | A lower **Reasoning effort**, or another [language model](/agents/speech-and-model#when-to-change-one). |
+| A tool | Make your system answer faster, and add a [message](/agents/tools#messages) so the wait isn't silent. |
+| The voice | Another voice model. |
+| Your own agent | See [Bring your own agent](/agents/custom-llm#if-it-doesnt-work). |
+
+Make one change, try it with **Talk**, and compare the times.
+
+## Over the API
+
+[Get agent latency](/api/reference/session-events/getAgentLatency) returns the same figures in milliseconds. A key needs `sessions:read`.

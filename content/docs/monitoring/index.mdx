@@ -1,0 +1,77 @@
+---
+title: Review calls
+description: Read what was said on a call, why it ended and what your agent did.
+icon: ListMagnifyingGlass
+---
+
+Every call is saved as a session: phone calls, calls from your website, and test calls with **Talk**. Check them to see how your agent is doing, and to find out what went wrong when a caller complains.
+
+## Find a call
+
+- **Build → Sessions** lists every call in the workspace.
+- An agent's **Sessions** tab lists only that agent's calls.
+
+Newest first. Filter by **Status**, **End Reason** or **Channel** (**Phone** or **Web**), or sort by **Created**, **Status** or **Channel**.
+
+Each row shows:
+
+- when it started, the agent and its version. **Draft** means a test of changes that weren't published yet;
+- the channel and how long it lasted;
+- how many items it captured, for an agent that writes requests down;
+- the status and why it ended;
+- the voice and models;
+- **Origin**: who started it. That's the person who clicked **Talk**, or the caller's phone number.
+
+## What's on a call
+
+Click a call to open it.
+
+- **Details**: why it ended, the voice and models, and when it started and ended. A phone call also shows its direction and the numbers it was from and to.
+- **Captured items**: what the agent wrote down, for an agent with the Item Capture Assistant preset.
+- **Transcripts**: who said what, and when. Each caller line shows how sure the transcriber was of the words. A low number means the caller may have been misheard.
+- **Config**: the agent exactly as it was on this call: prompt, models, voice, preset, tools and settings. Changes you make later don't change it.
+- **Events**: the call step by step. See [What the agent did](#what-the-agent-did).
+
+## Why it ended
+
+| End reason | Means |
+| --- | --- |
+| **Customer** | The caller hung up or closed the call. A phone caller whose line dropped shows this too. |
+| **Goodbye** | The caller said goodbye after the agent's closing line. |
+| **Inactive** | The caller stayed quiet through every check-in. See [Caller silence](/agents/advanced#caller-silence). |
+| **Caller objected** | The caller didn't want to talk to an AI or be transcribed, and the agent ended the call. |
+| **Not joined** | A website caller started a call but never joined it. |
+| **Connection lost** | A website caller's connection dropped and they didn't come back. |
+| **Agent** | The agent ended the call, or it ended with no other reason given. |
+| **Ended by API** | Your system ended the call through the API. |
+| **Max duration** | The call reached its time limit. |
+| **Disclosure failed** | The [disclosure](/phone-calls#opening-disclosure) couldn't be played in full, so the call ended. |
+| **Agent error** | Something went wrong on Waylo's side. |
+| **Provider error** | The call couldn't be set up, or the phone line failed. |
+| **Provider key** | [Your own provider key](/organization/provider-keys#when-your-key-fails) failed, with no fallback. |
+| **Custom LLM error** | [Your own agent](/agents/custom-llm#if-it-doesnt-work) failed to answer. |
+| **Timed out** | The call stopped responding and was closed. |
+
+A call with status **Failed** had a problem. Open its **Events** to see where.
+
+## What the agent did
+
+**Events** shows the call as a timeline: every turn, every tool the agent used, and the start and end. Filter it by **Category** or **Severity**, and by tool or step.
+
+- Click a tool to see what the agent asked for and what came back. If the agent said something wrong after a tool, this shows whether the tool's answer was wrong or the agent misread it.
+- A failed step says why, for example "Custom LLM reply failed · Credential rejected".
+- The times on each turn show how long the caller waited. See [Response times](/monitoring/response-times).
+
+## Who sees what
+
+| | Owner and admin | Workspace admin | Workspace member | Workspace viewer |
+| --- | --- | --- | --- | --- |
+| Calls, transcripts, captured items, config | ✓ | ✓ | ✓ | ✓ |
+| Events and response times | ✓ | ✓ | | |
+| Start a test call with **Talk** | ✓ | ✓ | ✓ | |
+
+See [Users and roles](/organization/users).
+
+## Over the API
+
+[Get session](/api/reference/sessions/getSession), its [events](/api/reference/session-events/getSessionEvents) and [list sessions](/api/reference/sessions/listSessions). A key needs `sessions:read`, and `transcripts:read` for what was said.
