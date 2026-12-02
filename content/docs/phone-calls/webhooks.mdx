@@ -18,7 +18,7 @@ curl -X POST {{API_URL}}/destinations \
 
 A destination with `events` receives those events for every session in its workspace. The answer carries the signing secret, shown once. See [create destination](/api/reference/destinations/createDestination). A key needs `destinations:write`, and `transcripts:read` to create a destination or change its URL.
 
-Events are chosen over the API. A destination made in the dashboard, or without `events`, receives an order note at the end of a call from the agents that name it, instead of events.
+Events are chosen over the API. A destination made in the dashboard, or without `events`, receives an order note at the end of a call from the agents that name it, instead of events. See [Destinations](/integrations/destinations).
 
 To add `transcript.final` to an existing destination, send `url` in the same update.
 

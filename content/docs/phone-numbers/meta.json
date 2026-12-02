@@ -3,5 +3,5 @@
   "description": "Numbers your agents answer",
   "icon": "Hash",
   "defaultOpen": true,
-  "pages": ["index", "carrier"]
+  "pages": ["index", "import"]
 }

@@ -3,5 +3,9 @@
   "description": "The Waylo REST API with an API key",
   "icon": "Plugs",
   "defaultOpen": true,
-  "pages": ["index", "api-keys", "scopes", "reference"]
+  "pages": [
+    "index",
+    "scopes",
+    "reference"
+  ]
 }

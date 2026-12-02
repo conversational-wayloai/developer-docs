@@ -4,7 +4,7 @@ description: Give each API key only the access it needs.
 icon: ShieldCheck
 ---
 
-A key's **Access** is **Standard** or **Scoped**. You choose it when you [create the key](/api/api-keys#create-a-key), and it can't be changed later: create a new key instead. A rotation keeps it.
+A key's **Access** is **Standard** or **Scoped**. You choose it when you [create the key](/integrations/api-keys#create-a-key), and it can't be changed later: create a new key instead. A rotation keeps it.
 
 - **Standard** holds every scope, including scopes added to Waylo later, except a few that only a Scoped key holds, and only when it names them: `transcripts:hold`, `call_policy:write`, `calls:write`, `sessions:intervene`, `sessions:purge`, `workspaces:purge`, `api_keys:read`, `api_keys:write`, `managed_numbers:write`, `business_profile:read`, `business_profile:write` and `billing:read`. Only the organization's owner can put `billing:read` on a key.
 - **Scoped** holds only the access you set per resource: **None**, **Read** or **Write**. **Write** includes **Read**.
@@ -42,9 +42,9 @@ Organization resources belong to the whole organization:
 | Provider keys | `provider_keys:read`, `provider_keys:write` | Your keys for AI providers. |
 | Workspaces | `workspaces:read`, `workspaces:write` | Workspaces in the organization. |
 | Stats | `stats:read` | Organization counts. |
-| API keys | `api_keys:read`, `api_keys:write` | Workspace keys this key creates and manages. See [Keys that manage keys](/api/api-keys#keys-that-manage-keys). |
+| API keys | `api_keys:read`, `api_keys:write` | Workspace keys this key creates and manages. See [Keys that manage keys](/integrations/api-keys#keys-that-manage-keys). |
 
-A [workspace key](/api/api-keys#workspace-keys-and-organization-keys) can't hold organization resources, Standard or not.
+A [workspace key](/integrations/api-keys#workspace-keys-and-organization-keys) can't hold organization resources, Standard or not.
 
 ## Credentials
 

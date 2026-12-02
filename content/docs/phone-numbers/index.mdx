@@ -9,7 +9,7 @@ curl "{{API_URL}}/phone-numbers/available?areaCode=415" \
   -H "Authorization: Bearer $WAYLO_API_KEY"
 ```
 
-A number belongs to a workspace and is answered by the agent assigned to it. You buy it from Waylo, or [import one from your own carrier account](/phone-numbers/carrier). See [Cost and renewal](#cost-and-renewal) for what it costs.
+A number belongs to a workspace and is answered by the agent assigned to it. You buy it from Waylo, or [import one you already have](/phone-numbers/import). See [Cost and renewal](#cost-and-renewal) for what it costs.
 
 ## How to buy
 
@@ -42,4 +42,4 @@ A purchase is refused with `402 PAYMENT_REQUIRED` (`insufficient_balance`) when 
 
 ## Release a number
 
-Open the number, then **More actions → Release number**, or [release](/api/reference/phone-numbers/releasePhoneNumber) it. It stops taking calls and can't be restored. An imported number is [retired](/phone-numbers/carrier#retire-a-number) instead, and can be restored.
+Open the number, then **More actions → Release number**, or [release](/api/reference/phone-numbers/releasePhoneNumber) it. It stops taking calls and can't be restored. An imported number is [retired](/phone-numbers/import#retire-a-number) instead, and can be restored.
