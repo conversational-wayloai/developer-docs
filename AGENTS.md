@@ -47,7 +47,7 @@ Never hand-edit these. Change the script that writes them, run it, and commit it
 
 ## Deploys
 
-- A push to `main` deploys to poc; a `vX.Y.Z-rc.N` tag deploys to staging. Never push to `main` or create a tag unless asked.
+- A push to `main` deploys to poc; a `vX.Y.Z-rc.N` tag deploys to staging; a `vX.Y.Z` tag deploys to prod. Never push to `main` or create a tag unless asked.
 - The deploy syncs `.md` and `.txt` with `--delete`, so a renamed page stops serving its old copy. Moving a page breaks its old URL; check links into it.
 
 ## Commits
