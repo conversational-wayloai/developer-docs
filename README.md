@@ -51,8 +51,16 @@ git tag v0.2.0-rc.1 origin/main
 git push origin v0.2.0-rc.1
 ```
 
-A final tag (`vX.Y.Z`) fails the run until the prod environment exists. Any other `v*` tag also fails.
+Cut a release (→ prod):
 
-Each GitHub environment (`poc`, `staging`) sets `DEPLOY_ROLE_ARN`, `DOCS_BUCKET`, `DOCS_DISTRIBUTION_ID`, `API_URL` and `DOCS_URL`.
+```sh
+git fetch origin
+git tag v0.2.0 origin/main
+git push origin v0.2.0
+```
+
+Any other `v*` tag fails the run.
+
+Each GitHub environment (`poc`, `staging`, `prod`) sets `DEPLOY_ROLE_ARN`, `DOCS_BUCKET`, `DOCS_DISTRIBUTION_ID`, `API_URL` and `DOCS_URL`.
 
 The git tag is the release version. The `version` field in `package.json` does not track releases.
