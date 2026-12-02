@@ -1,0 +1,42 @@
+---
+title: Your own provider keys
+description: Run your agents on your own OpenAI, Deepgram and Cartesia accounts.
+icon: Key
+---
+
+By default, agents use Waylo's accounts with the AI providers. If you have your own account with a provider, add its key, and that provider bills you directly.
+
+A key covers every agent in the organization that uses that provider. Providers without your key keep using Waylo's. Owners and admins manage keys, in **Integrations → Provider keys**.
+
+| Provider | Used for |
+| --- | --- |
+| **OpenAI** | Model, transcriber and voice |
+| **Deepgram** | Transcriber |
+| **Cartesia** | Voice |
+
+## Add a key
+
+1. Go to **Integrations → Provider keys** and click **Add key** next to the provider.
+2. Paste the **API key** from your provider account and click **Add**.
+
+Waylo checks the key with the provider, then stores it encrypted. It's never shown again: the list shows only its last four characters.
+
+## Status
+
+| Status | Means |
+| --- | --- |
+| **Valid** | The provider accepted the key. |
+| **Invalid** | The provider refused it. Replace it. |
+| **Out of quota** | Your provider account has no credit or hit its limit. Top it up with the provider. |
+| **Unverified** | The provider couldn't be reached. Check it again later. |
+
+Use **Check again** after fixing it at the provider, and **Replace key** to put in a new one.
+
+## When your key fails
+
+**Failover** at the top of the page decides what happens when a key stops working during calls.
+
+- **Off**, the default: calls that need the failing key end until it's fixed.
+- **On**: calls go on with Waylo's key for that provider, billed by Waylo.
+
+Turn it on if callers must always get through.
