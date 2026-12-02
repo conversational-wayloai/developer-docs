@@ -1,0 +1,7 @@
+{
+  "title": "Organization",
+  "description": "Workspaces, users, billing and provider keys",
+  "icon": "Buildings",
+  "defaultOpen": true,
+  "pages": ["index", "users", "billing", "provider-keys"]
+}

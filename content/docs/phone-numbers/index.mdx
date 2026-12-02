@@ -9,7 +9,7 @@ curl "{{API_URL}}/phone-numbers/available?areaCode=415" \
   -H "Authorization: Bearer $WAYLO_API_KEY"
 ```
 
-A number belongs to a workspace and is answered by the agent assigned to it. You buy it from Waylo, or [import one from your own carrier account](/phone-numbers/carrier). See [Billing](/phone-numbers/billing) for what it costs.
+A number belongs to a workspace and is answered by the agent assigned to it. You buy it from Waylo, or [import one from your own carrier account](/phone-numbers/carrier). See [Cost and renewal](#cost-and-renewal) for what it costs.
 
 ## How to buy
 
@@ -27,6 +27,18 @@ A purchase answers with the number, `active` or `failed`. A failed one carries a
 ## Assign an agent
 
 Open the number in **Build → Phone numbers** and change the **Agent** under **Routing**, or [update the number](/api/reference/phone-numbers/updatePhoneNumber). Calls that start after the change use the new agent.
+
+## Cost and renewal
+
+A bought number costs its monthly price: the first month when you buy it, then one month at each renewal. It's paid from your organization's [credit](/organization/billing#credit). A number you import is billed by your carrier.
+
+If your organization is prepaid and a renewal takes the balance below zero:
+
+1. The number is **held** and shows **Payment due**. Its calls are refused while the balance is short.
+2. Top up and calls work again on the next call. The **Payment due** label can take up to an hour to clear.
+3. Still unpaid at the next renewal, the number is **released**: it goes back to the carrier, and anyone may buy it. The unpaid month stays on your balance.
+
+A purchase is refused with `402 PAYMENT_REQUIRED` (`insufficient_balance`) when a prepaid balance doesn't cover the first month.
 
 ## Release a number
 

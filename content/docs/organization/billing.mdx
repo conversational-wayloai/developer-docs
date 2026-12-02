@@ -1,0 +1,43 @@
+---
+title: Billing and credit
+description: See what your calls and numbers cost, and buy credit.
+icon: CreditCard
+---
+
+Calls and phone numbers are paid from your organization's credit. The owner sees billing in **Billing**, in the account menu.
+
+## What you pay for
+
+| Charge | For |
+| --- | --- |
+| **Platform fee** | Each minute of a call. |
+| **Provider usage** | The transcriber, model and voice used on a call. |
+| **Telephony** | The phone line, on phone calls. |
+| **Phone numbers** | Each number bought from Waylo, every month. See [cost and renewal](/phone-numbers#cost-and-renewal). |
+
+Test calls you make with **Talk** are charged like any other call.
+
+## See what you spent
+
+**Charges** shows the minutes and costs for the last 7, 30 or 90 days, by workspace and by agent. **Credit history** lists every charge and purchase, with the credit left after each.
+
+If **Mode** is off, the page says "Billing is off for this Organization". The amounts show what you would be charged, and nothing is billed.
+
+## Credit
+
+When **Mode** is **Prepaid**, every charge comes out of your credit.
+
+To buy credit, click **Buy credits** in the sidebar or on the **Billing** page. Enter an amount between $5 and $5,000 and pay by card. The card is saved for the next purchase.
+
+Each call in progress needs at least $1 of credit. **Live-call limit** is how many calls can be in progress at once: 2, or 10 once a card is saved.
+
+## When credit runs out
+
+- New calls are refused. Calls in progress go on.
+- A phone number due for renewal is held, and doesn't answer until you top up. See [cost and renewal](/phone-numbers#cost-and-renewal).
+
+Buy credit, and calls work again on the next call.
+
+## Over the API
+
+A refused call or purchase answers `402 PAYMENT_REQUIRED`, with `reason` `insufficient_balance` or `live_call_limit`. See [errors](/api#errors). A key with `billing:read` reads the balance and charges; only the owner can give a key that scope.
