@@ -1,0 +1,56 @@
+---
+title: Destinations
+description: Send what callers asked for to your own system after each call.
+icon: PaperPlaneTilt
+---
+
+A destination is an address in your system, such as an order system or a shared inbox service, where Waylo sends what a call produced. When a call on an agent with the **Item Capture Assistant** [preset](/agents#presets) ends, Waylo sends the list the caller asked for to each of the agent's destinations, as a note.
+
+A destination belongs to a workspace. An agent can send to up to 5.
+
+## Create a destination
+
+1. Go to **Integrations → Destinations** and click **Destination**.
+2. Enter a **Name** and the **Address** to send to. It starts with `https://`. Whoever runs your system gives you this address.
+3. If your system needs a secret, choose a **Credential**. Create it first in **Build → Credentials**.
+4. Optionally, write **Agent instructions**: what the agent tells the caller about the hand-off, such as "Tell the caller the kitchen will confirm by text." They're added to the prompt of every agent that uses this destination.
+5. Turn on **Send test calls** to also receive notes from calls made with **Talk**.
+6. Click **Create**.
+
+Waylo shows a **signing secret** once, right after you create it. Give it to whoever runs your system: it lets them check that a note really comes from Waylo. See [Verify the signature](/phone-calls/webhooks#verify-the-signature).
+
+## Send an agent's notes there
+
+1. Open the agent. Under **Preset**, choose **Item Capture Assistant**.
+2. Under **Destinations**, pick one or more.
+3. Click **Publish**.
+
+A note is sent only when the call ended with at least one item written down.
+
+## Check what was sent
+
+Open the destination to see its deliveries: one per call, newest first. Filter them by status.
+
+| Status | Means |
+| --- | --- |
+| **Waiting** | Not sent yet, or waiting to be tried again. |
+| **Sending** | Being sent now. |
+| **Delivered** | Your system accepted it. |
+| **Failed** | Your system kept refusing it, and Waylo stopped trying. |
+
+Open a delivery to see its call, how many attempts it took, when it was delivered or will be tried next, and the last error. A delivery your system refused is tried again for about 3 days. See [Retries and duplicates](/phone-calls/webhooks#retries-and-duplicates).
+
+To send one again, open it and resend it. The same note goes out again from its first attempt. If it was already delivered, a system that doesn't check for repeats may record it twice.
+
+## Change or turn off a destination
+
+Open it and click **Edit**.
+
+- Turn off **Active** to stop sending to it.
+- **Rotate signing secret** gives you a new secret. The old one keeps signing beside it for 24 hours, so your system can switch over. For a leaked secret, choose to drop the old one at once.
+
+If its credential is turned off, deliveries fail until the credential is active again.
+
+## Over the API
+
+A destination can also subscribe to call events, such as each line of the transcript as it's said, instead of receiving notes. Events are chosen over the API only. See [Webhooks](/phone-calls/webhooks).

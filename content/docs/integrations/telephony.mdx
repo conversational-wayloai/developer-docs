@@ -1,0 +1,37 @@
+---
+title: Telephony
+description: Connect your Twilio account to put agents on numbers you already have.
+icon: PhoneCall
+---
+
+If your business already has phone numbers at Twilio, connect the Twilio account here. Then [import the numbers](/phone-numbers/import) and assign agents to them. Owners and admins manage connections, in **Integrations → Telephony**.
+
+Twilio is the supported carrier. You don't need a connection to [buy a number](/phone-numbers) from Waylo.
+
+## Connect Twilio
+
+You need three things from your Twilio Console:
+
+| Field | Where to find it |
+| --- | --- |
+| **Account SID** | **Account info**. It starts with `AC`. |
+| **API Key SID** | A **Standard** API key you create, in the **United States (US1)** region. It starts with `SK`. |
+| **API Key Secret** | Shown by Twilio when you create that key. |
+
+1. Go to **Integrations → Telephony** and click **Connect Twilio**.
+2. Enter a **Name** you'll recognize, and the three values.
+3. Click **Connect**.
+
+Waylo adds its own trunk to your Twilio account, so calls to your numbers reach your agents. The secret is stored encrypted and never shown again.
+
+A connection is **Active** when it's ready. If it shows **Failed**, its reason says why.
+
+## Keep it working
+
+- **Resync**: sets up Waylo's part of the account again: the trunk and every active number. Use it when a connection or its numbers show **Failed**, or after a change in your Twilio account.
+- **Edit**: renames it, or replaces the API key. The account can't change: connect another account as a new connection.
+- **Retire**: deletes Waylo's trunk from your Twilio account. Retire its numbers first. **Restore** adds a new trunk; then restore its numbers to route them to agents again.
+
+## Managed by Waylo
+
+A connection named **Waylo**, marked **Managed by Waylo**, holds the numbers you bought from Waylo. Waylo runs it: there's nothing to set up. Retiring it stops all calls on those numbers, so release them first.

@@ -1,0 +1,7 @@
+{
+  "title": "Integrations",
+  "description": "Connect Waylo to your systems and accounts",
+  "icon": "PlugsConnected",
+  "defaultOpen": true,
+  "pages": ["destinations", "telephony", "provider-keys", "api-keys"]
+}
