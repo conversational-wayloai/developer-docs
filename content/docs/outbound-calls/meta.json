@@ -1,0 +1,7 @@
+{
+  "title": "Outbound calls",
+  "description": "Placing calls and what they must say",
+  "icon": "PhoneOutgoing",
+  "defaultOpen": true,
+  "pages": ["index", "compliance"]
+}

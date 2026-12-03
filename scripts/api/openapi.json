@@ -87,6 +87,7 @@
                 "api_key.created",
                 "api_key.revoked",
                 "api_key.rotated",
+                "business_profile.deleted",
                 "business_profile.submitted",
                 "catalog.created",
                 "catalog.updated",
@@ -133,6 +134,7 @@
                 "telephony_connection.rotated",
                 "telephony_connection.updated",
                 "tenant.created",
+                "tenant.terms_accepted",
                 "tenant.updated",
                 "tool.created",
                 "tool.signing_secret.rotated",
@@ -11278,7 +11280,7 @@
             }
           },
           "409": {
-            "description": "In review, approved, being updated, or the organization is retired",
+            "description": "In review, approved, being updated or removed, or the organization is retired",
             "content": {
               "application/json": {
                 "schema": {
@@ -11356,6 +11358,121 @@
           }
         ],
         "summary": "Submit business profile",
+        "tags": [
+          "business-profile"
+        ],
+        "x-access": "tenant_admin",
+        "x-api-scopes": [
+          "business_profile:write"
+        ]
+      },
+      "delete": {
+        "description": "Remove caller ID: delete the Organization's business profile, caller ID registration, address and representative records at Twilio, then the profile and its submissions at Waylo. Purchased numbers stay, no longer signed as verified. Answers 202: `GET` answers 404 once the removal is done, or the profile with status `deleting` while Waylo retries a failure at Twilio, or `deletion_blocked` once Twilio refused it, with the reason in `statusReason`. Only a platform admin runs a blocked removal again. Removing takes `business_profile:write`; reading the outcome takes `business_profile:read`.\n\n**Access:** tenant_admin · API key `business_profile:write`",
+        "operationId": "deleteBusinessProfile",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Accepted: `GET` reports the outcome"
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your tenant role does not permit this, or the key does not hold `business_profile:write`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No business profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Being updated, Waylo's connection is not active, the organization is retired, or Twilio refused the removal and you are not a platform admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Managed telephony is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Remove business profile",
         "tags": [
           "business-profile"
         ],
@@ -13867,7 +13984,7 @@
     },
     "/sessions/web": {
       "post": {
-        "description": "Creates the session, its LiveKit room and the agent dispatch, and returns what a browser connects with. The participant token is short-lived and reaches one room only. `purpose`, `consentBasis` and `disclosureVersion` are optional. A session that names no disclosure version, as the field or its `metadata` alias, plays the agent’s default disclosure, or none when the agent has no default.\n\n**Access:** workspace_member · API key `sessions:write`",
+        "description": "Creates the session, its LiveKit room and the agent dispatch, and returns what a browser connects with. The participant token is short-lived and reaches one room only. `purpose` and `consentBasis` are optional. The session plays the agent’s inbound disclosure first, or none when the agent’s `disclosures.webSessions` is `none`. When it plays one and the Organization has no legal name yet, it plays Waylo’s unnamed line instead of the agent’s inbound wording.\n\n**Access:** workspace_member · API key `sessions:write`",
         "operationId": "createWebSession",
         "parameters": [
           {
@@ -13902,7 +14019,7 @@
             }
           },
           "400": {
-            "description": "Malformed Idempotency-Key, an invalid compliance field or one that differs from its `metadata` alias, `sales` with consent basis `a`, or a `disclosureVersion` the agent does not carry",
+            "description": "Malformed Idempotency-Key, an invalid compliance field or one that differs from its `metadata` alias, or `sales` with consent basis `a`",
             "content": {
               "application/json": {
                 "schema": {
@@ -14021,7 +14138,7 @@
     },
     "/sessions/calls": {
       "post": {
-        "description": "Calls `to` from one of the Organization's purchased numbers, run by the agent. `purpose`, `consentBasis` and `disclosureVersion` are required: `purpose` picks the calling hours the call is held to, and `disclosureVersion` names one of the agent's `disclosures`, played first. Their `waylo_purpose`, `waylo_consent_basis` and `waylo_disclosure_version` aliases in `metadata` are deprecated. `instructions` is the call's task: added to the agent's prompt, or used in place of it with `instructionsMode` `replace`. Name the business the call is for in `instructions`, unless the agent's own prompt already does. After the disclosure the agent says `openingLine` or, without one, opens in its own words; its greeting never plays. With neither `instructions` nor `openingLine`, it opens as its prompt says, so a prompt written for answering calls can offer help. Answers once the call is placed; `call.status` and `call.failed` deliveries, and the session, report whether it was answered.\n\n**Access:** workspace_member · API key `calls:write`",
+        "description": "Calls `to` from one of the Organization's purchased numbers, run by the agent. `purpose` and `consentBasis` are required: `purpose` picks the calling hours the call is held to, and the disclosure played first: the agent's Sales disclosure for `sales`, its outbound one otherwise, with the Organization's legal name and the calling number filled in. Their `waylo_purpose` and `waylo_consent_basis` aliases in `metadata` are deprecated. `instructions` is the call's task: added to the agent's prompt, or used in place of it with `instructionsMode` `replace`. Name the business the call is for in `instructions`, unless the agent's own prompt already does. After the disclosure the agent says `openingLine` or, without one, opens in its own words; its greeting never plays. With neither `instructions` nor `openingLine`, it opens as its prompt says, so a prompt written for answering calls can offer help. Answers once the call is placed; `call.status` and `call.failed` deliveries, and the session, report whether it was answered.\n\n**Access:** workspace_member · API key `calls:write`",
         "operationId": "createCall",
         "parameters": [
           {
@@ -14056,7 +14173,7 @@
             }
           },
           "400": {
-            "description": "Malformed Idempotency-Key, a number that is not E.164 NANP, a compliance field that is missing, invalid or different from its `metadata` alias, `sales` with consent basis `a`, a `disclosureVersion` the agent does not carry, blank `instructions` or `openingLine`, or `instructionsMode` `replace` without `instructions`",
+            "description": "Malformed Idempotency-Key, a number that is not E.164 NANP, a compliance field that is missing, invalid or different from its `metadata` alias, `sales` with consent basis `a`, blank `instructions` or `openingLine`, or `instructionsMode` `replace` without `instructions`",
             "content": {
               "application/json": {
                 "schema": {
@@ -14086,7 +14203,7 @@
             }
           },
           "403": {
-            "description": "The destination is blocked (`reason` `country`, `premium`, `emergency`, `do_not_call`, `calling_hours` or `unpriced`), or the Organization's outbound calling is suspended, or the key does not hold `calls:write`",
+            "description": "The destination is blocked (`reason` `country`, `premium`, `emergency`, `do_not_call`, `calling_hours` or `unpriced`), or the Organization's outbound calling is suspended, or no owner has accepted the Terms of Service yet, or the Organization has no business information, or the key does not hold `calls:write`",
             "content": {
               "application/json": {
                 "schema": {
@@ -14116,7 +14233,7 @@
             }
           },
           "429": {
-            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "description": "Too many requests from this caller, or the Organization started a call too recently for its call-start rate. Nothing was created; retry after `Retry-After` seconds",
             "headers": {
               "Retry-After": {
                 "description": "Seconds until the caller may retry",
@@ -14283,7 +14400,8 @@
                 "worker_error",
                 "max_duration",
                 "timeout",
-                "client_end"
+                "client_end",
+                "transferred"
               ]
             }
           },
@@ -17813,7 +17931,7 @@
     },
     "/auth/signup": {
       "get": {
-        "description": "Whether this environment accepts self-serve signup.",
+        "description": "Whether this environment accepts self-serve signup, and the Terms of Service version a signup accepts.",
         "operationId": "getSignupSettings",
         "parameters": [],
         "responses": {
@@ -18069,6 +18187,203 @@
         "summary": "Confirm email verification",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/legal/{slug}": {
+      "get": {
+        "description": "The current version of a legal document, such as `terms` or `privacy`, in Markdown.",
+        "operationId": "getPublicLegalDocument",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicLegalDocumentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such document, or none of its versions is published yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Read a legal document",
+        "tags": [
+          "legal-documents"
+        ]
+      }
+    },
+    "/legal/{slug}/versions": {
+      "get": {
+        "description": "Every published version of a legal document, newest first.",
+        "operationId": "listPublicLegalDocumentVersions",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicLegalDocumentVersionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List legal document versions",
+        "tags": [
+          "legal-documents"
+        ]
+      }
+    },
+    "/legal/{slug}/{version}": {
+      "get": {
+        "description": "One published version of a legal document, in Markdown. Its text never changes.",
+        "operationId": "getPublicLegalDocumentVersion",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicLegalDocumentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such document or version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Read a legal document version",
+        "tags": [
+          "legal-documents"
         ]
       }
     },
@@ -19497,7 +19812,7 @@
         "x-access": "tenant_member"
       },
       "patch": {
-        "description": "Change your organization profile: name, website, logo, contact email, phone, external id and metadata, and `retention`, the default days (1 to 7) a session keeps its transcript, which each workspace may shorten. The slug is set by the platform and cannot be changed here.\n\n**Access:** tenant_owner",
+        "description": "Change your organization profile: name, website, logo, contact email, phone, external id and metadata, and `retention`, the default days (1 to 7) a session keeps its transcript, which each workspace may shorten, and `businessInformation`, which outbound calls need. The slug is set by the platform and cannot be changed here.\n\n**Access:** tenant_owner",
         "operationId": "updateTenantMe",
         "parameters": [],
         "requestBody": {
@@ -19587,6 +19902,104 @@
           }
         ],
         "summary": "Update my organization",
+        "tags": [
+          "tenants"
+        ],
+        "x-access": "tenant_owner"
+      }
+    },
+    "/tenants/me/terms-acceptance": {
+      "post": {
+        "description": "Accept the Terms of Service for your organization, naming the version you were shown. Outbound calls are refused until an owner has. Once is enough: with an acceptance stored, this returns it and writes nothing, and a newer version needs no new acceptance.\n\n**Access:** tenant_owner",
+        "operationId": "acceptTerms",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptTermsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsAcceptanceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No such version of the Terms of Service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only an owner may accept the Terms of Service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Accept the Terms of Service",
         "tags": [
           "tenants"
         ],
@@ -20767,6 +21180,7 @@
               "api_key.created",
               "api_key.revoked",
               "api_key.rotated",
+              "business_profile.deleted",
               "business_profile.submitted",
               "catalog.created",
               "catalog.updated",
@@ -20813,6 +21227,7 @@
               "telephony_connection.rotated",
               "telephony_connection.updated",
               "tenant.created",
+              "tenant.terms_accepted",
               "tenant.updated",
               "tool.created",
               "tool.signing_secret.rotated",
@@ -21378,27 +21793,60 @@
           }
         }
       },
-      "AgentDisclosureEntryDto": {
+      "AgentDisclosureSlotResponse": {
         "type": "object",
         "properties": {
-          "version": {
+          "source": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9._-]{1,64}$",
-            "maxLength": 64
+            "enum": [
+              "default",
+              "custom"
+            ]
           },
           "text": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2000
+            "type": "string"
           },
-          "default": {
-            "type": "boolean",
-            "description": "Played by a session that names no version, which is every inbound call. Among several, mark one `true`, or every one `false` for none. An only entry plays unless it is `false`. An outbound call always names its version."
+          "version": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "required": [
+          "source",
+          "text",
           "version",
-          "text"
+          "updatedAt"
+        ]
+      },
+      "AgentDisclosuresResponse": {
+        "type": "object",
+        "properties": {
+          "inbound": {
+            "$ref": "#/components/schemas/AgentDisclosureSlotResponse"
+          },
+          "outbound": {
+            "$ref": "#/components/schemas/AgentDisclosureSlotResponse"
+          },
+          "sales": {
+            "$ref": "#/components/schemas/AgentDisclosureSlotResponse"
+          },
+          "webSessions": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "inbound",
+          "outbound",
+          "sales",
+          "webSessions"
         ]
       },
       "AgentDocumentResponse": {
@@ -21431,7 +21879,8 @@
               "api_request",
               "mcp",
               "end_call",
-              "spoken_number"
+              "spoken_number",
+              "transfer_call"
             ]
           }
         },
@@ -21576,10 +22025,16 @@
             "nullable": true
           },
           "catalog": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AgentCatalogResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -21605,10 +22060,7 @@
             "nullable": true
           },
           "disclosures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentDisclosureEntryDto"
-            }
+            "$ref": "#/components/schemas/AgentDisclosuresResponse"
           },
           "documents": {
             "type": "array",
@@ -21716,6 +22168,91 @@
           "createdAt",
           "updatedAt"
         ]
+      },
+      "DisclosureTemplateDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "x-opt-out-max-words-after-business": 12,
+            "x-opt-out-phrase": "say stop calling",
+            "x-placeholders": [
+              "business",
+              "agent",
+              "number"
+            ],
+            "x-transcription-sentence": "This call is transcribed by an AI service."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "AgentDisclosuresDto": {
+        "type": "object",
+        "properties": {
+          "inbound": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DisclosureTemplateDto"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ],
+            "description": "Inbound calls. Its wording takes {business} and {agent} only: there is no callback number to fill. The wording for this call type, or null for Waylo’s default. Omitted keeps it. A change saves a new version; earlier calls keep the words they played."
+          },
+          "outbound": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DisclosureTemplateDto"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ],
+            "description": "Outbound Personal and Information calls. The wording for this call type, or null for Waylo’s default. Omitted keeps it. A change saves a new version; earlier calls keep the words they played."
+          },
+          "sales": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DisclosureTemplateDto"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ],
+            "description": "Outbound Sales calls. The wording for this call type, or null for Waylo’s default. Omitted keeps it. A change saves a new version; earlier calls keep the words they played."
+          },
+          "webSessions": {
+            "type": "string",
+            "description": "What web and test sessions play: the inbound disclosure, or none.",
+            "enum": [
+              "inbound",
+              "none"
+            ]
+          }
+        },
+        "x-defaults": {
+          "inbound": "You've reached {business}'s AI assistant. This call is transcribed by an AI service.",
+          "outbound": "Hi, this is an AI assistant calling for {business}. This call is transcribed by an AI service. You can reach {business} at {number}.",
+          "sales": "Hi, this is an AI assistant calling for {business}. If you don't want calls from {business}, say stop calling. This call is transcribed by an AI service. You can reach {business} at {number}."
+        },
+        "x-unnamed-inbound": "Hi, you're talking to an AI assistant. This call is transcribed by an AI service."
       },
       "CreateAgentDto": {
         "type": "object",
@@ -21875,12 +22412,7 @@
             "nullable": true
           },
           "disclosures": {
-            "default": [],
-            "maxItems": 5,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentDisclosureEntryDto"
-            }
+            "$ref": "#/components/schemas/AgentDisclosuresDto"
           }
         },
         "required": [
@@ -22061,12 +22593,7 @@
             "nullable": true
           },
           "disclosures": {
-            "default": [],
-            "maxItems": 5,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentDisclosureEntryDto"
-            }
+            "$ref": "#/components/schemas/AgentDisclosuresDto"
           },
           "active": {
             "type": "boolean"
@@ -22289,10 +22816,7 @@
             "nullable": true
           },
           "disclosures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AgentDisclosureEntryDto"
-            }
+            "$ref": "#/components/schemas/AgentDisclosuresResponse"
           },
           "tools": {
             "type": "array",
@@ -23114,10 +23638,16 @@
             "minimum": 1000
           },
           "async": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ApiRequestAsyncDto"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           }
@@ -23697,6 +24227,68 @@
         ],
         "additionalProperties": false
       },
+      "TransferCallConfigDto": {
+        "type": "object",
+        "properties": {
+          "phoneNumber": {
+            "type": "string",
+            "description": "The phone number the call is transferred to, in E.164. Only US numbers are accepted, e.g. +15125550123.",
+            "pattern": "^\\+[1-9]\\d{1,14}$",
+            "example": "+15125550123"
+          },
+          "handoffMessage": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "The line the agent says before it transfers the call. Omit to let the agent word it."
+          }
+        },
+        "required": [
+          "phoneNumber"
+        ]
+      },
+      "CreateTransferCallToolDto": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[\\w-]{1,64}$",
+            "description": "The function name the model calls. Letters, numbers, underscore and dash only; max 64."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "transfer_call"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "callMode": {
+            "type": "string",
+            "enum": [
+              "inbound"
+            ],
+            "default": "inbound"
+          },
+          "config": {
+            "$ref": "#/components/schemas/TransferCallConfigDto"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "name",
+          "type",
+          "description",
+          "config"
+        ],
+        "additionalProperties": false
+      },
       "ApiRequestAsyncResponse": {
         "type": "object",
         "properties": {
@@ -23743,10 +24335,16 @@
             "type": "number"
           },
           "async": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ApiRequestAsyncResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           }
@@ -24218,6 +24816,105 @@
           "config"
         ]
       },
+      "TransferCallToolResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "agentCount": {
+            "type": "number"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdByUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdByApiKeyId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "updatedByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "updatedByUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedByApiKeyId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "transfer_call"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": false
+          },
+          "callMode": {
+            "type": "string",
+            "enum": [
+              "inbound"
+            ]
+          },
+          "config": {
+            "$ref": "#/components/schemas/TransferCallConfigDto"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "name",
+          "active",
+          "agentCount",
+          "createdByUserId",
+          "createdByUserName",
+          "createdByApiKeyId",
+          "updatedByUserId",
+          "updatedByUserName",
+          "updatedByApiKeyId",
+          "createdAt",
+          "updatedAt",
+          "type",
+          "description",
+          "parameters",
+          "callMode",
+          "config"
+        ]
+      },
       "DiscoveredFunctionResponse": {
         "type": "object",
         "properties": {
@@ -24464,6 +25161,9 @@
               },
               {
                 "$ref": "#/components/schemas/SpokenNumberConfigDto"
+              },
+              {
+                "$ref": "#/components/schemas/TransferCallConfigDto"
               }
             ]
           },
@@ -25923,7 +26623,7 @@
         "properties": {
           "kid": {
             "type": "integer",
-            "minimum": 1,
+            "minimum": 0,
             "maximum": 999999999
           },
           "hmac": {
@@ -25957,10 +26657,16 @@
             "example": "4567"
           },
           "callerHmac": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/CallerHmac"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -26450,12 +27156,28 @@
           "numberLast4": {
             "type": "string",
             "nullable": true
+          },
+          "numberHmac": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CallerHmac"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ],
+            "description": "The entry the opt-out put on the do-not-call list: the number called on an outbound call, the caller’s on an inbound one, under the newest key at that moment. Null when the caller ID was withheld or is not E.164, when the list no longer holds the entry, when its key cannot be read, and once the transcript is deleted."
           }
         },
         "required": [
           "at",
           "kind",
-          "numberLast4"
+          "numberLast4",
+          "numberHmac"
         ]
       },
       "CallOptOutEvent": {
@@ -26842,9 +27564,15 @@
               {
                 "additionalProperties": true,
                 "type": "object"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
-            ],
-            "nullable": true
+            ]
           }
         },
         "required": [
@@ -27184,10 +27912,16 @@
             "$ref": "#/components/schemas/CallPolicyResponse"
           },
           "inboundDecision": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/InboundDecisionResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -27384,9 +28118,9 @@
         "properties": {
           "kid": {
             "type": "integer",
-            "description": "The key the HMAC was made under",
+            "description": "The key the HMAC was made under. 0 is the key Waylo Voice makes for an opt-out in a workspace that holds none",
             "maximum": 999999999,
-            "minimum": 1
+            "minimum": 0
           },
           "hmac": {
             "type": "string",
@@ -27599,7 +28333,7 @@
           },
           "events": {
             "type": "array",
-            "description": "The events this destination receives, for every session in its workspace, signed like any delivery. Null receives the order note of the agents that name it instead. `call.dtmf` and `call.opt_out` are accepted but not sent yet: nothing records them.",
+            "description": "The events this destination receives, for every session in its workspace, signed like any delivery. Null receives the order note of the agents that name it instead. `call.dtmf` is accepted but not sent yet: nothing records it.",
             "nullable": true,
             "items": {
               "type": "string",
@@ -27713,7 +28447,7 @@
           },
           "events": {
             "type": "array",
-            "description": "The events this destination receives, for every session in its workspace, signed like any delivery. Null receives the order note of the agents that name it instead. `call.dtmf` and `call.opt_out` are accepted but not sent yet: nothing records them.",
+            "description": "The events this destination receives, for every session in its workspace, signed like any delivery. Null receives the order note of the agents that name it instead. `call.dtmf` is accepted but not sent yet: nothing records it.",
             "minItems": 1,
             "nullable": true,
             "uniqueItems": true,
@@ -27785,7 +28519,7 @@
           },
           "events": {
             "type": "array",
-            "description": "The events this destination receives, for every session in its workspace, signed like any delivery. Null receives the order note of the agents that name it instead. `call.dtmf` and `call.opt_out` are accepted but not sent yet: nothing records them.",
+            "description": "The events this destination receives, for every session in its workspace, signed like any delivery. Null receives the order note of the agents that name it instead. `call.dtmf` is accepted but not sent yet: nothing records it.",
             "minItems": 1,
             "nullable": true,
             "uniqueItems": true,
@@ -28318,7 +29052,9 @@
               "in_review",
               "approved",
               "rejected",
-              "failed"
+              "failed",
+              "deleting",
+              "deletion_blocked"
             ]
           },
           "stage": {
@@ -28332,7 +29068,7 @@
           "statusReason": {
             "type": "string",
             "nullable": true,
-            "description": "Why it was rejected or failed."
+            "description": "Why it was rejected or failed, or, while `deleting` or `deletion_blocked`, why the last removal attempt at Twilio failed."
           },
           "legalName": {
             "type": "string"
@@ -28919,10 +29655,16 @@
             ]
           },
           "phoneNumber": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/CarrierNumberImportResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           }
@@ -29296,15 +30038,10 @@
             ],
             "description": "The consent the session is held under. `a`: the person gave you this number and expects your call (prior express consent). `b`: the person signed written consent to sales calls from your business (prior express written consent). `c`: a business landline, and you are calling the business; not a cell phone used for business, a VoIP number classed as wireless, or a sole proprietor's home line. `a` never covers `sales`, and the two together are refused (`400`): use `b` for a cell phone or a home line, and `c` only for a business landline. `personal` and `information` can use any of the three. Having the consent is your responsibility: Waylo Voice does not verify it."
           },
-          "disclosureVersion": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64,
-            "pattern": "^[A-Za-z0-9._-]{1,64}$"
-          },
           "metadata": {
             "type": "object",
             "additionalProperties": true,
+            "description": "Free-form. `waylo_disclosure_version` is refused (400), in any case or spacing: calls no longer name a disclosure.",
             "properties": {
               "waylo_purpose": {
                 "type": "string",
@@ -29324,13 +30061,6 @@
                   "c"
                 ],
                 "description": "The consent the session is held under. `a`: the person gave you this number and expects your call (prior express consent). `b`: the person signed written consent to sales calls from your business (prior express written consent). `c`: a business landline, and you are calling the business; not a cell phone used for business, a VoIP number classed as wireless, or a sole proprietor's home line. `a` never covers `sales`, and the two together are refused (`400`): use `b` for a cell phone or a home line, and `c` only for a business landline. `personal` and `information` can use any of the three. Having the consent is your responsibility: Waylo Voice does not verify it.",
-                "deprecated": true
-              },
-              "waylo_disclosure_version": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64,
-                "pattern": "^[A-Za-z0-9._-]{1,64}$",
                 "deprecated": true
               }
             }
@@ -29460,15 +30190,10 @@
             ],
             "description": "The consent the session is held under. `a`: the person gave you this number and expects your call (prior express consent). `b`: the person signed written consent to sales calls from your business (prior express written consent). `c`: a business landline, and you are calling the business; not a cell phone used for business, a VoIP number classed as wireless, or a sole proprietor's home line. `a` never covers `sales`, and the two together are refused (`400`): use `b` for a cell phone or a home line, and `c` only for a business landline. `personal` and `information` can use any of the three. Having the consent is your responsibility: Waylo Voice does not verify it."
           },
-          "disclosureVersion": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64,
-            "pattern": "^[A-Za-z0-9._-]{1,64}$"
-          },
           "metadata": {
             "type": "object",
             "additionalProperties": true,
+            "description": "Free-form. `waylo_disclosure_version` is refused (400), in any case or spacing: calls no longer name a disclosure.",
             "properties": {
               "waylo_purpose": {
                 "type": "string",
@@ -29488,13 +30213,6 @@
                   "c"
                 ],
                 "description": "The consent the session is held under. `a`: the person gave you this number and expects your call (prior express consent). `b`: the person signed written consent to sales calls from your business (prior express written consent). `c`: a business landline, and you are calling the business; not a cell phone used for business, a VoIP number classed as wireless, or a sole proprietor's home line. `a` never covers `sales`, and the two together are refused (`400`): use `b` for a cell phone or a home line, and `c` only for a business landline. `personal` and `information` can use any of the three. Having the consent is your responsibility: Waylo Voice does not verify it.",
-                "deprecated": true
-              },
-              "waylo_disclosure_version": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64,
-                "pattern": "^[A-Za-z0-9._-]{1,64}$",
                 "deprecated": true
               }
             }
@@ -29532,8 +30250,7 @@
           "phoneNumberId",
           "to",
           "purpose",
-          "consentBasis",
-          "disclosureVersion"
+          "consentBasis"
         ],
         "additionalProperties": false
       },
@@ -29812,6 +30529,7 @@
               "max_duration",
               "timeout",
               "client_end",
+              "transferred",
               null
             ],
             "nullable": true
@@ -29871,7 +30589,7 @@
               },
               "waylo_disclosure_version": {
                 "type": "string",
-                "description": "1 to 64 characters. Validated on create since contract item L8; older sessions may hold any string."
+                "description": "What an older session asked for; no longer accepted on create. Validated on create since contract item L8; older sessions may hold any string."
               }
             }
           },
@@ -29900,10 +30618,16 @@
             "nullable": true
           },
           "spokenNumber": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/VoiceSessionSpokenNumberReadResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -29946,10 +30670,16 @@
             "nullable": true
           },
           "configSummary": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/VoiceSessionConfigSummaryResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           }
@@ -30285,19 +31015,31 @@
             "$ref": "#/components/schemas/AgentEndpointingConfigResponse"
           },
           "backgroundAudio": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SoundPlaybackResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ],
             "description": "The sound looped for the whole call, or null when off. Resolved per session channel: the worker never sees `default`."
           },
           "thinkingSound": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SoundPlaybackResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ],
             "description": "The sound played while the agent is thinking, after `delaySeconds`, or null when off."
@@ -30544,6 +31286,7 @@
               "max_duration",
               "timeout",
               "client_end",
+              "transferred",
               null
             ],
             "nullable": true
@@ -30603,7 +31346,7 @@
               },
               "waylo_disclosure_version": {
                 "type": "string",
-                "description": "1 to 64 characters. Validated on create since contract item L8; older sessions may hold any string."
+                "description": "What an older session asked for; no longer accepted on create. Validated on create since contract item L8; older sessions may hold any string."
               }
             }
           },
@@ -30632,10 +31375,16 @@
             "nullable": true
           },
           "spokenNumber": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/VoiceSessionSpokenNumberReadResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -30678,10 +31427,16 @@
             "nullable": true
           },
           "configSummary": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/VoiceSessionConfigSummaryResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -30693,10 +31448,16 @@
             }
           },
           "config": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/VoiceSessionConfigResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -31221,10 +31982,16 @@
             "format": "date-time"
           },
           "check": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ProviderKeyCheck"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           }
@@ -31397,6 +32164,9 @@
               "legacy",
               "context_applied",
               "caller_objected",
+              "transfer_started",
+              "transfer_connected",
+              "transfer_failed",
               "error",
               "key_failed",
               "fallback_used",
@@ -31473,8 +32243,11 @@
               "max_duration",
               "timeout",
               "client_end",
+              "transferred",
               "ai",
               "recording",
+              "failed",
+              "refused",
               "auth",
               "quota",
               "rate_limit",
@@ -31553,7 +32326,10 @@
             "ended",
             "legacy",
             "context_applied",
-            "caller_objected"
+            "caller_objected",
+            "transfer_started",
+            "transfer_connected",
+            "transfer_failed"
           ],
           "provider": [
             "error",
@@ -31735,10 +32511,16 @@
             }
           },
           "synthesis": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/SessionLatencySynthesis"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           }
@@ -32090,11 +32872,18 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "Whether this environment accepts self-serve signup."
+            "description": "Whether self-serve signup is open: the environment allows it and the Terms of Service are published."
+          },
+          "termsVersion": {
+            "type": "string",
+            "description": "The Terms of Service version a signup accepts, sent back as `termsVersion`. Null while signup is closed.",
+            "example": "1.0",
+            "nullable": true
           }
         },
         "required": [
-          "enabled"
+          "enabled",
+          "termsVersion"
         ]
       },
       "SignupDto": {
@@ -32118,11 +32907,19 @@
             "type": "string",
             "description": "Absent names it after the person, or their email's local part.",
             "maxLength": 100
+          },
+          "termsVersion": {
+            "type": "string",
+            "description": "The Terms of Service version the person accepted: the current one, as `GET /auth/signup` gives it.",
+            "example": "1.0",
+            "maxLength": 32,
+            "pattern": "^[0-9][A-Za-z0-9._-]{0,31}$"
           }
         },
         "required": [
           "email",
-          "password"
+          "password",
+          "termsVersion"
         ],
         "additionalProperties": false
       },
@@ -32139,6 +32936,56 @@
           "token"
         ],
         "additionalProperties": false
+      },
+      "PublicLegalDocumentResponse": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "terms"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "example": "1.0"
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When this version took effect."
+          },
+          "content": {
+            "type": "string",
+            "description": "The document in Markdown."
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "version",
+          "effectiveAt",
+          "content"
+        ]
+      },
+      "PublicLegalDocumentVersionResponse": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "example": "1.0"
+          },
+          "effectiveAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When this version took effect."
+          }
+        },
+        "required": [
+          "version",
+          "effectiveAt"
+        ]
       },
       "ApprovalTargetResponse": {
         "type": "object",
@@ -32178,10 +33025,16 @@
             "description": "What the tool does, in a line."
           },
           "target": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ApprovalTargetResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -32253,18 +33106,30 @@
             "description": "The agent that asked."
           },
           "switch": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ApprovalSwitchResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           },
           "operation": {
-            "nullable": true,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ApprovalOperationResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
               }
             ]
           },
@@ -32616,6 +33481,59 @@
           "providerKeys"
         ]
       },
+      "BusinessInformationResponse": {
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string"
+          },
+          "address": {
+            "$ref": "#/components/schemas/BusinessAddressDto"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "taxIdLast4": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "legalName",
+          "address",
+          "purpose",
+          "taxIdLast4"
+        ]
+      },
+      "TermsAcceptanceResponse": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "example": "1.0",
+            "description": "The version of the Terms of Service accepted."
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "acceptedByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The owner who accepted."
+          },
+          "acceptedByUserName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "version",
+          "acceptedAt",
+          "acceptedByUserId",
+          "acceptedByUserName"
+        ]
+      },
       "TenantResponse": {
         "type": "object",
         "properties": {
@@ -32663,6 +33581,36 @@
           "liveInterventionEnabled": {
             "type": "boolean"
           },
+          "termsAcceptance": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TermsAcceptanceResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ],
+            "description": "An owner's first acceptance of the Terms of Service. Null until one accepts; outbound calls are refused until then."
+          },
+          "businessInformation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BusinessInformationResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ],
+            "description": "Who places the calls, as every disclosure names it. Null until set; outbound calls are refused until then."
+          },
           "retention": {
             "$ref": "#/components/schemas/RetentionResponse"
           },
@@ -32697,11 +33645,44 @@
           "active",
           "outboundSuspendedAt",
           "liveInterventionEnabled",
+          "termsAcceptance",
+          "businessInformation",
           "retention",
           "createdByUserId",
           "createdByUserName",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "BusinessInformationDto": {
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "description": "The name registered with the state, or the full legal name of a person with no registered business. Every disclosure says it.",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "address": {
+            "$ref": "#/components/schemas/BusinessAddressDto"
+          },
+          "purpose": {
+            "type": "string",
+            "description": "One line on what the calls are for.",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "taxId": {
+            "type": "string",
+            "description": "The EIN, nine digits. Omitted keeps the stored one; null removes it.",
+            "nullable": true,
+            "pattern": "^\\d{9}$"
+          }
+        },
+        "required": [
+          "legalName",
+          "address",
+          "purpose"
         ]
       },
       "CreateTenantOwnerDto": {
@@ -32779,8 +33760,40 @@
           },
           "retention": {
             "$ref": "#/components/schemas/RetentionDto"
+          },
+          "businessInformation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BusinessInformationDto"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ],
+            "description": "Who places the calls: written whole, null removes it. Outbound calls are refused until it is set."
           }
         },
+        "additionalProperties": false
+      },
+      "AcceptTermsDto": {
+        "type": "object",
+        "properties": {
+          "termsVersion": {
+            "type": "string",
+            "description": "The Terms of Service version the owner was shown and accepts.",
+            "example": "1.0",
+            "maxLength": 32,
+            "pattern": "^[0-9][A-Za-z0-9._-]{0,31}$",
+            "x-document-slug": "terms"
+          }
+        },
+        "required": [
+          "termsVersion"
+        ],
         "additionalProperties": false
       },
       "UpdateSelfDto": {
@@ -33004,6 +34017,9 @@
           },
           {
             "$ref": "#/components/schemas/CreateSpokenNumberToolDto"
+          },
+          {
+            "$ref": "#/components/schemas/CreateTransferCallToolDto"
           }
         ],
         "discriminator": {
@@ -33012,7 +34028,8 @@
             "api_request": "#/components/schemas/CreateApiRequestToolDto",
             "mcp": "#/components/schemas/CreateMcpToolDto",
             "end_call": "#/components/schemas/CreateEndCallToolDto",
-            "spoken_number": "#/components/schemas/CreateSpokenNumberToolDto"
+            "spoken_number": "#/components/schemas/CreateSpokenNumberToolDto",
+            "transfer_call": "#/components/schemas/CreateTransferCallToolDto"
           }
         }
       },
@@ -33029,6 +34046,9 @@
           },
           {
             "$ref": "#/components/schemas/SpokenNumberToolResponse"
+          },
+          {
+            "$ref": "#/components/schemas/TransferCallToolResponse"
           }
         ],
         "discriminator": {
@@ -33037,7 +34057,8 @@
             "api_request": "#/components/schemas/ApiRequestToolResponse",
             "mcp": "#/components/schemas/McpToolResponse",
             "end_call": "#/components/schemas/EndCallToolResponse",
-            "spoken_number": "#/components/schemas/SpokenNumberToolResponse"
+            "spoken_number": "#/components/schemas/SpokenNumberToolResponse",
+            "transfer_call": "#/components/schemas/TransferCallToolResponse"
           }
         }
       },

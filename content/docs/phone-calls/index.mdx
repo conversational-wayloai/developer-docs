@@ -12,15 +12,11 @@ A call is answered when the number is active, is assigned to an active agent in 
 
 ### Opening disclosure
 
-A disclosure is a fixed text the agent says in full before anything else. Set it on the agent, in **Disclosures**. An agent can carry 5.
+The agent says its inbound disclosure in full before the greeting. Waylo's default is "You've reached `{business}`'s AI assistant. This call is transcribed by an AI service.", with your legal name in place of `{business}`. Until your organization adds its [business information](/outbound-calls#before-the-first-call), it says "Hi, you're talking to an AI assistant. This call is transcribed by an AI service."
 
-- An inbound call plays the disclosure chosen under **Plays on inbound, web and test calls**. Choose **None** to play none.
-- Over the API, mark one `default: true`, or every one `false` to play none. A single disclosure with no mark plays.
-- A call that plays no disclosure starts with the greeting.
-- Disclosures apply to the live agent when you save. They aren't part of the draft or of publishing. Saving a change discards the agent's unpublished draft.
-- A version's text can't change once it is saved. Give new text a new version.
+To change the wording, open the agent and click **Edit disclosures**. Each call type has its own disclosure; see [what the agent says first](/outbound-calls#what-the-agent-says-first). **Web and test sessions** sets whether web calls and **Talk** play the inbound disclosure or start with the greeting.
 
-If the disclosure can't be spoken in full, the call ends as `disclosure_failed`. Set disclosures over the API with [update agent](/api/reference/agents/updateAgent).
+If the disclosure can't be spoken in full, the call ends as `disclosure_failed`.
 
 ### Let the agent hang up
 
@@ -84,5 +80,5 @@ A refused call creates no session, so there is nothing to see in **Sessions**. C
 - **It stopped answering with a prepaid organization**: the balance doesn't cover another call, or too many calls are live at once.
 - **It stopped after you set `inboundDecision`**: your server refused, timed out or couldn't be reached.
 - **An imported number rings somewhere else**: check that it is attached. Its status shows a reason when it failed.
-- **The agent answers but says nothing first**: check the agent's greeting and which disclosure is chosen.
+- **The agent answers but says nothing first**: check the agent's greeting and its disclosures.
 - **The agent won't hang up**: attach an [End call tool](#let-the-agent-hang-up).

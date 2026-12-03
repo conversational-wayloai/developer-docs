@@ -1,0 +1,120 @@
+---
+title: Place a call
+description: Set up your organization, place a call over the API, and control what the agent says first.
+icon: PhoneOutgoing
+---
+
+An outbound call is placed over the API, from a number your organization bought from Waylo, and run by one of your agents. You are responsible for every call: read [Compliance](/outbound-calls/compliance) before the first one.
+
+## Before the first call
+
+An owner of the organization does both of these once, in the dashboard. Until both are done, every call is refused.
+
+1. **Accept the Terms of Service.** Owners see **Accept the Terms of Service** at the top of the dashboard. Click **Review and accept**, then **Accept**. One acceptance covers the organization; a later version of the Terms doesn't stop calls.
+2. **Add business information.** Open the account menu, choose **Organization settings** and fill in **Business information**: **Legal name**, **Purpose**, **Street address**, **City**, **State** and **ZIP code**. **Tax ID** is optional. Click **Save**.
+
+The legal name is the business every disclosure names. Use the name registered with your state, or your full legal name if you have no registered business. Business information is separate from **Integrations → Business profile**, which is for caller ID. What Waylo Voice does with it is in [before your first outbound call](/outbound-calls/compliance#before-your-first-outbound-call).
+
+## Send the request
+
+[Create call](/api/reference/sessions/createCall) with a key that holds `calls:write`. A Standard key never holds it: create a Scoped key that names it. See [scopes](/api/scopes).
+
+```sh
+curl {{API_URL}}/sessions/calls \
+  -H "Authorization: Bearer $WAYLO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: order-1042-reminder" \
+  -d '{
+    "workspaceId": "your-workspace-id",
+    "agentId": "your-agent-id",
+    "phoneNumberId": "your-phone-number-id",
+    "to": "+15125550123",
+    "purpose": "information",
+    "consentBasis": "a",
+    "openingLine": "I am calling about your order for tomorrow."
+  }'
+```
+
+The answer is `201` with `{ "id": "…", "status": "pending" }` once the agent is ready. The dial happens after it; follow the call with [webhooks](/phone-calls/webhooks) or [get the session](/api/reference/sessions/getSession).
+
+- `to` is a US number in E.164 format, such as `+15125550123`. Numbers in Alaska and Canada are refused for now.
+- `purpose` is `personal`, `information` or `sales`. Use `sales` for any call that sells, offers or promotes something, or might.
+- `consentBasis` is `a`, `b` or `c`: the consent you hold for this number. A `sales` call with `a` is refused with `400`: use `b` or `c`.
+- Each value's meaning, and what you must hold before you send it, is in [compliance fields](/outbound-calls/compliance#compliance-fields). Waylo doesn't check that you have the consent you declare.
+- `instructions` is the task for this call alone. With `instructionsMode` `append`, the default, it is added to the agent's prompt; with `replace`, it is used instead. Name the business the call is for, unless the agent's prompt already does.
+- `openingLine` is said right after the disclosure. Without one, the agent opens in its own words. The agent's greeting never plays on an outbound call.
+- Send an `Idempotency-Key` so a retry returns the same call instead of placing a second one. A retry with a different agent, number, destination, `purpose` or `consentBasis` is a `409`.
+- Don't name a disclosure. `disclosureVersion` and `metadata.waylo_disclosure_version` are refused with `400`: the agent's disclosure for the call type plays.
+- `metadata.waylo_purpose` and `metadata.waylo_consent_basis` still work in place of the fields, but are deprecated.
+
+The session's `purpose`, `consentBasis` and `disclosureVersion` record what the call declared and which disclosure it was set to play.
+
+## What the agent says first
+
+Every phone call opens with a disclosure, said in full before anything else. Each agent has one per call type:
+
+| Call type | Plays on | Waylo default |
+| --- | --- | --- |
+| **Inbound calls** | Calls the agent answers | You've reached `{business}`'s AI assistant. This call is transcribed by an AI service. |
+| **Outbound calls** | Outbound calls with `purpose` `personal` or `information` | Hi, this is an AI assistant calling for `{business}`. This call is transcribed by an AI service. You can reach `{business}` at `{number}`. |
+| **Outbound Sales calls** | Outbound calls with `purpose` `sales` | Hi, this is an AI assistant calling for `{business}`. If you don't want calls from `{business}`, say stop calling. This call is transcribed by an AI service. You can reach `{business}` at `{number}`. |
+
+When the call starts, `{business}` becomes your legal name, `{agent}` the agent's name and `{number}` the number placing the call. Until your organization has a legal name, inbound calls say "Hi, you're talking to an AI assistant. This call is transcribed by an AI service." and outbound calls are refused.
+
+Web calls and dashboard tests aren't phone calls. They play the inbound disclosure, or none.
+
+### Change the wording
+
+1. Open the agent and click **Edit disclosures**.
+2. Under the call type, click **Customize**, or **Edit** for wording you already changed.
+3. Write the **Wording**. Type a placeholder, or click it under the field: `{business}`, `{agent}`, and `{number}` on outbound. One the call type can't use is marked as an error. **Required** lists the parts the wording still needs, and **How a call hears it** shows it with your names filled in.
+4. Click **Save as v1**, or the next version.
+
+**Use the Waylo default** goes back to Waylo's wording. Under **Web and test sessions**, choose **Play the inbound disclosure** or **None: start with the greeting**.
+
+Disclosures aren't part of the draft. Saving applies to the live agent at once, and discards an unpublished draft. Restoring an older version of the agent keeps the current disclosures. A call already in progress keeps the words it started with.
+
+Over the API, send `disclosures` with [update agent](/api/reference/agents/updateAgent): `{ "text": "…" }` for a call type to set its wording, `null` to go back to Waylo's default. A call type you leave out keeps its wording. `webSessions` is `inbound` or `none`.
+
+### The parts every wording needs
+
+A wording missing one of these isn't saved: the dashboard won't save it, and the API answers `400` naming the part.
+
+- That it's an AI assistant: "AI assistant", or "artificial intelligence assistant".
+- The business: `{business}`.
+- The sentence "This call is transcribed by an AI service.", word for word, as a sentence of its own.
+- On **Outbound calls** and **Outbound Sales calls**, the callback number: `{number}`. **Inbound calls** can't use it.
+- On **Outbound Sales calls**, the opt-out: "say stop calling", within 12 words after the first `{business}`.
+
+A wording is at most 2000 characters, and `{business}`, `{agent}` and `{number}` are the only placeholders. These checks don't make the wording lawful: see [the opening disclosure](/outbound-calls/compliance#the-opening-disclosure).
+
+## When a call is refused
+
+A refused call creates no session and isn't charged.
+
+| Status | Why |
+| --- | --- |
+| `400` | A field is missing or invalid, a `sales` call has consent basis `a`, the body names a disclosure, `instructions` or `openingLine` is blank, or `instructionsMode` is `replace` without `instructions`. |
+| `402` | The balance doesn't cover the call. [Top up](/organization/billing#credit). |
+| `403` | Outbound calling is suspended for your organization. |
+| `403` | No owner has accepted the Terms of Service. |
+| `403` | The organization has no business information. |
+| `403 BLOCKED_DESTINATION` | The number can't be called. `reason` says why: `calling_hours`, `do_not_call`, `emergency`, `premium`, `country` or `unpriced` (Alaska and Canada). |
+| `404` | The workspace, agent or number isn't there, or the agent is inactive. |
+| `409` | A `sales` call from a number with no active inbound agent: anyone you call must be able to call back. [Assign an agent](/phone-numbers#assign-an-agent) to the number. |
+| `409` | The number wasn't bought from Waylo, or its renewal is unpaid. |
+| `429` | A call started too soon after the previous one. Wait for `Retry-After`. |
+
+`salesCallReadiness` on a [phone number](/api/reference/phone-numbers/getPhoneNumber) is `ready` when the number has the inbound agent a `sales` call needs, and `no_inbound_agent` when it doesn't.
+
+### Calling hours
+
+Calls are refused outside the workspace's calling hours, in the local time of the number called. The default windows, and how they apply across time zones, are in [calling hours](/outbound-calls/compliance#calling-hours). Owners and admins change them in **Organization → Workspaces**: open the workspace and click **Call policy**. Over the API, send `callPolicy` with [update workspace](/api/reference/workspaces/updateWorkspace), with a key holding `workspaces:write` and `call_policy:write`.
+
+## Opt-out
+
+When the person on a phone call says "stop calling" or asks in other words not to be called again, the agent confirms and ends the call. The number goes on the workspace's do-not-call list, and later calls to it from the workspace are refused with `reason` `do_not_call`. The session ends as `caller_goodbye`, and a webhook destination subscribed to `call.opt_out` receives the event.
+
+A request made while the inbound disclosure is playing isn't caught, and neither is any request on an agent that uses [your own model](/agents/custom-llm). Your duties for those requests, and for ones made any other way, are in [opt-outs](/outbound-calls/compliance#opt-outs).
+
+An entry stays on the list until you remove it with `callPolicy.doNotCall.remove` in [update workspace](/api/reference/workspaces/updateWorkspace).

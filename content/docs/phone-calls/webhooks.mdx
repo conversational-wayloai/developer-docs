@@ -27,8 +27,10 @@ To add `transcript.final` to an existing destination, send `url` in the same upd
 | Event | Sent |
 | --- | --- |
 | `session.started` | When the session becomes active. |
-| `call.status` | When a phone call is answered. |
+| `call.status` | When a phone call is answered. An outbound call also sends `dialing` when it is placed and `ringing` when the phone rings. |
+| `call.failed` | When an outbound call ends before anyone answers: `busy`, `no_answer`, `rejected`, `invalid_number` or `carrier_error`. |
 | `transcript.final` | For each final line of the transcript, as it is stored. |
+| `call.opt_out` | When the person on a phone call asks not to be called again. Their number is added to the workspace's do-not-call list. See [opt-out](/outbound-calls#opt-out). |
 | `context.applied` | When the agent takes in an answer your server sent during the call. |
 | `session.ended` | When the session has ended, up to a minute later. |
 
