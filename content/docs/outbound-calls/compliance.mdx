@@ -1,0 +1,191 @@
+---
+title: Compliance
+description: Your responsibilities for outbound calls, and the safeguards Waylo Voice provides.
+icon: ShieldCheck
+---
+
+<Callout type="warn" title="You are responsible for your calls">
+Waylo Voice provides calling tools. You choose whom and when to call and configure your agent, and you are responsible for everything your agent says, including speech the AI model generates and any Waylo Voice template or preset you use. You are solely responsible for making sure each call complies with the laws that apply to it, including consent, disclosure, do-not-call, calling-hour, recording and telemarketing laws, in every place you call. Waylo Voice doesn't verify your consent or your compliance, and isn't responsible or liable for your calls.
+
+This page summarises Waylo Voice's requirements for placing calls. It isn't legal advice; get your own legal advice about your calls. Your obligations, including your agreement to indemnify Waylo Voice for your calls, are set out in the Waylo Voice [Terms of Service](https://waylovoice.ai/terms), mainly its Outbound Calling section, which an owner of your organization must accept before outbound calling is turned on. If this page and the Terms of Service differ, the Terms of Service apply.
+</Callout>
+
+## Before your first outbound call
+
+Outbound calling stays off until both of these are done:
+
+- **An owner of your organization accepts the Terms of Service**, including its Outbound Calling section.
+- **Your organization adds its business information** in Organization settings: your legal name, your address and a one-line description of the purpose of your calls, plus your tax ID if you have one. Waylo Voice fills your legal name into your disclosures, and may verify this information and share it with carriers for caller ID and vetting. Keep it current.
+
+## Where you can call
+
+Outbound calls can go only to the destinations Waylo Voice supports for outbound calling. Calls to other destinations are refused. Wherever you call, you're responsible for complying with the laws that apply there.
+
+## Your responsibilities
+
+For every outbound call you place through Waylo Voice, you must:
+
+- **Have the consent the law requires before you call.** For example, under US federal law an AI voice counts as an artificial voice, so a call to a cell phone needs the person's prior consent, and a Sales call to a cell phone or a home line needs their **prior written consent naming your business**. There's no business-to-business exception for cell phones, and no exception for personal or informational calls.
+- **Check that the number still belongs to the person who consented.** Numbers are reassigned; use the FCC Reassigned Numbers Database where it applies.
+- **Send compliance fields that truthfully describe the call:** purpose and consent basis (see below).
+- **Use an opening disclosure that meets the requirements** on this page, and make sure everything your agent says is accurate and lawful.
+- **Get any consent the law requires for the call to be transcribed.** Some states require everyone on a call to agree.
+- **Honor every request to stop calling**, however it's made, at once and never later than the law allows (generally 10 business days).
+- **Keep a written do-not-call policy** and train the people who place calls on it.
+- **Follow calling-hour and do-not-call laws**, including state laws, which can be stricter than the limits on this page. Before Sales calls, check numbers against the National Do Not Call Registry under your own registration, and against any state do-not-call lists that apply.
+- **Meet state rules for automated calls and telemarketing**, including any registration or bonding requirements and any rules that limit automated or prerecorded-voice calls.
+- **Keep your consent records for 5 years** after the last call that relies on them, and provide them to Waylo Voice within 5 business days of a request.
+- **Use one workspace per calling business**, so each business has its own do-not-call list.
+- **Bind your own customers to these rules** if you let them place calls through your organization. You remain responsible for their calls.
+
+You must not use outbound calling for any of the prohibited uses in the Terms of Service, including calls without the required consent, calls to emergency lines or to hospital, health-care or elderly-home room lines, debt collection or political calls without our written approval, impersonation or cloned voices, purchased or scraped lists for Sales calls, or getting around any safeguard.
+
+## Compliance fields
+
+Every outbound call must include these two fields. Waylo Voice refuses a call without them. The older `metadata` keys `waylo_purpose` and `waylo_consent_basis` still work, but are deprecated. Calls no longer name a disclosure: the disclosure comes from the call's type. A call that sends `disclosureVersion`, or `waylo_disclosure_version` in its metadata, is refused (`400`). If you retry a call with the same `Idempotency-Key`, send the same values.
+
+### `purpose`
+
+| Value | Use it for |
+| --- | --- |
+| `personal` | Non-sales calls you make for your business or for a client, for example calling a person on a client's behalf. Never for personal or household use: Waylo Voice is for business use only. |
+| `information` | Business calls that don't sell anything: to a customer, supplier, vendor, partner or colleague about an order, a delivery, a question or other work. |
+| `sales` | Any call that sells, offers or promotes a product or service. If a call might sell anything, use `sales`. |
+
+Every purpose needs the consent the law requires. `personal` and `information` calls aren't exempt.
+
+### `consentBasis`
+
+| Value | Meaning |
+| --- | --- |
+| `a` | They gave you this number and expect your call (prior express consent). |
+| `b` | They signed written consent to Sales calls from your business (prior express written consent). |
+| `c` | It's a business landline, and you're calling the business. Not a cell phone used for business, not a VoIP number classed as wireless, and not a sole proprietor's home line. |
+
+**Pairing rules:**
+- You must not place `sales` calls on basis `a`. Use `b` for a Sales call to a cell phone or a home line, and `c` only for a business landline. Waylo Voice refuses `sales` with `a` (`400`).
+- `personal` and `information` calls can use `a`, `b` or `c`.
+
+Waylo Voice can't see whether a number is a cell phone, a home line or a business landline, or whether you hold the consent you declare. Choosing the right basis, and having the consent behind it, is your responsibility.
+
+## The opening disclosure
+
+Each agent has one disclosure for each type of call: inbound calls, outbound Personal and Information calls, and Sales calls. Each one is either Waylo Voice's default, built from the templates below, or your own wording. On every call, Waylo Voice fills in your business's legal name and the calling number, and the agent's name if your wording uses it, and speaks the disclosure first, before anything else. Phone calls always play a disclosure.
+
+Whether you use our default or your own wording, you're responsible for the disclosure being accurate, complete and current with the law. It must include:
+
+1. **That it's an AI assistant.**
+2. **Your business's legal name**, as registered with your state, at the start, or, if you have no registered business, **your full legal name**.
+3. **"This call is transcribed by an AI service."**
+4. **A callback number on outbound calls**: the number placing the call.
+
+On **Sales** calls:
+- The opt-out offer must come **straight after your business name**, within 2 seconds of it.
+- The call must also say promptly that it's a sales call and what you're offering, for example in your agent's opening line.
+
+We recommend including the opt-out offer on every call, not just Sales calls.
+
+**Your own wording can't be saved without the required parts:** "AI assistant", your business name, the sentence "This call is transcribed by an AI service." on its own, the callback number on outbound disclosures, and on Sales disclosures the opt-out "say stop calling" within 12 words after your business name. These checks don't make your wording lawful; checking it against the laws that apply to your calls is your responsibility.
+
+Our defaults follow the templates below and use your business's legal name only, because the disclosure speaks for the business. If you write your own wording, adapt it to your business and check it against the laws that apply to your calls.
+
+**Personal and Information calls:**
+> Hi, this is an AI assistant calling for [Legal Business Name]. This call is transcribed by an AI service. You can reach [Legal Business Name] at [number].
+
+**Sales calls:**
+> Hi, this is an AI assistant calling for [Legal Business Name]. If you don't want calls from [Legal Business Name], say stop calling. This call is transcribed by an AI service. You can reach [Legal Business Name] at [number].
+
+**If you have no registered business:**
+> Hi, this is an AI assistant calling for [full name]. This call is transcribed by an AI service. You can reach [full name] at [number].
+
+Your agent must say it's an AI whenever someone asks whether they're talking to a person or an AI. Never instruct it to claim to be human.
+
+Each call type has one disclosure, our default or your own wording, which must keep the required parts. To change what a call type says, edit that disclosure on the agent.
+
+## Inbound calls
+
+Every call your agents answer opens with the agent's inbound disclosure, our default or your own wording. Our default says:
+> You've reached [Legal Business Name]'s AI assistant. This call is transcribed by an AI service.
+
+Phone calls always play it. Web calls and test sessions play the inbound disclosure too, or none if the agent is set that way.
+
+Until your organization adds its legal name, inbound calls say:
+> Hi, you're talking to an AI assistant. This call is transcribed by an AI service.
+
+## Opt-outs
+
+- When the person says "stop calling", "don't call me", "remove me" or similar, the agent confirms, ends the call, and adds the number to your workspace's do-not-call list. On outbound calls, a request made while the disclosure is still playing is acted on once the disclosure finishes.
+- **Not yet available:** spoken opt-out doesn't work for agents that use your own model, or while the disclosure is playing on an inbound call. For those, you must capture requests yourself and add them to your list.
+- Later calls to that number from the workspace are refused (`403 BLOCKED_DESTINATION`, reason `do_not_call`).
+- A webhook destination subscribed to `call.opt_out` receives the event. Keep your own record of every opt-out.
+- Add requests you receive any other way (email, a web form, your staff) to your workspace's do-not-call list through the API (`callPolicy.doNotCall`), with a key holding the `workspaces:write` and `call_policy:write` scopes. The list takes keyed hashes (HMACs) of the numbers, never the numbers.
+
+Opt-out handling relies on recognising speech, so it may not catch every request. Do-not-call entries stay on your list until someone in your organization removes them. You remain responsible for honoring every request not to be called and keeping a record of it for at least 5 years.
+
+## Voicemail
+
+Waylo Voice can't tell a person from an answering machine, so your agent may leave a message. Every message must meet the law for messages left by an AI voice: your disclosure, spoken first, gives your business name and callback number. A Sales message left on an answering machine must also give a toll-free number that connects to an automated opt-out. If you can't provide one, configure your agent not to leave Sales messages. You're responsible for every message your agent leaves.
+
+## Extra rules for Sales calls
+
+- Consent basis `b` or `c` only.
+- A Sales disclosure with the opt-out offer straight after your business name, and a prompt statement that it's a sales call and what you're offering.
+- **The calling number must answer callbacks.** Assign an active inbound agent to every number you use for Sales calls, so anyone who calls back can ask not to be called, and don't block or reject callbacks to it. Waylo Voice refuses a Sales call from a number without one (`409`).
+- No Sales calls on US federal holidays, and the stricter Sales calling hours apply (below).
+- Check numbers against the National Do Not Call Registry and any applicable state lists before calling.
+
+## Calling hours
+
+These are Waylo Voice's **default** windows, in the callee's local time. Waylo Voice refuses calls outside the windows that apply to your workspace (`403 BLOCKED_DESTINATION`, reason `calling_hours`).
+
+| Purpose | Monday–Friday | Saturday | Sunday | US federal holidays |
+| --- | --- | --- | --- | --- |
+| `sales` | 9 AM – 8 PM | 10 AM – 6 PM | No calls | No calls |
+| `personal`, `information` | 8 AM – 9 PM | 8 AM – 9 PM | 8 AM – 9 PM | 8 AM – 9 PM |
+
+State rules, for every purpose:
+- **Pennsylvania:** calls must also fall within Monday–Saturday 9 AM – 7 PM, and no Sunday calls. For example, a Sales call in Pennsylvania on a weekday is 9 AM – 7 PM, and on Saturday 10 AM – 6 PM.
+- **Utah:** no Sunday calls.
+
+The local time comes from the area code. The call must fall inside the window in **every** time zone the area code covers. A number whose area code doesn't show a location (for example toll-free) must fall inside every window and meet every state rule.
+
+An owner or admin of your organization can change your workspace's calling hours, including these defaults, in the dashboard, or through the API with a key holding the `workspaces:write` and `call_policy:write` scopes. Any change you make is your responsibility.
+
+These windows aren't a statement of the law. Some laws set stricter hours, holiday rules or limits on how often you may call, and an area code doesn't always show where the person is. Calling at lawful times is your responsibility.
+
+## Records and transcripts
+
+- Calls are transcribed, not recorded. Waylo Voice doesn't store call audio.
+- Each call's transcript is kept for at most 7 days (you can set 1 to 7 days per organization or workspace), then deleted automatically. You can delete a call's transcript sooner through the API. The call record stays: numbers, times, purpose and consent basis.
+- People in your workspace with transcript access can read transcripts in the dashboard and through the API, and you can receive them at your webhook destination.
+- To keep a transcript longer for a complaint, dispute or inquiry, place a legal hold on the session through the API (`PUT /sessions/{id}/legal-hold`, with an API key holding the `transcripts:hold` scope) before its transcript is deleted. Once a transcript is deleted, it can't be recovered.
+- Don't rely on Waylo Voice to keep your compliance records. Keep your own records of consent, disclosures and opt-outs for at least 5 years.
+
+## Safeguards Waylo Voice provides
+
+These safeguards help you meet your obligations. They don't make your calls compliant, they may not work in every case, and they don't move any responsibility for your calls to Waylo Voice. A call that passes every safeguard can still break the law, for example if you don't have the consent you declared.
+
+- An opening disclosure for each call type, spoken first on every phone call, with your legal name and the calling number filled in.
+- The required parts in any disclosure wording you write.
+- The two compliance fields, and the `sales` pairing rule.
+- Your workspace's do-not-call list, checked before every dial.
+- Calling hours by purpose and area code, as set for your workspace.
+- Blocked destinations: 911, 988 and other N11 numbers, 900 and 976 numbers, and destinations Waylo Voice doesn't support.
+- Outbound only from numbers bought through Waylo Voice.
+- The callback-number check on Sales calls.
+- Acceptance of the Terms of Service, and your business information, before outbound is turned on.
+
+## What Waylo Voice doesn't check
+
+- Whether you actually have the consent you declare, or whether the number still belongs to that person.
+- Whether a number is a cell phone, a home line or a business landline.
+- Whether your disclosure and what your agent says are accurate and lawful.
+- The National Do Not Call Registry and state do-not-call lists.
+- Whether a call reached a person or voicemail.
+- State and local laws beyond the calling hours above.
+
+These are your responsibility.
+
+## If you break these rules
+
+Waylo Voice may suspend or end outbound calling for your organization, including without notice, as the Terms of Service allow, for example on a complaint, a carrier or regulator inquiry, or signs of misuse. You agree to defend and indemnify Waylo Voice against claims arising from your calls, as set out in the Waylo Voice [Terms of Service](https://waylovoice.ai/terms).
