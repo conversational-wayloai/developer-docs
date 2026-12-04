@@ -27,6 +27,22 @@ Add an **End call** tool to the agent, so it can end the call itself:
 
 The agent says one closing message, always in full. If the caller asks for something or is still talking after it, the conversation goes on; otherwise the call ends.
 
+### Transfer to a person
+
+Add a **Transfer call** tool to the agent, so it can hand the caller to someone at another number:
+
+1. Go to **Build → Tools** and create a **Transfer call** tool. Write a **Description** that says when to transfer, enter the **Phone number**, a US number such as `+15125550123`, and keep **Default** for the **Message to the caller** or choose **Custom** to write it.
+2. Open the agent, then its **Tools** tab, and [add the tool](/agents/tools#how-to-add-a-tool). Click **Publish**.
+
+Transfers work on inbound calls to numbers bought from Waylo. The agent says the message, then the number rings for up to 60 seconds:
+
+- **Someone answers**: the call leaves Waylo and the session ends as **Transferred**. The person who answers sees the caller's number.
+- **No answer, busy or an error**: the caller stays with the agent.
+
+A transfer isn't tried, and the caller stays with the agent, when the call was already transferred or another transfer is in progress, when your organization's outbound calling is suspended, or when the number to transfer to is one of your Waylo numbers or is in Alaska.
+
+A call can try at most 3 transfers; one that couldn't start doesn't count. Over the API, [create the tool](/api/reference/tools/createTool) with `type` `transfer_call` and `config: { "phoneNumber": "+15125550123" }`, plus `handoffMessage` for a custom message.
+
 ### Decide per call
 
 A workspace can ask your server before it answers. Set `inboundDecision` with [update workspace](/api/reference/workspaces/updateWorkspace): an HTTPS address and a credential to present there. A key needs `workspaces:write` and `credentials:write`.
