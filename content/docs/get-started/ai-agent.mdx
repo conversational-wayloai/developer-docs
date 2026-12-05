@@ -1,0 +1,57 @@
+---
+title: Build with your AI agent
+description: Let Claude Code, Cursor or another AI agent set up a phone agent for you.
+icon: Sparkle
+---
+
+Install the Waylo Voice skill in your AI agent, and it builds a voice agent for you: it gets the agent a phone number, has it answer and place calls, and tells you what was said.
+
+The skill teaches your AI agent how to use Waylo Voice. It works through the [MCP server](/mcp-server), signed in as you.
+
+## Before you start
+
+- Claude Code, or another AI agent that supports skills and remote MCP servers.
+- A Waylo Voice account. If you don't have one, the skill walks you through creating it.
+
+## Claude Code
+
+Install the plugin. It brings the skill and the MCP server:
+
+```text
+/plugin marketplace add conversational-wayloai/skills
+/plugin install waylo-voice@waylo-voice
+```
+
+The first time your AI agent uses Waylo Voice, your browser opens the Waylo dashboard. Sign in, check the agent on the consent screen and click **Allow**. See [Authorization](/mcp-server/authorization).
+
+## Other agents
+
+Install the skill:
+
+```sh
+npx skills add conversational-wayloai/skills --skill agent-phone
+```
+
+Then add the MCP server to your AI agent. See [Connect](/mcp-server/connect).
+
+## Skills
+
+| Skill | What it does |
+| --- | --- |
+| `agent-phone` | A voice agent with its own number that answers calls, places calls, and reports what was said. |
+
+## Try it
+
+Ask your AI agent:
+
+- "Set up a phone agent that takes messages, and get it a number in the 415 area code."
+- "Do I have any messages?"
+- "Call +14155550100 and ask whether Thursday still works for the delivery."
+
+Your AI agent asks you before anything that costs money or can't be undone: buying a number, releasing one, placing a call.
+
+## Next steps
+
+- [MCP server](/mcp-server): how your AI agent signs in, and what it can do
+- [Phone numbers](/phone-numbers): carriers, renewals and credit
+- [Outbound calls](/outbound-calls): what a call needs before it is placed
