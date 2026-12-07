@@ -33,6 +33,8 @@ To add `transcript.final` to an existing destination, send `url` in the same upd
 | `call.opt_out` | When the person on a phone call asks not to be called again. Their number is added to the workspace's do-not-call list. See [opt-out](/outbound-calls#opt-out). |
 | `context.applied` | When the agent takes in an answer your server sent during the call. |
 | `session.ended` | When the session has ended, up to a minute later. |
+| `transfer.connected` | When a [transfer](/phone-calls#transfer-to-a-person) connects the caller to the person who answered, beside `session.ended`. |
+| `transfer.ended` | When a warm transfer's call ends, after `session.ended`, with why it ended and how long it lasted. |
 
 The API accepts other event names in `events`. For the fields of each event, see the `payload` of [get delivery](/api/reference/deliveries/getDelivery).
 
@@ -128,7 +130,7 @@ Deliveries can arrive out of order:
 
 - Sort transcript lines by `data.seq`.
 - Sort call states by `data.at`.
-- Treat `session.ended` as the last word on a session.
+- Treat `session.ended` as the last word on the agent's part of a session. A warm transfer's call goes on after it, and `transfer.ended` reports its end.
 
 ## Rotate the secret
 
