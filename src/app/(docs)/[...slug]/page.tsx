@@ -10,6 +10,7 @@ import { createRelativeLink } from 'fumadocs-ui/mdx';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { footerItems } from '~/modules/footer';
 import { getMDXComponents } from '~/modules/mdx';
 import { source } from '~/modules/source';
 import { imageUrl, markdownPath } from '~/modules/urls';
@@ -42,10 +43,11 @@ export default async function Page({ params }: PageProps<'/[...slug]'>) {
   if (!page) notFound();
 
   const pageMarkdownUrl = markdownPath(page.url);
+  const footer = { items: footerItems(page.url) };
 
   if (page.type === 'openapi') {
     return (
-      <DocsPage full>
+      <DocsPage footer={footer} full>
         <DocsTitle>{page.data.title}</DocsTitle>
         {/* No description: the operation renders it, Markdown included, as its first block. */}
         <div className="flex flex-row gap-2 items-center border-b pb-6">
@@ -62,7 +64,7 @@ export default async function Page({ params }: PageProps<'/[...slug]'>) {
   const MDX = page.data.body;
 
   return (
-    <DocsPage full={page.data.full} toc={page.data.toc}>
+    <DocsPage footer={footer} full={page.data.full} toc={page.data.toc}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <div className="flex flex-row gap-2 items-center border-b pb-6">
