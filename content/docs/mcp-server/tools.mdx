@@ -42,6 +42,16 @@ A person's agent acts in one organization. `getCurrentUser` lists every organiza
 
 It returns `id`, `approvalUrl`, `organizationName` and `expiresAt`. The agent must show `approvalUrl` to the person: nothing changes until they open it and approve, and it expires after 10 minutes. It answers `404` for an organization the person doesn't belong to and `409` for the one the agent already acts in. See [Authorization](/mcp-server/authorization#switch-organization).
 
+## Annotations
+
+Every tool tells the client what kind of call it is:
+
+- `title`: what the tool does, as the table below gives it.
+- `readOnlyHint`: true for a tool that changes nothing: every read, plus `discoverMcpTool` and `discoverSavedMcpTool`.
+- `destructiveHint`: true for a tool that loses something you can't get back: deleting or purging, discarding an agent's draft, releasing a phone number, ending a call, replacing a secret no one can read back, or shortening retention, which deletes transcripts. A change you can set back is not destructive.
+
+The table below marks destructive tools with a red warning icon. A client such as Claude may ask you before running one.
+
 ## All tools
 
 **Role** is the least role a person needs; "Not available" means only an API key gets the tool. **API key** is the scope a key needs; "Not available" means only a person who signed in gets the tool.

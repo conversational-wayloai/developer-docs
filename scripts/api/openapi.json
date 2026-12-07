@@ -87,6 +87,7 @@
                 "api_key.created",
                 "api_key.revoked",
                 "api_key.rotated",
+                "business_profile.consented",
                 "business_profile.deleted",
                 "business_profile.submitted",
                 "catalog.created",
@@ -4107,7 +4108,7 @@
     },
     "/usage": {
       "get": {
-        "description": "Counted usage for a range of session start times, one line per workspace, value of the session metadata key `metadataKey` and meter, with the quantity and the number of sessions it came from, ordered by those keys and offset-paginated. `session.connected` is connected seconds. The dashboard’s test calls are left out unless `includeTest` is true. Quantities only, no prices.\n\n**Access:** tenant_admin · API key `stats:read`",
+        "description": "Counted usage for a range of session start times, one line per workspace, value of the session metadata key `metadataKey` and meter, with the quantity and the number of sessions it came from, ordered by those keys and offset-paginated. `session.connected` is connected seconds, `session.transferred` the seconds of warm transfers’ bridged calls after the handoff. The dashboard’s test calls are left out unless `includeTest` is true. Quantities only, no prices.\n\n**Access:** tenant_admin · API key `stats:read`",
         "operationId": "exportUsage",
         "parameters": [
           {
@@ -9845,6 +9846,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "The embeddings provider refused the request or could not be reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -12690,6 +12701,14 @@
             }
           },
           {
+            "name": "released",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "agentId",
             "required": false,
             "in": "query",
@@ -15034,7 +15053,7 @@
     },
     "/sessions/{id}/end": {
       "post": {
-        "description": "Ends a live session. With `reason_text` the agent says that line first, then ends the session within 5 s of it; the API ends the session itself if it has not ended 25 s after the request. Without `reason_text`, or before the caller has connected, the session ends at once. Either way it ends with `endReason` `client_end`, and `endRequestReason` records `reason`. With `onlyIfUnanswered: true` it ends a session only while its caller has never connected, whatever its status, with `endReason` `cancelled` for `reason: \"user_cancel\"`, and answers 409 `{status: \"answered\"}` once the caller has connected. The request is done once the room is closed; 503 means the session ended but its room did not close, and a retry closes it.\n\n**Access:** workspace_member · API key `sessions:write`",
+        "description": "Ends a live session. With `reason_text` the agent says that line first, then ends the session within 5 s of it; the API ends the session itself if it has not ended 25 s after the request. Without `reason_text`, or before the caller has connected, the session ends at once. Either way it ends with `endReason` `client_end`, and `endRequestReason` records `reason`. With `onlyIfUnanswered: true` it ends a session only while its caller has never connected, whatever its status, with `endReason` `cancelled` for `reason: \"user_cancel\"`, and answers 409 `{status: \"answered\"}` once the caller has connected. A session a warm transfer ended whose bridged call is still open answers 202 `ending` without `onlyIfUnanswered`: both legs are hung up, the session stays `completed` / `transferred`, and `reason_text` is not said. The request is done once the room is closed; 503 means the session ended but its room did not close, and a retry closes it.\n\n**Access:** workspace_member · API key `sessions:write`",
         "operationId": "endSession",
         "parameters": [
           {
@@ -21180,6 +21199,7 @@
               "api_key.created",
               "api_key.revoked",
               "api_key.rotated",
+              "business_profile.consented",
               "business_profile.deleted",
               "business_profile.submitted",
               "catalog.created",
@@ -24240,6 +24260,28 @@
             "type": "string",
             "maxLength": 500,
             "description": "The line the agent says before it transfers the call. Omit to let the agent word it."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "cold",
+              "warm"
+            ],
+            "default": "cold",
+            "description": "`cold` puts the caller straight through. `warm` rings the person first while the caller waits, and the agent briefs them before connecting the two."
+          },
+          "briefSource": {
+            "type": "string",
+            "enum": [
+              "message",
+              "summary"
+            ],
+            "description": "What the agent tells the person who answers a warm transfer: `briefMessage` as written, or its own summary of the call so far. Required for `warm`; not allowed for `cold`."
+          },
+          "briefMessage": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "The message the agent says to the person who answers. Required when `briefSource` is `message`; not allowed otherwise."
           }
         },
         "required": [
@@ -25350,6 +25392,7 @@
             "type": "string",
             "enum": [
               "session.connected",
+              "session.transferred",
               "llm.input_tokens",
               "llm.cached_input_tokens",
               "llm.output_tokens",
@@ -26329,6 +26372,10 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "transferFee": {
+            "type": "number",
+            "description": "The platform fee for warm transfers’ bridged calls after the handoff."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -26343,13 +26390,14 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `transferFee`, `usage`, `telephony` and `numbers`."
           }
         },
         "required": [
           "charges",
           "connectedSeconds",
           "platformFee",
+          "transferFee",
           "usage",
           "telephony",
           "numbers",
@@ -26371,6 +26419,10 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "transferFee": {
+            "type": "number",
+            "description": "The platform fee for warm transfers’ bridged calls after the handoff."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -26385,7 +26437,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `transferFee`, `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -26401,6 +26453,7 @@
           "charges",
           "connectedSeconds",
           "platformFee",
+          "transferFee",
           "usage",
           "telephony",
           "numbers",
@@ -26424,6 +26477,10 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "transferFee": {
+            "type": "number",
+            "description": "The platform fee for warm transfers’ bridged calls after the handoff."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -26438,7 +26495,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `transferFee`, `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -26460,6 +26517,7 @@
           "charges",
           "connectedSeconds",
           "platformFee",
+          "transferFee",
           "usage",
           "telephony",
           "numbers",
@@ -26563,7 +26621,9 @@
               "call.opt_out",
               "call.failed",
               "context.applied",
-              "call.participant"
+              "call.participant",
+              "transfer.connected",
+              "transfer.ended"
             ]
           },
           "status": {
@@ -26748,6 +26808,7 @@
             "type": "string",
             "enum": [
               "session.connected",
+              "session.transferred",
               "llm.input_tokens",
               "llm.cached_input_tokens",
               "llm.output_tokens",
@@ -27082,6 +27143,15 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "audience": {
+            "type": "string",
+            "description": "Who heard the line: `person` for a warm transfer's brief, heard only by the person who answered; null for a line in the call.",
+            "enum": [
+              "person",
+              null
+            ],
+            "nullable": true
           }
         },
         "required": [
@@ -27089,7 +27159,8 @@
           "seq",
           "role",
           "text",
-          "startedAt"
+          "startedAt",
+          "audience"
         ]
       },
       "TranscriptFinalEvent": {
@@ -27461,6 +27532,188 @@
           "data"
         ]
       },
+      "TransferConnectedData": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "cold",
+              "warm"
+            ]
+          },
+          "toolId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "connectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "answeredAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "mode",
+          "toolId",
+          "connectedAt",
+          "answeredAt"
+        ]
+      },
+      "TransferConnectedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "test": {
+            "type": "boolean"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "transfer.connected"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/TransferConnectedData"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "workspaceId",
+          "sessionId",
+          "test",
+          "metadata",
+          "type",
+          "data"
+        ]
+      },
+      "TransferEndedUsage": {
+        "type": "object",
+        "properties": {
+          "transferredSeconds": {
+            "type": "number"
+          },
+          "personSeconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "transferredSeconds",
+          "personSeconds"
+        ]
+      },
+      "TransferEndedData": {
+        "type": "object",
+        "properties": {
+          "toolId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "connectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "answeredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "caller_hangup",
+              "person_hangup",
+              "room_closed",
+              "max_duration",
+              "client_end"
+            ]
+          },
+          "usage": {
+            "$ref": "#/components/schemas/TransferEndedUsage"
+          }
+        },
+        "required": [
+          "toolId",
+          "connectedAt",
+          "answeredAt",
+          "endedAt",
+          "reason",
+          "usage"
+        ]
+      },
+      "TransferEndedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "test": {
+            "type": "boolean"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "transfer.ended"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/TransferEndedData"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "workspaceId",
+          "sessionId",
+          "test",
+          "metadata",
+          "type",
+          "data"
+        ]
+      },
       "DeliveryDetailResponse": {
         "type": "object",
         "properties": {
@@ -27495,7 +27748,9 @@
               "call.opt_out",
               "call.failed",
               "context.applied",
-              "call.participant"
+              "call.participant",
+              "transfer.connected",
+              "transfer.ended"
             ]
           },
           "status": {
@@ -27560,6 +27815,12 @@
               },
               {
                 "$ref": "#/components/schemas/CallParticipantEvent"
+              },
+              {
+                "$ref": "#/components/schemas/TransferConnectedEvent"
+              },
+              {
+                "$ref": "#/components/schemas/TransferEndedEvent"
               },
               {
                 "additionalProperties": true,
@@ -28346,7 +28607,9 @@
                 "call.opt_out",
                 "call.failed",
                 "context.applied",
-                "call.participant"
+                "call.participant",
+                "transfer.connected",
+                "transfer.ended"
               ]
             }
           },
@@ -28462,7 +28725,9 @@
                 "call.opt_out",
                 "call.failed",
                 "context.applied",
-                "call.participant"
+                "call.participant",
+                "transfer.connected",
+                "transfer.ended"
               ]
             }
           },
@@ -28534,7 +28799,9 @@
                 "call.opt_out",
                 "call.failed",
                 "context.applied",
-                "call.participant"
+                "call.participant",
+                "transfer.connected",
+                "transfer.ended"
               ]
             }
           },
@@ -28793,6 +29060,15 @@
             "format": "date-time",
             "nullable": true
           },
+          "audience": {
+            "type": "string",
+            "description": "Who heard the line: `person` for a warm transfer's brief, heard only by the person who answered; null for a line in the call.",
+            "enum": [
+              "person",
+              null
+            ],
+            "nullable": true
+          },
           "confidence": {
             "type": "number",
             "description": "Speech-to-text confidence score for this line (0.0 to 1.0), if available.",
@@ -28807,7 +29083,8 @@
           "idempotencyKey",
           "role",
           "text",
-          "startedAt"
+          "startedAt",
+          "audience"
         ]
       },
       "OrderDetailResponse": {
@@ -32165,8 +32442,10 @@
               "context_applied",
               "caller_objected",
               "transfer_started",
+              "transfer_answered",
               "transfer_connected",
               "transfer_failed",
+              "transfer_ended",
               "error",
               "key_failed",
               "fallback_used",
@@ -32248,6 +32527,8 @@
               "recording",
               "failed",
               "refused",
+              "person_hangup",
+              "room_closed",
               "auth",
               "quota",
               "rate_limit",
@@ -32328,8 +32609,10 @@
             "context_applied",
             "caller_objected",
             "transfer_started",
+            "transfer_answered",
             "transfer_connected",
-            "transfer_failed"
+            "transfer_failed",
+            "transfer_ended"
           ],
           "provider": [
             "error",
