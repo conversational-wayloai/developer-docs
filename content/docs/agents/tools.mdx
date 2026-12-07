@@ -12,7 +12,7 @@ Without tools, an agent can only talk. A tool lets it do something during the ca
 | **MCP** | Connect an MCP server, which offers many actions at once. Some software products provide one. |
 | **End call** | Let the agent hang up. Most agents need this one. |
 | **Spoken number** | Ask for the caller's phone number, read it back and save it. It doesn't check who the caller is. |
-| **Transfer call** | Hand an inbound call to a person at another number. If nobody answers, the caller stays with the agent. |
+| **Transfer call** | Hand an inbound call to a person at another number, at once or after briefing them. If nobody answers, the caller stays with the agent. |
 
 **End call** and **Spoken number** need nothing else. **Transfer call** needs the **Phone number** to transfer to. For **API Request** and **MCP**, you need an address from whoever runs the system you connect.
 
@@ -58,7 +58,7 @@ Some systems take a few seconds, and silence feels like a dropped call.
 
 An **End call** tool has a **Closing message** instead. The agent says it in full before it hangs up. See [Let the agent hang up](/phone-calls#let-the-agent-hang-up).
 
-A **Transfer call** tool has a **Message to the caller** instead. The agent says it, and the caller can't interrupt it, then transfers the call. Keep **Default** and the agent says one short line in the caller's language, or choose **Custom** to write it. See [Transfer to a person](/phone-calls#transfer-to-a-person).
+A **Transfer call** tool has a **Message to the caller** instead. The agent says it, and the caller can't interrupt it, then transfers the call. Keep **Default** and the agent says one short line in the caller's language, or choose **Custom** to write it. A **Warm** transfer also has a **Message to the person who answers**, which the caller doesn't hear: keep **Summary of the call**, or choose **Fixed message** to write it. See [Transfer to a person](/phone-calls#transfer-to-a-person).
 
 ## Connect an MCP server
 

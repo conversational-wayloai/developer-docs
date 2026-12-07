@@ -50,7 +50,7 @@ Click a call to open it.
 | **Rejected** | The outbound call was refused. |
 | **Invalid number** | The phone company refused the number as not one it can call. |
 | **Max duration** | The call reached its time limit. |
-| **Transferred** | The agent [transferred the call](/phone-calls#transfer-to-a-person) to a person, and the call left Waylo. |
+| **Transferred** | The agent [transferred the call](/phone-calls#transfer-to-a-person) to a person. |
 | **Disclosure failed** | The [disclosure](/phone-calls#opening-disclosure) couldn't be played in full, so the call ended. |
 | **Agent error** | Something went wrong on Waylo's side. |
 | **Provider error** | The call couldn't be set up, or the phone line failed. |
@@ -66,6 +66,7 @@ A call with status **Failed** had a problem. Open its **Events** to see where.
 
 - Click a tool to see what the agent asked for and what came back. If the agent said something wrong after a tool, this shows whether the tool's answer was wrong or the agent misread it.
 - A failed step says why, for example "Custom LLM reply failed · Credential rejected".
+- After a [warm transfer](/phone-calls#transfer-to-a-person), **Transfer brief** shows what the agent told the person who answered. It isn't in the transcript, because the caller didn't hear it.
 - The times on each turn show how long the caller waited. See [Response times](/monitoring/response-times).
 
 ## Who sees what
