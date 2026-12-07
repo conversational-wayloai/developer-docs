@@ -7,6 +7,8 @@ const LISTS = './scripts/api/mcp-tools.json';
 export interface McpTool {
   /** The least role a person needs; "Not available" for a tool only a key gets. */
   access: string;
+  /** Loses something that can't be recovered; the server sets `destructiveHint` on it. */
+  destructive: boolean;
   name: string;
   resource: string;
   /** The scopes an API key needs; null for a tool only a person who signed in gets. */
@@ -19,17 +21,24 @@ export interface McpTool {
  * minus file transfer and key management, plus the tools only a person has.
  */
 export function mcpTools(): McpTool[] {
-  const { fileTransfer, keyManagement, keyOnly, personTools } = JSON.parse(
+  const { destructive, fileTransfer, keyManagement, keyOnly, personTools } = JSON.parse(
     readFileSync(LISTS, 'utf8'),
   ) as {
+    destructive: string[];
     fileTransfer: string[];
     keyManagement: string[];
     keyOnly: string[];
     personTools: string[];
   };
 
-  // `pnpm sync:api` writes all four lists; a missing one means a stale or hand-edited file.
-  for (const [key, list] of Object.entries({ fileTransfer, keyManagement, keyOnly, personTools })) {
+  // `pnpm sync:api` writes all five lists; a missing one means a stale or hand-edited file.
+  for (const [key, list] of Object.entries({
+    destructive,
+    fileTransfer,
+    keyManagement,
+    keyOnly,
+    personTools,
+  })) {
     if (!Array.isArray(list))
       throw new TypeError(`${LISTS} has no "${key}" list. Run pnpm sync:api.`);
   }
@@ -47,6 +56,7 @@ export function mcpTools(): McpTool[] {
         access: keyOnly.includes(name)
           ? 'Not available'
           : (operation.description?.match(/\*\*Access:\*\*\s*([^·\n]+)/)?.[1]?.trim() ?? ''),
+        destructive: destructive.includes(name),
         name,
         resource: operation.tags?.[0] ?? '',
         scopes: keyCallable(operation) ? operation['x-api-scopes']! : null,

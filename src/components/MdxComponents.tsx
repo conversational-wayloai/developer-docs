@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { BrainIcon, EarIcon, SpeakerHighIcon } from '@phosphor-icons/react/ssr';
+import { BrainIcon, EarIcon, SpeakerHighIcon, WarningCircleIcon } from '@phosphor-icons/react/ssr';
 import { cn } from 'cn';
 import { asMarkdown, md } from 'fumadocs-core/server';
 import { Callout as UiCallout } from 'fumadocs-ui/components/callout';
@@ -125,7 +125,7 @@ export function McpTools() {
   if (asMarkdown()) {
     const rows = tools.map(
       tool =>
-        `| \`${tool.name}\` | ${tool.resource} | ${tool.summary} | ${tool.access} | ${keyScopes(tool.scopes, true)} |`,
+        `| \`${tool.name}\`${tool.destructive ? ' (destructive)' : ''} | ${tool.resource} | ${tool.summary} | ${tool.access} | ${keyScopes(tool.scopes, true)} |`,
     );
 
     return `| Tool | Resource | Does | Role | API key |\n| --- | --- | --- | --- | --- |\n${rows.join('\n')}\n\n`;
@@ -137,7 +137,6 @@ export function McpTools() {
         <tr>
           <th>Tool</th>
           <th>Resource</th>
-          <th>Does</th>
           <th>Role</th>
           <th>API key</th>
         </tr>
@@ -147,9 +146,19 @@ export function McpTools() {
           <tr key={tool.name}>
             <td>
               <code>{tool.name}</code>
+              {tool.destructive && (
+                <WarningCircleIcon
+                  aria-label="Destructive"
+                  className="ml-1 size-5 inline text-red-500"
+                  role="img"
+                  weight="regular"
+                >
+                  <title>Destructive</title>
+                </WarningCircleIcon>
+              )}
+              <div className="mt-1 text-sm text-fd-muted-foreground">{tool.summary}</div>
             </td>
             <td>{tool.resource}</td>
-            <td>{tool.summary}</td>
             <td>{tool.access}</td>
             <td>{keyScopes(tool.scopes, false)}</td>
           </tr>

@@ -22,5 +22,23 @@
   "keyOnly": [
     "joinSession",
     "setSessionTakeover"
+  ],
+  "destructive": [
+    "deleteBusinessProfile",
+    "deleteDocument",
+    "deleteProviderKey",
+    "deleteTranscripts",
+    "discardAgentDraft",
+    "endSession",
+    "purgeSessions",
+    "purgeWorkspace",
+    "putProviderKey",
+    "releasePhoneNumber",
+    "rotateDestinationSecret",
+    "rotateToolSigningSecret",
+    "updateCredential",
+    "updateTelephonyConnection",
+    "updateTool",
+    "updateWorkspace"
   ]
 }
