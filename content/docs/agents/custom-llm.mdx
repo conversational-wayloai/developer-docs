@@ -47,6 +47,12 @@ Skip this if there's no secret. Otherwise, [create a credential](/integrations/c
 
 The **System prompt** becomes optional. What you write is sent to your agent as instructions. Leave it empty if your agent has its own.
 
+### Voice only
+
+Turn on **Voice only** when your agent brings its own instructions, knowledge and tools, and you want Waylo to add only the voice and call handling. The switch is in the custom LLM fields under **Model**.
+
+While it's on, Waylo doesn't use the agent's system prompt, preset, catalog, documents, destinations, or any tool except **End call**. They stay saved: turn **Voice only** off to use them again. On a new agent, turning it on clears the system prompt and preset. The agent list and the model card show a **Voice only** tag.
+
 ### Try it and publish
 
 1. Click **Talk** and say something. The reply comes from your agent.
@@ -62,7 +68,7 @@ When a caller doesn't want to talk to an AI, or to be transcribed, Waylo doesn't
 
 - **Silence**: when the caller goes quiet, the agent says fixed lines in English, whatever its language.
 - **Hanging up**: add an [End call tool](/phone-calls#let-the-agent-hang-up). Your agent decides when to use it.
-- **Documents and tools**: you can attach them in Waylo. Your agent decides when to use them.
+- **Documents and tools**: you can attach them in Waylo. Your agent decides when to use them. With **Voice only**, your agent gets only its **End call** tools.
 
 ## If it doesn't work
 
@@ -84,9 +90,9 @@ Each reply is a `POST` to `<endpoint URL>/chat/completions`, in the [Chat Comple
 | Field | |
 | --- | --- |
 | `model` | The **Model name**. |
-| `messages` | The conversation so far. The system message has Waylo's rules for a live call, the agent's name, the system prompt if set, and the rules of its preset and tools. |
+| `messages` | The conversation so far. The system message has Waylo's rules for a live call, the agent's name, the system prompt if set, and the rules of its preset and tools. With **Voice only**, it has Waylo's rules, the agent's name, and the rule for its **End call** tools if it has any. |
 | `stream` | Always `true`. |
-| `tools` | The agent's tools, when it has any. |
+| `tools` | The agent's tools, when it has any. With **Voice only**, only its **End call** tools. |
 
 `tool_choice`, `parallel_tool_calls`, `stream_options` and `reasoning_effort` can be present too.
 
@@ -134,6 +140,8 @@ A failed or empty reply isn't retried, and no Waylo model answers in its place. 
 ### Over the API
 
 [Update the agent](/api/reference/agents/updateAgent) with `brainUrl` and `brainModel` together, and `brainCredentialId` if there is a secret. Send all three as `null` to remove it. A key needs `agents:write`, `transcripts:read` to set the URL, and `credentials:write` to attach a credential. [Create agent](/api/reference/agents/createAgent) still requires `llmProvider` and `llmModel`; they don't write the replies.
+
+Set `brainVoiceOnly: true` for **Voice only**. It needs `brainUrl`, and removing the custom LLM turns it off. While it's on, a write that adds a system prompt, preset, catalog, document, destination, or any tool but an end call tool answers `400`; what's already attached stays. A session's `config.llm.voiceOnly` and `configSummary.llm.voiceOnly` say whether it ran voice-only.
 
 ### Example server
 
