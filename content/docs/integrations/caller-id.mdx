@@ -1,0 +1,60 @@
+---
+title: Caller ID
+description: Register your business so outbound calls from your Waylo numbers are signed as verified.
+icon: SealCheck
+---
+
+Caller ID registers your business with Twilio, the carrier behind the numbers you [buy from Waylo](/phone-numbers). Once Twilio approves it, outbound calls from those numbers are signed as verified. Without it, the calls still go out, but not signed as verified.
+
+Set it up before you place [outbound calls](/outbound-calls) from numbers bought from Waylo. Numbers you [import](/phone-numbers/import) aren't covered. Owners and admins manage caller ID, in **Integrations → Business profile**.
+
+This is separate from the **Business information** in **Organization settings**, which names your business in your [disclosures](/outbound-calls).
+
+## Submit your business profile
+
+Enter your legal details exactly as they are registered.
+
+1. Go to **Integrations → Business profile**.
+2. Under **Business**, fill in **Legal name**, **Business type**, **Industry**, **EIN** (nine digits, without a dash), **Website** and **Regions of operation**. The website should show your legal business name.
+3. Under **Address**, enter your business's physical US address.
+4. Under **Authorized representative**, enter a person who can confirm the business: their name, **Business title**, **Job position**, a business **Email** and a direct business **Phone** line, not a VoIP number. Twilio may contact them.
+5. Under **Your relationship**, choose **I am this representative** or **I have this person's permission**.
+6. Confirm that the representative's details may be sent to Twilio, and click **Submit for review**.
+
+Waylo keeps a record of that confirmation: who gave it, when, and on what basis. The record stays even if you later remove caller ID.
+
+## Review
+
+Twilio reviews twice: first your business profile, then caller ID itself. Each review takes several business days. The page shows where it stands:
+
+| Status | What it means |
+| --- | --- |
+| **Submitting to Twilio** | Waylo is sending your details. |
+| **Business profile in review** or **Caller ID in review** | Twilio is reviewing. |
+| **Business profile rejected** | Twilio refused it, with the reason. Correct the details and click **Submit again**. |
+| **Caller ID rejected** | Twilio refused it, with the reason. Click **Submit again**: the details can't be changed once the business profile is approved. |
+| **Submission interrupted** | Something failed on the way to Twilio. Waylo tries again on its own. |
+| **Caller ID approved** | Calls from your purchased numbers are signed as verified. A number you buy later is added within an hour. |
+
+The representative gets an email for each rejection and one for the final approval. If they aren't the person who submitted, they're also told when Twilio receives the profile. Replies to these emails reach Waylo's compliance team.
+
+You can't change the details while a review is in progress, or once caller ID is approved.
+
+## Remove caller ID
+
+Remove caller ID when you no longer want your business registered, for example before you stop using Waylo.
+
+1. Go to **Integrations → Business profile** and click **Remove caller ID**.
+2. Click **Remove**.
+
+Waylo deletes the registration and your business details at Twilio, then the profile at Waylo. Your numbers stay, but their calls are no longer signed as verified. The emails sent about the profile no longer show the representative's address.
+
+If a step fails at Twilio, the page shows **Removing caller ID from Twilio**, and Waylo keeps trying until it's done. If Twilio refuses part of the removal, the page says so, and Waylo's team finishes it with Twilio. This isn't automatic and can take longer. You can't submit a profile while a removal is in progress.
+
+## Over the API
+
+[Get business profile](/api/reference/business-profile/getBusinessProfile), [submit business profile](/api/reference/business-profile/putBusinessProfile) and [remove business profile](/api/reference/business-profile/deleteBusinessProfile). A key needs `business_profile:read` to read and `business_profile:write` to submit or remove. See [scopes](/api/scopes).
+
+`status` is `submitting`, `in_review`, `approved`, `rejected`, `failed`, `deleting` or `deletion_blocked`, and `stage` says which review it belongs to: `profile`, then `trust` for caller ID. The EIN comes back as its last four digits only.
+
+Removing answers `202`. Read the profile to follow it: `404` once the removal is done, `deleting` while Waylo retries, or `deletion_blocked` with the reason in `statusReason`.
