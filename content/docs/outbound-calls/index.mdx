@@ -115,6 +115,6 @@ Calls are refused outside the workspace's calling hours, in the local time of th
 
 When the person on a phone call says "stop calling" or asks in other words not to be called again, the agent confirms and ends the call. The number goes on the workspace's do-not-call list, and later calls to it from the workspace are refused with `reason` `do_not_call`. The session ends as `caller_goodbye`, and a webhook destination subscribed to `call.opt_out` receives the event.
 
-A request made while the inbound disclosure is playing isn't caught, and neither is any request on an agent that uses [your own model](/agents/custom-llm). Your duties for those requests, and for ones made any other way, are in [opt-outs](/outbound-calls/compliance#opt-outs).
+A request on an agent that uses [your own model](/agents/custom-llm) isn't caught. Your duties for those requests, and for ones made any other way, are in [opt-outs](/outbound-calls/compliance#opt-outs).
 
 An entry stays on the list until you remove it with `callPolicy.doNotCall.remove` in [update workspace](/api/reference/workspaces/updateWorkspace).
