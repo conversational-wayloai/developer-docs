@@ -33861,6 +33861,11 @@
             "format": "date-time",
             "nullable": true
           },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "liveInterventionEnabled": {
             "type": "boolean"
           },
@@ -33927,6 +33932,7 @@
           "metadata",
           "active",
           "outboundSuspendedAt",
+          "closedAt",
           "liveInterventionEnabled",
           "termsAcceptance",
           "businessInformation",
