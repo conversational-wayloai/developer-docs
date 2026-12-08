@@ -41,7 +41,7 @@ The answer is `201` with `{ "id": "…", "status": "pending" }` once the agent i
 - `purpose` is `personal`, `information` or `sales`. Use `sales` for any call that sells, offers or promotes something, or might.
 - `consentBasis` is `a`, `b` or `c`: the consent you hold for this number. A `sales` call with `a` is refused with `400`: use `b` or `c`.
 - Each value's meaning, and what you must hold before you send it, is in [compliance fields](/outbound-calls/compliance#compliance-fields). Waylo doesn't check that you have the consent you declare.
-- `instructions` is the task for this call alone. With `instructionsMode` `append`, the default, it is added to the agent's prompt; with `replace`, it is used instead. Name the business the call is for, unless the agent's prompt already does.
+- `instructions` is the task for this call alone. With `instructionsMode` `append`, the default, it is added to the agent's prompt; with `replace`, it is used instead. Name the business the call is for, unless the agent's prompt already does. A [voice-only](/agents/custom-llm#voice-only) agent never sends `instructions` to its custom LLM, so the custom LLM must know the business itself.
 - `openingLine` is said right after the disclosure. Without one, the agent opens in its own words. The agent's greeting never plays on an outbound call.
 - Send an `Idempotency-Key` so a retry returns the same call instead of placing a second one. A retry with a different agent, number, destination, `purpose` or `consentBasis` is a `409`.
 - Don't name a disclosure. `disclosureVersion` and `metadata.waylo_disclosure_version` are refused with `400`: the agent's disclosure for the call type plays.
