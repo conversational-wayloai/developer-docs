@@ -11132,6 +11132,150 @@
         ]
       }
     },
+    "/sessions/{sessionId}/transcripts/next": {
+      "get": {
+        "description": "Follow a session’s transcript as it is stored. Answers at once with the lines after `cursor`, oldest first, or waits up to `wait` seconds for one and answers with none. Call again with `nextCursor` to follow the call, and stop once `complete` is true: the session has ended, its last lines have landed, and `items` holds the rest. `status` turns `completed` or `failed` a few seconds before that, so it is not the signal to stop. A line is stored a few seconds after it is spoken. Omit `cursor` to start from the first line. At most 2 waits per session and 10 per caller run at once; another answers 429.\n\n**Access:** workspace_viewer · API key `transcripts:read`",
+        "operationId": "waitForTranscripts",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "wait",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 25,
+              "default": 25,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptWaitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown cursor, or the query failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key does not hold `transcripts:read`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such session, or you may not reach it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many waits on this session or by this caller, or too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Wait for transcripts",
+        "tags": [
+          "transcripts"
+        ],
+        "x-access": "workspace_viewer",
+        "x-api-scopes": [
+          "transcripts:read"
+        ]
+      }
+    },
     "/business-profile": {
       "get": {
         "description": "The Organization's business profile and Twilio's review status. The EIN is masked.\n\n**Access:** tenant_admin · API key `business_profile:read`",
@@ -22012,6 +22156,9 @@
             "type": "string",
             "nullable": true
           },
+          "brainVoiceOnly": {
+            "type": "boolean"
+          },
           "ttsProvider": {
             "type": "string"
           },
@@ -22161,6 +22308,7 @@
           "brainModel",
           "brainCredentialId",
           "brainCredentialName",
+          "brainVoiceOnly",
           "ttsProvider",
           "ttsModel",
           "ttsVoiceId",
@@ -22362,6 +22510,10 @@
             "format": "uuid",
             "nullable": true
           },
+          "brainVoiceOnly": {
+            "type": "boolean",
+            "default": false
+          },
           "ttsProvider": {
             "type": "string"
           },
@@ -22542,6 +22694,10 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "brainVoiceOnly": {
+            "type": "boolean",
+            "default": false
           },
           "ttsProvider": {
             "type": "string"
@@ -22782,6 +22938,9 @@
             "type": "string",
             "nullable": true
           },
+          "brainVoiceOnly": {
+            "type": "boolean"
+          },
           "ttsProvider": {
             "type": "string"
           },
@@ -22873,6 +23032,7 @@
           "brainModel",
           "brainCredentialId",
           "brainCredentialName",
+          "brainVoiceOnly",
           "ttsProvider",
           "ttsModel",
           "ttsVoiceId",
@@ -23033,6 +23193,10 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "brainVoiceOnly": {
+            "type": "boolean",
+            "default": false
           },
           "ttsProvider": {
             "type": "string"
@@ -26366,15 +26530,11 @@
           },
           "connectedSeconds": {
             "type": "number",
-            "description": "Connected time, in seconds."
+            "description": "Connected time, in seconds, with warm transfers’ bridged calls after the handoff."
           },
           "platformFee": {
             "type": "number",
             "description": "The platform fee for the connected time."
-          },
-          "transferFee": {
-            "type": "number",
-            "description": "The platform fee for warm transfers’ bridged calls after the handoff."
           },
           "usage": {
             "type": "number",
@@ -26390,14 +26550,13 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `transferFee`, `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
           }
         },
         "required": [
           "charges",
           "connectedSeconds",
           "platformFee",
-          "transferFee",
           "usage",
           "telephony",
           "numbers",
@@ -26413,15 +26572,11 @@
           },
           "connectedSeconds": {
             "type": "number",
-            "description": "Connected time, in seconds."
+            "description": "Connected time, in seconds, with warm transfers’ bridged calls after the handoff."
           },
           "platformFee": {
             "type": "number",
             "description": "The platform fee for the connected time."
-          },
-          "transferFee": {
-            "type": "number",
-            "description": "The platform fee for warm transfers’ bridged calls after the handoff."
           },
           "usage": {
             "type": "number",
@@ -26437,7 +26592,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `transferFee`, `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -26453,7 +26608,6 @@
           "charges",
           "connectedSeconds",
           "platformFee",
-          "transferFee",
           "usage",
           "telephony",
           "numbers",
@@ -26471,15 +26625,11 @@
           },
           "connectedSeconds": {
             "type": "number",
-            "description": "Connected time, in seconds."
+            "description": "Connected time, in seconds, with warm transfers’ bridged calls after the handoff."
           },
           "platformFee": {
             "type": "number",
             "description": "The platform fee for the connected time."
-          },
-          "transferFee": {
-            "type": "number",
-            "description": "The platform fee for warm transfers’ bridged calls after the handoff."
           },
           "usage": {
             "type": "number",
@@ -26495,7 +26645,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `transferFee`, `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -26517,7 +26667,6 @@
           "charges",
           "connectedSeconds",
           "platformFee",
-          "transferFee",
           "usage",
           "telephony",
           "numbers",
@@ -29236,6 +29385,40 @@
           "releasedAt"
         ]
       },
+      "TranscriptWaitResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranscriptResponse"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "completed",
+              "failed"
+            ]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "status",
+          "complete",
+          "nextCursor"
+        ]
+      },
       "TranscriptDeletedResponse": {
         "type": "object",
         "properties": {
@@ -30553,6 +30736,35 @@
           "status"
         ]
       },
+      "VoiceSessionLlmResponse": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "providerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "modelName": {
+            "type": "string",
+            "nullable": true
+          },
+          "voiceOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "providerName",
+          "modelName",
+          "voiceOnly"
+        ]
+      },
       "VoiceSessionModelResponse": {
         "type": "object",
         "properties": {
@@ -30619,7 +30831,7 @@
             "type": "string"
           },
           "llm": {
-            "$ref": "#/components/schemas/VoiceSessionModelResponse"
+            "$ref": "#/components/schemas/VoiceSessionLlmResponse"
           },
           "stt": {
             "$ref": "#/components/schemas/VoiceSessionModelResponse"
@@ -31046,6 +31258,52 @@
           "completedAt"
         ]
       },
+      "VoiceSessionConfigLlmResponse": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          },
+          "providerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "modelName": {
+            "type": "string",
+            "nullable": true
+          },
+          "voiceOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "options",
+          "providerName",
+          "modelName",
+          "voiceOnly"
+        ]
+      },
       "VoiceSessionConfigStageResponse": {
         "type": "object",
         "properties": {
@@ -31379,7 +31637,7 @@
             "type": "string"
           },
           "llm": {
-            "$ref": "#/components/schemas/VoiceSessionConfigStageResponse"
+            "$ref": "#/components/schemas/VoiceSessionConfigLlmResponse"
           },
           "stt": {
             "$ref": "#/components/schemas/VoiceSessionConfigStageResponse"
