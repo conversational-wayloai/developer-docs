@@ -42,6 +42,8 @@ A person's agent acts in one organization. `getCurrentUser` lists every organiza
 
 It returns `id`, `approvalUrl`, `organizationName` and `expiresAt`. The agent must show `approvalUrl` to the person: nothing changes until they open it and approve, and it expires after 10 minutes. It answers `404` for an organization the person doesn't belong to and `409` for the one the agent already acts in. See [Authorization](/mcp-server/authorization#switch-organization).
 
+On MCP protocol `2026-07-28`, a client that declares URL-mode elicitation gets the link as an elicitation instead: the client shows it, and retries the call once the person is done, so the agent gets the outcome without asking. Declining the elicitation denies the request.
+
 ## Annotations
 
 Every tool tells the client what kind of call it is:

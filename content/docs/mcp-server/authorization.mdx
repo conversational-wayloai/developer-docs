@@ -35,7 +35,7 @@ Platform admins can't connect an agent: they act in no organization.
 
 ## Switch organization
 
-An agent acts in one organization at a time. To move it to another organization you belong to, ask it to switch. It calls `requestTenantSwitch` and gives you a link to the Waylo dashboard. Open the link and approve or deny the switch: nothing changes until you approve, and the agent can't approve it for you. The link expires after 10 minutes.
+An agent acts in one organization at a time. To move it to another organization you belong to, ask it to switch. It calls `requestTenantSwitch`, and you get a link to the Waylo dashboard: your AI client opens it for you if it can, otherwise the agent gives it to you. Open the link and approve or deny the switch: nothing changes until you approve, and the agent can't approve it for you. Declining the link in your client denies the switch. The link expires after 10 minutes.
 
 After you approve, the agent's next request acts in the new organization, with your role and workspaces there. The switch shows in the activity log of both organizations.
 
