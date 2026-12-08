@@ -115,7 +115,6 @@ Until your organization adds its legal name, inbound calls say:
 ## Opt-outs
 
 - When the person says "stop calling", "don't call me", "remove me" or similar, the agent confirms, ends the call, and adds the number to your workspace's do-not-call list. A request made while the disclosure is still playing is acted on once the disclosure finishes; on inbound calls, words in its first 3 seconds aren't heard. If the caller's number is withheld, nothing is added to the list.
-- **Not yet available:** spoken opt-out doesn't work for agents that use your own model. For those, you must capture requests yourself and add them to your list.
 - Later calls to that number from the workspace are refused (`403 BLOCKED_DESTINATION`, reason `do_not_call`).
 - A webhook destination subscribed to `call.opt_out` receives the event. Keep your own record of every opt-out.
 - Add requests you receive any other way (email, a web form, your staff) to your workspace's do-not-call list through the API (`callPolicy.doNotCall`), with a key holding the `workspaces:write` and `call_policy:write` scopes. The list takes keyed hashes (HMACs) of the numbers, never the numbers.
