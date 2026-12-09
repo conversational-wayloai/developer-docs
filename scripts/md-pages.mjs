@@ -6,14 +6,20 @@ const from = 'out/llms.mdx/docs';
 // Pages share the site root with these routes and public files; a matching slug would overwrite one.
 const reserved = [
   'api/search',
+  'apple-icon.png',
   'brand',
+  'favicon.ico',
+  'icon.svg',
   'llms',
   'llms-full',
   'llms-full.txt',
   'llms.mdx',
   'llms.txt',
+  'manifest.webmanifest',
   'og',
+  'robots.txt',
   'sdk',
+  'sitemap.xml',
 ];
 const collisions = [];
 

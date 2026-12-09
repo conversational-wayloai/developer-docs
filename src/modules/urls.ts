@@ -5,6 +5,19 @@ export const documentationImageRoute = '/og/docs';
 
 const getImageUrl = createGetUrl(documentationImageRoute);
 
+// Only prod is indexed; poc and staging serve the same pages and must stay out of search results.
+export function allowIndexing(usedIn: string) {
+  const value = process.env.ALLOW_INDEXING;
+
+  if (value !== 'true' && value !== 'false') {
+    throw new Error(
+      `ALLOW_INDEXING must be "true" or "false"; ${usedIn} needs it. See .env.example.`,
+    );
+  }
+
+  return value === 'true';
+}
+
 export function contentSegments(page: { slugs: string[] }) {
   return [...page.slugs, 'content.md'];
 }
