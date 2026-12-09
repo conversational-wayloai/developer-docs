@@ -26,7 +26,7 @@ const source = require("node:fs").readFileSync(0, "utf8");
 const list = name => {
   const body = source.match(new RegExp(`const ${name} = new Set\\(\\[([^\\]]*)\\]`))?.[1];
   if (body === undefined) throw new Error(`mcp-tools.service.ts no longer declares ${name} as expected`);
-  return [...body.matchAll(/["\x27]([A-Za-z]+)["\x27]/g)].map(match => match[1]);
+  return [...body.matchAll(/["\x27]([A-Za-z0-9_]+)["\x27]/g)].map(match => match[1]);
 };
 const lists = {
   personTools: list("PERSON_TOOLS"),
