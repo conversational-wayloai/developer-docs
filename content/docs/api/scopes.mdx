@@ -7,7 +7,7 @@ icon: ShieldCheck
 A key's **Access** is **Standard** or **Scoped**. You choose it when you [create the key](/integrations/api-keys#create-a-key), and it can't be changed later: create a new key instead. A rotation keeps it.
 
 - **Standard** holds every scope, including scopes added to Waylo later, except a few that only a Scoped key holds, and only when it names them: `transcripts:hold`, `call_policy:write`, `calls:write`, `sessions:intervene`, `sessions:purge`, `workspaces:purge`, `api_keys:read`, `api_keys:write`, `managed_numbers:write`, `business_profile:read`, `business_profile:write` and `billing:read`. Only the organization's owner can put `billing:read` on a key.
-- **Scoped** holds only the access you set per resource: **None**, **Read** or **Write**. **Write** includes **Read**.
+- **Scoped** holds only the access you set per resource: **None**, **Read** or **Write**. **Write** includes **Read**. An action scope, `sessions:purge`, `sessions:intervene`, `transcripts:delete`, `transcripts:hold` or `workspaces:purge`, is held beside a read or write on the same resource, never alone, and doesn't include the read. Creating a key that lists one without a level on its resource answers `400`.
 
 Each operation in the [reference](/api/reference) names the scope it needs on its **Access** line, for example `API key sessions:write`. A key without it gets `403 FORBIDDEN`.
 

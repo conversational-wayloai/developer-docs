@@ -52,6 +52,19 @@ A transfer isn't tried, and the caller stays with the agent, when the call was a
 
 A call can try at most 3 transfers; one that couldn't start doesn't count. Over the API, [create the tool](/api/reference/tools/createTool) with `type` `transfer_call` and `config: { "phoneNumber": "+15125550123" }`, plus `handoffMessage` for a custom message. For a warm transfer, add `mode: "warm"` and `briefSource`: `summary`, or `message` with the text in `briefMessage`. [Ending the session](/api/reference/sessions/endSession) after a warm transfer hangs up both the caller and the person who answered.
 
+### Transfer to another agent
+
+Add an **Agent transfer** tool to the agent, so it can pass the call to another agent in the workspace, such as one for billing questions:
+
+1. Go to **Build → Tools** and create an **Agent transfer** tool. Write a **Description** that says when to transfer, and choose the **Target agent**. Turn on **Agent greeting** for the new agent to say its greeting after the transfer. Keep **Default** for the **Message to the caller**, choose **None** to say nothing, or **Custom** to write it.
+2. Open the agent, then its **Tools** tab, and [add the tool](/agents/tools#how-to-add-a-tool). Click **Publish**.
+
+The agent says the message, and the caller can't interrupt it. Then the target agent carries on the same conversation, in the same session, with its own published prompt and tools and the session's `variables`. Unless **Agent greeting** is on, it doesn't greet the caller again. On a [call you place](/outbound-calls), it doesn't get the call's `instructions` or `openingLine`.
+
+The call isn't transferred, and the caller stays with the agent, when the target agent is inactive or no longer exists, either agent uses a [custom LLM](/agents/custom-llm), a person has taken over the call, another transfer is in progress, a tool the agent used is still waiting for its answer, or an order is still open. A call can be transferred between agents at most 5 times; going back to an earlier agent counts.
+
+Over the API, [create the tool](/api/reference/tools/createTool) with `type` `agent_handoff` and `config: { "targetAgentId": "…" }`. In `config`, add `handoffMessage` for a custom message, or `""` to say nothing, and `playGreeting: true` for the greeting. The target must be an agent in the same workspace.
+
 ### Decide per call
 
 A workspace can ask your server before it answers. Set `inboundDecision` with [update workspace](/api/reference/workspaces/updateWorkspace): an HTTPS address and a credential to present there. A key needs `workspaces:write` and `credentials:write`.
@@ -92,7 +105,7 @@ An address that can't be reached, or that points to a private network, makes eve
 
 Open the call in **Build → Sessions**: its transcript, why it ended and what the agent did. See [Review calls](/monitoring).
 
-Over the API, [get the session](/api/reference/sessions/getSession). Its `endReason` is a code, such as `caller_hangup`, `caller_goodbye` or `caller_inactive`. A key needs `transcripts:read` for what was said.
+Over the API, [get the session](/api/reference/sessions/getSession). Its `endReason` is a code, such as `caller_hangup`, `caller_goodbye` or `caller_inactive`. A key needs `transcripts:read` for what was said. For a call transferred between agents, `handoffs` lists each transfer, oldest first; `agentId` stays the agent that answered.
 
 Calls are transcribed, not recorded. A transcript is kept at most 7 days, or fewer if your organization or workspace sets 1 to 7 days; then it is deleted, unless the session is under a [legal hold](/api/reference/transcripts/setLegalHold). [Webhooks](/phone-calls/webhooks) send it to your server as the call happens.
 

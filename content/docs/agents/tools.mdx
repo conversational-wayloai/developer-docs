@@ -13,8 +13,9 @@ Without tools, an agent can only talk. A tool lets it do something during the ca
 | **End call** | Let the agent hang up. Most agents need this one. |
 | **Spoken number** | Ask for the caller's phone number, read it back and save it. It doesn't check who the caller is. |
 | **Transfer call** | Hand an inbound call to a person at another number, at once or after briefing them. If nobody answers, the caller stays with the agent. |
+| **Agent transfer** | Pass the call to another agent in the workspace, which carries on the same conversation. |
 
-**End call** and **Spoken number** need nothing else. **Transfer call** needs the **Phone number** to transfer to. For **API Request** and **MCP**, you need an address from whoever runs the system you connect.
+**End call** and **Spoken number** need nothing else. **Transfer call** needs the **Phone number** to transfer to. **Agent transfer** needs the **Target agent**. For **API Request** and **MCP**, you need an address from whoever runs the system you connect.
 
 ## How to add a tool
 
@@ -60,6 +61,8 @@ An **End call** tool has a **Closing message** instead. The agent says it in ful
 
 A **Transfer call** tool has a **Message to the caller** instead. The agent says it, and the caller can't interrupt it, then transfers the call. Keep **Default** and the agent says one short line in the caller's language, or choose **Custom** to write it. A **Warm** transfer also has a **Message to the person who answers**, which the caller doesn't hear: keep **Summary of the call**, or choose **Fixed message** to write it. See [Transfer to a person](/phone-calls#transfer-to-a-person).
 
+An **Agent transfer** tool has a **Message to the caller** too. The agent says it, then transfers the call. Keep **Default** and the agent says one short line in the caller's language, choose **None** to say nothing, or **Custom** to write it. See [Transfer to another agent](/phone-calls#transfer-to-another-agent).
+
 ## Connect an MCP server
 
 1. Create an **MCP** tool. Enter a **Name**, the **Server URL**, and a **Credential** if it needs one.
@@ -72,7 +75,7 @@ While everything is ticked, new actions the server adds are included too.
 
 Under **Calls**, choose **Every call**, **Web calls**, **Inbound phone calls** or **Outbound phone calls**. A test call with **Talk** is a web call, so a phone-only tool isn't used in it.
 
-A **Transfer call** tool has no **Calls** choice: it works only on inbound calls to numbers bought from Waylo.
+A **Transfer call** tool has no **Calls** choice: it works only on inbound calls to numbers bought from Waylo. An **Agent transfer** tool has none either: one created in the dashboard works on every kind of call.
 
 ## Change or turn off a tool
 

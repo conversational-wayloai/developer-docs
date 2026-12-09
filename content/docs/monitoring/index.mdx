@@ -82,3 +82,5 @@ See [Users and roles](/organization/users).
 ## Over the API
 
 [Get session](/api/reference/sessions/getSession), its [events](/api/reference/session-events/getSessionEvents) and [list sessions](/api/reference/sessions/listSessions). A key needs `sessions:read`, and `transcripts:read` for what was said.
+
+A session lists its transfers to other agents in `handoffs`, oldest first; `agentId` stays the agent that answered. In `handoffs`, `fromAgentName` and `toAgentName` are `null` for a key without `agents:read`. To find the sessions an agent answered or took over, list sessions with `involvedAgentId`.

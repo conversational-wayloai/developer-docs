@@ -10744,7 +10744,7 @@
     },
     "/sessions/{sessionId}/legal-hold": {
       "put": {
-        "description": "Set or release a session’s legal hold. While held, the session’s transcript, event bodies and the caller’s words are kept past the 7-day retention, and `DELETE /sessions/{id}/transcripts` answers 409 `HELD`. A release restarts the 7-day retention from that moment. Idempotent: setting a hold already set with the same reason, or releasing one not set, changes nothing; setting it with another `reasonCode` changes the reason and keeps `heldAt`. A hold needs a `reasonCode`, and a session whose transcript is already deleted answers 409 `TRANSCRIPT_DELETED`. Only a person or a key that lists `transcripts:hold` may call it; a standard key may not. No transcript text travels in this call.\n\n**Access:** workspace_admin · API key `transcripts:hold`",
+        "description": "Set or release a session’s legal hold. While held, the session’s transcript, event bodies and the caller’s words are kept past the 7-day retention, and `DELETE /sessions/{id}/transcripts` answers 409 `HELD`. A release restarts the 7-day retention from that moment. Idempotent: setting a hold already set with the same reason, or releasing one not set, changes nothing; setting it with another `reasonCode` changes the reason and keeps `heldAt`. A hold needs a `reasonCode`, and a session whose transcript is already deleted answers 409 `TRANSCRIPT_DELETED`. Only a person or a key that lists `transcripts:hold` may call it; a standard key may not. Allowed on a retired workspace. No transcript text travels in this call.\n\n**Access:** workspace_admin · API key `transcripts:hold`",
         "operationId": "setLegalHold",
         "parameters": [
           {
@@ -10818,7 +10818,7 @@
             }
           },
           "409": {
-            "description": "The session’s transcript is already deleted (`TRANSCRIPT_DELETED`), or the workspace is disabled",
+            "description": "The session’s transcript is already deleted (`TRANSCRIPT_DELETED`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -14455,7 +14455,7 @@
     },
     "/sessions": {
       "get": {
-        "description": "Sessions in one workspace, newest first, offset-paginated. Filters are exact matches, plus a createdAt range and `hasItems`; `search` matches the caller (end-user name, phone, external id, from-address). `configSummary` carries the agent name when the session started, and the provider, model and voice of each stage by id and current name; it is null for a key without agents:read.\n\n**Access:** workspace_viewer · API key `sessions:read`",
+        "description": "Sessions in one workspace, newest first, offset-paginated. Filters are exact matches, plus a createdAt range and `hasItems`; `search` matches the caller (end-user name, phone, external id, from-address). `configSummary` carries the agent name when the session started, and the provider, model and voice of each stage by id and current name; it is null for a key without agents:read. `agentId` matches the agent that answered; `involvedAgentId` also matches the sessions an agent was transferred into. `handoffs` lists each transfer to another agent, oldest first.\n\n**Access:** workspace_viewer · API key `sessions:read`",
         "operationId": "listSessions",
         "parameters": [
           {
@@ -14520,6 +14520,16 @@
             "name": "agentId",
             "required": false,
             "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "involvedAgentId",
+            "required": false,
+            "in": "query",
+            "description": "Sessions this agent answered or was transferred into.",
             "schema": {
               "format": "uuid",
               "type": "string"
@@ -18135,7 +18145,7 @@
         ]
       },
       "post": {
-        "description": "Open a prepaid Organization with a default workspace and the caller as its owner, sign in and email a verification link. The starting credit is granted once the email is verified. Sets the refresh cookie.",
+        "description": "Open a prepaid Organization with a default workspace and the caller as its owner, sign in and email a verification link. The platform starting credit, when it is above 0, is granted once the email is verified. Sets the refresh cookie.",
         "operationId": "signup",
         "parameters": [],
         "requestBody": {
@@ -18299,7 +18309,7 @@
     },
     "/auth/email-verification/confirm": {
       "post": {
-        "description": "Verify the email with the token from a verification link. The first verification of an Organization's signup grants its starting credit.",
+        "description": "Verify the email with the token from a verification link. The first verification of an Organization's signup grants its starting credit, when the platform's is above 0.",
         "operationId": "confirmEmailVerification",
         "parameters": [],
         "requestBody": {
@@ -21516,6 +21526,7 @@
               "NOT_FOUND",
               "CONFLICT",
               "WORKSPACE_DISABLED",
+              "ORGANIZATION_CLOSED",
               "HELD",
               "TRANSCRIPT_DELETED",
               "VALIDATION_FAILED",
@@ -22044,7 +22055,8 @@
               "mcp",
               "end_call",
               "spoken_number",
-              "transfer_call"
+              "transfer_call",
+              "agent_handoff"
             ]
           }
         },
@@ -24495,6 +24507,76 @@
         ],
         "additionalProperties": false
       },
+      "AgentHandoffConfigDto": {
+        "type": "object",
+        "properties": {
+          "targetAgentId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The agent the call is transferred to: another agent in the same workspace."
+          },
+          "handoffMessage": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "^$|\\S",
+            "description": "The line the agent says before it transfers the call. Omit to let the agent word it; an empty string says nothing."
+          },
+          "playGreeting": {
+            "type": "boolean",
+            "default": false,
+            "description": "The agent the call is transferred to says its greeting as it takes over."
+          }
+        },
+        "required": [
+          "targetAgentId"
+        ]
+      },
+      "CreateAgentHandoffToolDto": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[\\w-]{1,64}$",
+            "description": "The function name the model calls. Letters, numbers, underscore and dash only; max 64."
+          },
+          "callMode": {
+            "type": "string",
+            "enum": [
+              "any",
+              "talk",
+              "inbound",
+              "outbound"
+            ],
+            "default": "any"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "agent_handoff"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "config": {
+            "$ref": "#/components/schemas/AgentHandoffConfigDto"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "name",
+          "type",
+          "description",
+          "config"
+        ],
+        "additionalProperties": false
+      },
       "ApiRequestAsyncResponse": {
         "type": "object",
         "properties": {
@@ -25121,6 +25203,108 @@
           "config"
         ]
       },
+      "AgentHandoffToolResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "callMode": {
+            "type": "string",
+            "enum": [
+              "any",
+              "talk",
+              "inbound",
+              "outbound"
+            ]
+          },
+          "agentCount": {
+            "type": "number"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdByUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdByApiKeyId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "updatedByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "updatedByUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedByApiKeyId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "agent_handoff"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": false
+          },
+          "config": {
+            "$ref": "#/components/schemas/AgentHandoffConfigDto"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "name",
+          "active",
+          "callMode",
+          "agentCount",
+          "createdByUserId",
+          "createdByUserName",
+          "createdByApiKeyId",
+          "updatedByUserId",
+          "updatedByUserName",
+          "updatedByApiKeyId",
+          "createdAt",
+          "updatedAt",
+          "type",
+          "description",
+          "parameters",
+          "config"
+        ]
+      },
       "DiscoveredFunctionResponse": {
         "type": "object",
         "properties": {
@@ -25370,6 +25554,9 @@
               },
               {
                 "$ref": "#/components/schemas/TransferCallConfigDto"
+              },
+              {
+                "$ref": "#/components/schemas/AgentHandoffConfigDto"
               }
             ]
           },
@@ -26439,6 +26626,15 @@
           "purchasesEnabled": {
             "type": "boolean"
           },
+          "creditPurchaseMin": {
+            "type": "integer"
+          },
+          "creditPurchaseMax": {
+            "type": "integer"
+          },
+          "startingCreditPending": {
+            "type": "boolean"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time"
@@ -26451,6 +26647,9 @@
           "currency",
           "liveCallLimit",
           "purchasesEnabled",
+          "creditPurchaseMin",
+          "creditPurchaseMax",
+          "startingCreditPending",
           "updatedAt"
         ]
       },
@@ -26950,6 +27149,31 @@
           "data"
         ]
       },
+      "SessionEndedHandoff": {
+        "type": "object",
+        "properties": {
+          "toAgentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toAgentName": {
+            "type": "string"
+          },
+          "toAgentVersion": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "toAgentId",
+          "toAgentName",
+          "toAgentVersion",
+          "createdAt"
+        ]
+      },
       "VoiceSessionUsageLineResponse": {
         "type": "object",
         "properties": {
@@ -27068,6 +27292,12 @@
           "agentVersion": {
             "type": "number"
           },
+          "handoffs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionEndedHandoff"
+            }
+          },
           "usage": {
             "$ref": "#/components/schemas/VoiceSessionUsageResponse"
           }
@@ -27081,6 +27311,7 @@
           "aiCalleeSuspected",
           "agentId",
           "agentVersion",
+          "handoffs",
           "usage"
         ]
       },
@@ -30907,6 +31138,42 @@
           "metadata"
         ]
       },
+      "VoiceSessionHandoffSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "fromAgentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromAgentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "toAgentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toAgentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "toAgentVersion": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "fromAgentId",
+          "fromAgentName",
+          "toAgentId",
+          "toAgentName",
+          "toAgentVersion",
+          "createdAt"
+        ]
+      },
       "VoiceSessionListResponse": {
         "type": "object",
         "properties": {
@@ -31171,6 +31438,13 @@
                 ]
               }
             ]
+          },
+          "handoffs": {
+            "description": "Every transfer of the call to another agent, oldest first; empty when none. `agentId` stays the agent that answered. Agent names are null for a key without agents:read.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoiceSessionHandoffSummaryResponse"
+            }
           }
         },
         "required": [
@@ -31213,7 +31487,8 @@
           "purpose",
           "consentBasis",
           "disclosureVersion",
-          "configSummary"
+          "configSummary",
+          "handoffs"
         ]
       },
       "SessionPurgeResponse": {
@@ -31975,6 +32250,13 @@
               }
             ]
           },
+          "handoffs": {
+            "description": "Every transfer of the call to another agent, oldest first; empty when none. `agentId` stays the agent that answered. Agent names are null for a key without agents:read.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoiceSessionHandoffSummaryResponse"
+            }
+          },
           "transcript": {
             "nullable": true,
             "type": "array",
@@ -32052,6 +32334,7 @@
           "consentBasis",
           "disclosureVersion",
           "configSummary",
+          "handoffs",
           "transcript",
           "config",
           "instructions",
@@ -32704,6 +32987,7 @@
               "transfer_connected",
               "transfer_failed",
               "transfer_ended",
+              "agent_handed_off",
               "error",
               "key_failed",
               "fallback_used",
@@ -32870,7 +33154,8 @@
             "transfer_answered",
             "transfer_connected",
             "transfer_failed",
-            "transfer_ended"
+            "transfer_ended",
+            "agent_handed_off"
           ],
           "provider": [
             "error",
@@ -33862,8 +34147,9 @@
         "properties": {
           "amount": {
             "type": "integer",
-            "minimum": 5,
-            "maximum": 5000
+            "description": "Within the billing response’s `creditPurchaseMin` and `creditPurchaseMax`; this schema’s bounds are the widest those can be set to.",
+            "minimum": 1,
+            "maximum": 50000
           }
         },
         "required": [
@@ -34567,6 +34853,9 @@
           },
           {
             "$ref": "#/components/schemas/CreateTransferCallToolDto"
+          },
+          {
+            "$ref": "#/components/schemas/CreateAgentHandoffToolDto"
           }
         ],
         "discriminator": {
@@ -34576,7 +34865,8 @@
             "mcp": "#/components/schemas/CreateMcpToolDto",
             "end_call": "#/components/schemas/CreateEndCallToolDto",
             "spoken_number": "#/components/schemas/CreateSpokenNumberToolDto",
-            "transfer_call": "#/components/schemas/CreateTransferCallToolDto"
+            "transfer_call": "#/components/schemas/CreateTransferCallToolDto",
+            "agent_handoff": "#/components/schemas/CreateAgentHandoffToolDto"
           }
         }
       },
@@ -34596,6 +34886,9 @@
           },
           {
             "$ref": "#/components/schemas/TransferCallToolResponse"
+          },
+          {
+            "$ref": "#/components/schemas/AgentHandoffToolResponse"
           }
         ],
         "discriminator": {
@@ -34605,7 +34898,8 @@
             "mcp": "#/components/schemas/McpToolResponse",
             "end_call": "#/components/schemas/EndCallToolResponse",
             "spoken_number": "#/components/schemas/SpokenNumberToolResponse",
-            "transfer_call": "#/components/schemas/TransferCallToolResponse"
+            "transfer_call": "#/components/schemas/TransferCallToolResponse",
+            "agent_handoff": "#/components/schemas/AgentHandoffToolResponse"
           }
         }
       },
