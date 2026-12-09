@@ -61,6 +61,6 @@ git push origin v0.2.0
 
 Any other `v*` tag fails the run.
 
-Each GitHub environment (`poc`, `staging`, `prod`) sets `DEPLOY_ROLE_ARN`, `DOCS_BUCKET`, `DOCS_DISTRIBUTION_ID`, `API_URL` and `DOCS_URL`.
+Each GitHub environment (`poc`, `staging`, `prod`) sets `DEPLOY_ROLE_ARN`, `DOCS_BUCKET`, `DOCS_DISTRIBUTION_ID`, `ALLOW_INDEXING`, `API_URL` and `DOCS_URL`. `ALLOW_INDEXING` is `true` on prod only.
 
 The git tag is the release version. The `version` field in `package.json` does not track releases.

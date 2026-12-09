@@ -1,7 +1,6 @@
-import { generateOGImage } from 'fumadocs-ui/og';
 import { notFound } from 'next/navigation';
 
-import { appName } from '~/config/site';
+import { shareImage } from '~/modules/brand';
 import { source } from '~/modules/source';
 import { imageUrl } from '~/modules/urls';
 
@@ -19,9 +18,5 @@ export async function GET(_request: Request, { params }: RouteContext<'/og/docs/
 
   if (!page) notFound();
 
-  return generateOGImage({
-    title: page.data.title,
-    description: page.data.description,
-    site: appName,
-  });
+  return shareImage({ title: page.data.title, description: page.data.description });
 }

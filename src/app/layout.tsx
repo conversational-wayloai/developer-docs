@@ -4,15 +4,19 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 
 import { appName, description } from '~/config/site';
-import { documentationUrl } from '~/modules/urls';
+import { allowIndexing, documentationUrl } from '~/modules/urls';
 
 import Providers from './providers';
+
+const siteImage = '/og/image.png';
 
 export const metadata: Metadata = {
   title: { default: appName, template: `%s · ${appName}` },
   description,
-  icons: { icon: '/brand/favicon.png' },
   metadataBase: new URL(documentationUrl('metadataBase')),
+  openGraph: { siteName: appName, type: 'website', images: siteImage },
+  twitter: { card: 'summary_large_image', images: siteImage },
+  ...(allowIndexing('robots metadata') ? {} : { robots: { index: false, follow: false } }),
 };
 
 const inter = Inter({

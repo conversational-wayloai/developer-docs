@@ -10,6 +10,7 @@ import { createRelativeLink } from 'fumadocs-ui/mdx';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { appName } from '~/config/site';
 import { footerItems } from '~/modules/footer';
 import { getMDXComponents } from '~/modules/mdx';
 import { source } from '~/modules/source';
@@ -26,7 +27,13 @@ export async function generateMetadata({ params }: PageProps<'/[...slug]'>): Pro
   return {
     title: page.data.title,
     description: page.data.description,
+    // A page's `openGraph` replaces the layout's whole object, not single fields.
     openGraph: {
+      siteName: appName,
+      type: 'article',
+      images: imageUrl(page).url,
+    },
+    twitter: {
       images: imageUrl(page).url,
     },
   };
