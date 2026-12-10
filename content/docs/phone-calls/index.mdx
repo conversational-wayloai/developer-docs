@@ -56,10 +56,10 @@ A call can try at most 3 transfers; one that couldn't start doesn't count. Over 
 
 Add an **Agent transfer** tool to the agent, so it can pass the call to another agent in the workspace, such as one for billing questions:
 
-1. Go to **Build → Tools** and create an **Agent transfer** tool. Write a **Description** that says when to transfer, and choose the **Target agent**. Turn on **Agent greeting** for the new agent to say its greeting after the transfer. Keep **Default** for the **Message to the caller**, choose **None** to say nothing, or **Custom** to write it.
+1. Go to **Build → Tools** and create an **Agent transfer** tool. Write a **Description** that says when to transfer, and choose the **Target agent**. Turn on **Agent greeting** for the new agent to say its greeting after the transfer, on inbound calls only. Keep **Default** for the **Message to the caller**, choose **None** to say nothing, or **Custom** to write it.
 2. Open the agent, then its **Tools** tab, and [add the tool](/agents/tools#how-to-add-a-tool). Click **Publish**.
 
-The agent says the message, and the caller can't interrupt it. Then the target agent carries on the same conversation, in the same session, with its own published prompt and tools and the session's `variables`. Unless **Agent greeting** is on, it doesn't greet the caller again. On a [call you place](/outbound-calls), it doesn't get the call's `instructions` or `openingLine`.
+The agent says the message, and the caller can't interrupt it. Then the target agent carries on the same conversation, in the same session, with its own published prompt and tools and the session's `variables`. It greets the caller again only when **Agent greeting** is on and the call is inbound. On a [call you place](/outbound-calls), it doesn't get the call's `instructions` or `openingLine`.
 
 The call isn't transferred, and the caller stays with the agent, when the target agent is inactive or no longer exists, either agent uses a [custom LLM](/agents/custom-llm), a person has taken over the call, another transfer is in progress, a tool the agent used is still waiting for its answer, or an order is still open. A call can be transferred between agents at most 5 times; going back to an earlier agent counts.
 
