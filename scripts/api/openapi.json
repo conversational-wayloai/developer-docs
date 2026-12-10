@@ -24524,7 +24524,7 @@
           "playGreeting": {
             "type": "boolean",
             "default": false,
-            "description": "The agent the call is transferred to says its greeting as it takes over."
+            "description": "The agent the call is transferred to says its greeting as it takes over, on inbound calls only."
           }
         },
         "required": [
@@ -33067,6 +33067,7 @@
               "transferred",
               "ai",
               "recording",
+              "declined",
               "failed",
               "refused",
               "person_hangup",
