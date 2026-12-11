@@ -26,6 +26,11 @@ Waylo adds its own trunk to your Twilio account, so calls to your numbers reach 
 
 A connection is **Active** when it's ready. If it shows **Failed**, its reason says why.
 
+## Encryption
+
+New connections encrypt calls between your Twilio account and Waylo with SIP-TLS and SRTP. Waylo turns on **Secure Trunking** on its trunk in your Twilio account. A lock after a connection's name marks it as encrypted.
+
+A connection added before encryption was available stays unencrypted, and shows no lock. The dashboard can't change it; change it over the API, below.
 ## Keep it working
 
 - **Resync**: sets up Waylo's part of the account again: the trunk and every active number. Use it when a connection or its numbers show **Failed**, or after a change in your Twilio account.
@@ -34,4 +39,8 @@ A connection is **Active** when it's ready. If it shows **Failed**, its reason s
 
 ## Managed by Waylo
 
-A connection named **Waylo**, marked **Managed by Waylo**, holds the numbers you bought from Waylo. Waylo runs it: there's nothing to set up. Retiring it stops all calls on those numbers, so release them first.
+A connection named **Waylo**, marked **Managed by Waylo**, holds the numbers you bought from Waylo. Waylo runs it: there's nothing to set up. Retiring it stops all calls on those numbers, so release them first. Waylo also decides whether it's encrypted.
+
+## Over the API
+
+`secure` on a connection says whether it's encrypted. [Create a connection](/api/reference/telephony-connections/createTelephonyConnection) with `secure: false` to use plain SIP; it's `true` by default. [Update a connection](/api/reference/telephony-connections/updateTelephonyConnection) with `secure` to change it. On an active connection, Waylo sets up its trunk again at once; on a retired one, the change applies when you restore it. On the **Waylo** connection, sending `secure` answers `409`.
