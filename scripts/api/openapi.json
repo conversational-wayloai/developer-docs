@@ -14,7 +14,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -23,6 +23,8 @@
             "in": "query",
             "description": "Opaque cursor from a previous page’s `nextCursor`.",
             "schema": {
+              "minLength": 1,
+              "maxLength": 512,
               "type": "string"
             }
           },
@@ -52,7 +54,8 @@
                 "session",
                 "oauth_connection",
                 "invitation",
-                "business_profile"
+                "business_profile",
+                "coupon_redemption"
               ]
             }
           },
@@ -94,6 +97,7 @@
                 "catalog.updated",
                 "catalog_item.added",
                 "catalog_item.updated",
+                "coupon.redeemed",
                 "credential.created",
                 "credential.rotated",
                 "credential.updated",
@@ -628,7 +632,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -639,7 +643,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -1297,7 +1301,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -1308,7 +1312,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -2375,7 +2379,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -2386,7 +2390,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -3496,7 +3500,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -3507,7 +3511,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -4119,7 +4123,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -4130,7 +4134,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -4700,7 +4704,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -4711,7 +4715,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -5702,7 +5706,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -5713,7 +5717,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -6329,7 +6333,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -6340,7 +6344,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -6847,7 +6851,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -6858,7 +6862,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           }
         ],
@@ -7107,6 +7111,114 @@
         ]
       }
     },
+    "/billing/coupon-redemptions": {
+      "post": {
+        "description": "Credits the Organization the coupon's amount and answers the `coupon` entry. Each Organization redeems a coupon once. A code this Organization may not redeem, unknown codes included, answers `409 COUPON_REFUSED` with a `reason`.\n\n**Access:** tenant_owner",
+        "operationId": "redeemCoupon",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemCouponDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The coupon entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceEntryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your role does not permit this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The code is refused (`COUPON_REFUSED`, with a `reason`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Redeem a coupon",
+        "tags": [
+          "billing"
+        ],
+        "x-access": "tenant_owner"
+      }
+    },
     "/deliveries": {
       "get": {
         "description": "Deliveries in one workspace, offset-paginated, newest first. Narrow to a destination, a session or a status.\n\n**Access:** workspace_viewer · API key `sessions:read`",
@@ -7120,7 +7232,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -7131,7 +7243,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -7592,7 +7704,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -7603,7 +7715,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -8352,7 +8464,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -8363,7 +8475,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -8584,7 +8696,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -8595,7 +8707,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -9337,7 +9449,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -9348,7 +9460,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -10391,6 +10503,605 @@
         ]
       }
     },
+    "/notifications": {
+      "get": {
+        "description": "The Organization’s notifications the caller’s role receives, newest first: open conditions, and events from the last 30 days. A page at a time: pass `nextCursor` back as `cursor` for older ones.\n\n**Access:** tenant_member",
+        "operationId": "listNotifications",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from a previous page’s `nextCursor`.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 512,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List notifications",
+        "tags": [
+          "notifications"
+        ],
+        "x-access": "tenant_member"
+      }
+    },
+    "/notifications/unread-count": {
+      "get": {
+        "description": "How many of the listed notifications the caller has not read.\n\n**Access:** tenant_member",
+        "operationId": "getUnreadNotificationCount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCountResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Count unread notifications",
+        "tags": [
+          "notifications"
+        ],
+        "x-access": "tenant_member"
+      }
+    },
+    "/notifications/read-all": {
+      "post": {
+        "description": "Marks every listed notification read for the caller only.\n\n**Access:** tenant_member",
+        "operationId": "markAllNotificationsRead",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Marked read"
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark all notifications read",
+        "tags": [
+          "notifications"
+        ],
+        "x-access": "tenant_member"
+      }
+    },
+    "/notifications/{id}/read": {
+      "post": {
+        "description": "Marks one notification read for the caller only. Repeating it changes nothing.\n\n**Access:** tenant_member",
+        "operationId": "markNotificationRead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Marked read"
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such notification, or not one your role receives",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark a notification read",
+        "tags": [
+          "notifications"
+        ],
+        "x-access": "tenant_member"
+      }
+    },
+    "/notifications/email-preferences": {
+      "get": {
+        "description": "The notification emails the caller’s role receives in this Organization, and whether each goes out. A `locked` one is required and always goes out.\n\n**Access:** tenant_member",
+        "operationId": "listNotificationEmailPreferences",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmailPreferenceResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List email preferences",
+        "tags": [
+          "notifications"
+        ],
+        "x-access": "tenant_member"
+      }
+    },
+    "/notifications/email-preferences/{type}": {
+      "put": {
+        "description": "Turns one optional notification email on or off for the caller in this Organization, and answers every preference. A required one cannot be turned off.\n\n**Access:** tenant_member",
+        "operationId": "updateNotificationEmailPreference",
+        "parameters": [
+          {
+            "name": "type",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "low_credit",
+                "phone_number.payment_due",
+                "phone_number.released"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEmailPreferenceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmailPreferenceResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A required email, which cannot be turned off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A type your role does not receive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set an email preference",
+        "tags": [
+          "notifications"
+        ],
+        "x-access": "tenant_member"
+      }
+    },
+    "/notifications/unsubscribe": {
+      "post": {
+        "description": "Turns off the optional email the link came in, for that person in that Organization, and names what was turned off. Repeating it answers the same. The token rides in the body, never the path.",
+        "operationId": "unsubscribeNotificationEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The email that was turned off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsubscribeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "An unknown token, or one whose membership is gone",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Unsubscribe from an email",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/orders": {
       "get": {
         "description": "Orders in one workspace, newest first, offset-paginated.\n\n**Access:** workspace_viewer · API key `orders:read`",
@@ -10404,7 +11115,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -10415,7 +11126,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -11650,7 +12361,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -11661,7 +12372,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -11864,7 +12575,7 @@
         ]
       },
       "post": {
-        "description": "Connect a carrier account. `provider` decides the shape of `config`, and an unknown `config` key is refused. The credentials are checked against the carrier before anything is stored (422 when refused), then the Waylo trunk is provisioned in the account. Answers with the connection, `active` or `failed` with a `statusReason` — a failure is its state, not a failed request, retried with a resync. 503 when telephony is not configured.\n\n**Access:** tenant_admin · API key `telephony:write`",
+        "description": "Connect a carrier account. `provider` decides the shape of `config`, and an unknown `config` key is refused. The credentials are checked against the carrier before anything is stored (422 when refused), then the Waylo trunk is provisioned in the account, over SIP-TLS + SRTP unless `secure` is `false`. Answers with the connection, `active` or `failed` with a `statusReason` — a failure is its state, not a failed request, retried with a resync. 503 when telephony is not configured.\n\n**Access:** tenant_admin · API key `telephony:write`",
         "operationId": "createTelephonyConnection",
         "parameters": [],
         "requestBody": {
@@ -12265,7 +12976,7 @@
     },
     "/telephony-connections/{id}": {
       "patch": {
-        "description": "Rename it, rotate its credentials (`config`, checked against the carrier first), or retire and restore it with `active`. Retiring deletes the Waylo trunk and is refused while active numbers use the connection; restoring provisions a new one.\n\n**Access:** tenant_admin · API key `telephony:write`",
+        "description": "Rename it, rotate its credentials (`config`, checked against the carrier first), or retire and restore it with `active`. Retiring deletes the Waylo trunk and is refused while active numbers use the connection; restoring provisions a new one. `secure` moves the connection between SIP-TLS + SRTP and plain SIP, re-provisioning the trunk at once; on a managed connection only a platform admin may change it.\n\n**Access:** tenant_admin · API key `telephony:write`",
         "operationId": "updateTelephonyConnection",
         "parameters": [
           {
@@ -12339,7 +13050,7 @@
             }
           },
           "409": {
-            "description": "Retire this connection's imported numbers and release its purchased ones first, or restore its organization",
+            "description": "Retire this connection's imported numbers and release its purchased ones first, restore its organization, or leave a managed connection's name, key and secure to Waylo",
             "content": {
               "application/json": {
                 "schema": {
@@ -12558,7 +13269,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -12569,7 +13280,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -12800,7 +13511,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -12811,7 +13522,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -14466,7 +15177,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -14477,7 +15188,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -17508,7 +18219,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -17519,7 +18230,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -20290,7 +21001,7 @@
               "minimum": 1,
               "maximum": 10000,
               "default": 1,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -20301,7 +21012,7 @@
               "minimum": 1,
               "maximum": 100,
               "default": 25,
-              "type": "number"
+              "type": "integer"
             }
           },
           {
@@ -21360,6 +22071,7 @@
               "catalog.updated",
               "catalog_item.added",
               "catalog_item.updated",
+              "coupon.redeemed",
               "credential.created",
               "credential.rotated",
               "credential.updated",
@@ -21433,7 +22145,8 @@
               "session",
               "oauth_connection",
               "invitation",
-              "business_profile"
+              "business_profile",
+              "coupon_redemption"
             ]
           },
           "targetId": {
@@ -21529,6 +22242,7 @@
               "ORGANIZATION_CLOSED",
               "HELD",
               "TRANSCRIPT_DELETED",
+              "COUPON_REFUSED",
               "VALIDATION_FAILED",
               "TENANT_CONTEXT_REQUIRED",
               "RATE_LIMITED",
@@ -21548,7 +22262,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "Which rule refused the request. Present only on `BLOCKED_DESTINATION` (the number) and `PAYMENT_REQUIRED` (the call).",
+            "description": "Which rule refused the request. Present only on `BLOCKED_DESTINATION` (the number), `PAYMENT_REQUIRED` (the call) and `COUPON_REFUSED` (the coupon).",
             "enum": [
               "country",
               "premium",
@@ -21557,7 +22271,11 @@
               "calling_hours",
               "unpriced",
               "insufficient_balance",
-              "live_call_limit"
+              "live_call_limit",
+              "invalid",
+              "expired",
+              "already_redeemed",
+              "billing_off"
             ]
           }
         },
@@ -26231,6 +26949,9 @@
             "items": {
               "$ref": "#/components/schemas/MeTenantResponse"
             }
+          },
+          "notificationsEnabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -26239,7 +26960,8 @@
           "tenantRole",
           "workspaceAccess",
           "isPlatformAdmin",
-          "tenants"
+          "tenants",
+          "notificationsEnabled"
         ]
       },
       "ChangePasswordDto": {
@@ -26669,6 +27391,7 @@
             "enum": [
               "starting_credit",
               "credit_purchase",
+              "coupon",
               "charge",
               "charge_adjustment",
               "number_charge",
@@ -26934,6 +27657,20 @@
           "workspaces",
           "agents"
         ]
+      },
+      "RedeemCouponDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
       },
       "DeliveryResponse": {
         "type": "object",
@@ -29282,6 +30019,172 @@
           "timestamp"
         ]
       },
+      "NotificationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "low_credit",
+              "phone_number.payment_due",
+              "phone_number.released"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "description": "A `condition` stays open until its cause clears; an `event` is a one-off notice, listed for 30 days.",
+            "enum": [
+              "condition",
+              "event"
+            ]
+          },
+          "targetType": {
+            "type": "string",
+            "description": "What it is about, such as `phone_number`.",
+            "nullable": true
+          },
+          "targetId": {
+            "type": "string",
+            "nullable": true
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "What the text needs: the number, the balance and threshold."
+          },
+          "read": {
+            "type": "boolean",
+            "description": "Whether the caller has read it. Read state is per person."
+          },
+          "raisedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "kind",
+          "targetType",
+          "targetId",
+          "metadata",
+          "read",
+          "raisedAt"
+        ]
+      },
+      "NotificationPageResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationResponse"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "UnreadCountResponse": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "Notifications the caller can see and has not read."
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "EmailPreferenceResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "low_credit",
+              "phone_number.payment_due",
+              "phone_number.released"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the email goes out."
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "A required notice: it always goes out and cannot be turned off."
+          }
+        },
+        "required": [
+          "type",
+          "enabled",
+          "locked"
+        ]
+      },
+      "UpdateEmailPreferenceDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the email goes out."
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "additionalProperties": false
+      },
+      "UnsubscribeDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "UnsubscribeResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "low_credit",
+              "phone_number.payment_due",
+              "phone_number.released",
+              "caller_id_removal.blocked",
+              "platform_setting.changed",
+              "rate.missing"
+            ]
+          },
+          "organizationName": {
+            "type": "string",
+            "description": "The Organization it was turned off in; null for a platform notification.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "type",
+          "organizationName"
+        ]
+      },
       "OrderResponse": {
         "type": "object",
         "properties": {
@@ -30113,6 +31016,10 @@
             "minLength": 1,
             "maxLength": 100
           },
+          "secure": {
+            "type": "boolean",
+            "default": true
+          },
           "provider": {
             "type": "string",
             "enum": [
@@ -30178,6 +31085,9 @@
           "active": {
             "type": "boolean"
           },
+          "secure": {
+            "type": "boolean"
+          },
           "numberCount": {
             "type": "number"
           },
@@ -30233,6 +31143,7 @@
           "status",
           "statusReason",
           "active",
+          "secure",
           "numberCount",
           "createdByUserId",
           "createdByUserName",
@@ -30281,6 +31192,9 @@
             ]
           },
           "active": {
+            "type": "boolean"
+          },
+          "secure": {
             "type": "boolean"
           }
         },
@@ -33820,6 +34734,7 @@
           "type": {
             "type": "string",
             "enum": [
+              "coupon",
               "tenant",
               "user"
             ]
