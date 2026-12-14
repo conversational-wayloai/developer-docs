@@ -7113,7 +7113,7 @@
     },
     "/billing/coupon-redemptions": {
       "post": {
-        "description": "Credits the Organization the coupon's amount and answers the `coupon` entry. Each Organization redeems a coupon once. A code this Organization may not redeem, unknown codes included, answers `409 COUPON_REFUSED` with a `reason`.\n\n**Access:** tenant_owner",
+        "description": "Credits the Organization the coupon's amount and answers the `coupon` entry. Each Organization redeems a coupon once, and each account once across its Organizations. A code that may not be redeemed, unknown codes included, answers `409 COUPON_REFUSED` with a `reason`.\n\n**Access:** tenant_owner",
         "operationId": "redeemCoupon",
         "parameters": [],
         "requestBody": {
@@ -34788,7 +34788,7 @@
           "chargedSessions": {
             "type": "number",
             "nullable": true,
-            "description": "For a price book entry or override dated in the past: how many already-charged sessions keep their old price, counted when the request is read. Null otherwise."
+            "description": "For a price book entry or override dated in the past, or provider rates with one dated in the past: how many already-charged sessions keep their old price or cost, counted when the request is read. Null otherwise."
           }
         },
         "required": [
