@@ -3,5 +3,5 @@
   "description": "Configure what an agent says, how it sounds and what it can do",
   "icon": "Headset",
   "defaultOpen": true,
-  "pages": ["index", "speech-and-model", "custom-llm", "tools", "documents", "advanced", "versions"]
+  "pages": ["index", "speech-and-model", "languages", "custom-llm", "tools", "documents", "advanced", "versions"]
 }

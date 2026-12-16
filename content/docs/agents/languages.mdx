@@ -1,0 +1,74 @@
+---
+title: Languages
+description: Supported languages, the transcribers and voice models for each, and the lines that stay in English.
+icon: Translate
+---
+
+An agent has one language. Set it under **Transcriber → Language**, and write the greeting and the prompt in it. See [Transcriber, model and voice](/agents/speech-and-model#language).
+
+## Supported languages
+
+These are the languages agents run in today, with the transcribers and voice models that cover each.
+
+| Language | Transcribers | Voice models |
+| --- | --- | --- |
+| Arabic | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Bengali | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Chinese | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Dutch | Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink Whisper, Nova 3 | Sonic 3.6 |
+| English | Flux English, Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink 2, Ink Whisper, Nova 3 | Aura 2, Sonic 3.6 |
+| French | Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink 2, Ink Whisper, Nova 3 | Sonic 3.6 |
+| German | Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink Whisper, Nova 3 | Sonic 3.6 |
+| Gujarati | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Hindi | Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink 2, Ink Whisper, Nova 3 | Sonic 3.6 |
+| Indonesian | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Italian | Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink Whisper, Nova 3 | Sonic 3.6 |
+| Japanese | Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink 2, Ink Whisper, Nova 3 | Sonic 3.6 |
+| Kannada | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Korean | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Malayalam | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Marathi | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Portuguese | Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink Whisper, Nova 3 | Sonic 3.6 |
+| Punjabi | Nova 3 | Sonic 3.6 |
+| Russian | Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink Whisper, Nova 3 | Sonic 3.6 |
+| Spanish | Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink 2, Ink Whisper, Nova 3 | Aura 2, Sonic 3.6 |
+| Tamil | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Telugu | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Thai | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Turkish | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Urdu | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Vietnamese | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+
+Every language has at least two voices with a native accent.
+
+Each language is offered once, without regional variants such as Chinese (Taiwan) or Gulf Arabic.
+
+## What stays in English
+
+Most of what the agent says is generated in its language. A few lines are written in English.
+
+**The opening disclosure.** Waylo's default disclosures are in English. Your own wording can be in the agent's language, but it must keep three parts in English: "AI assistant" (or "artificial intelligence assistant"), the sentence "This call is transcribed by an AI service." word for word, and on Sales disclosures "say stop calling". See [Opening disclosure](/phone-calls#opening-disclosure).
+
+**Defaults you can replace.** Write your own in the agent's language:
+
+- The line the agent says when a [caller declines AI or transcription](/agents/advanced#caller-declines-ai-or-transcription).
+- The **Closing message** of an [End call](/phone-calls#let-the-agent-hang-up) tool: "Thank you for calling. Goodbye."
+- The **Read-back sentence** of a [Spoken number](/agents/tools) tool: "I have `{{number}}`. Is that correct?"
+- The Catalog Order Assistant's lines while it works on an order. Open **Preset settings**, next to **Preset**, and change each tool's **Request start** and **While working** lines.
+
+**A line you can't change.** When a search of the agent's [documents](/agents/documents) takes more than a few seconds, the agent says "Let me check on that, one moment...".
+
+**Agents on your own model.** Their error and silence lines are in English. See [Bring your own agent](/agents/custom-llm).
+
+## Orders
+
+The Catalog Order Assistant places orders only on agents set to English. See [Presets](/agents#presets).
+
+## Over the API
+
+- An agent's `language` is a base code, such as `en`, `es` or `zh`. Regional codes such as `zh-TW` are refused.
+- The [provider catalog](/api/reference/provider-catalog/getProviderCatalog) lists the `languages` of each model and voice.
+
+<Callout title="Check your agent">
+Check the **Transcriber** and **Voice model** lists in your agent for the current models. A model that doesn't speak the agent's language stays in the list, marked next to its name.
+</Callout>

@@ -14,11 +14,13 @@ Every agent has three parts. A new agent comes with one of each picked for you, 
 
 Open the agent and click the edit button on **Transcriber**, **Model** or **Voice**. Click **Talk** to hear a change, then **Publish** to make it live.
 
+**Transcriber**, **Model** and **Voice model** are each a searchable list, with a **Providers** filter. Picking a model sets its provider. **Voice** is a searchable list of the voices that speak the agent's language with that voice model. When the voices report their accent, it's split into **Native accent** and **Non-native accent**.
+
 ## When to change one
 
 | What you notice | Change |
 | --- | --- |
-| Callers speak another language | **Language**, under **Transcriber**. The voice must support it too. |
+| Callers speak another language | **Language**, under **Transcriber**. The transcriber, voice model and voice must speak it too. See [Languages](/agents/languages). |
 | It mishears words or numbers | The **Transcriber**, or its options. |
 | Replies are wrong or too simple | First the prompt. Then the **Model**. |
 | Replies take too long | A lower **Reasoning effort**, where the model has one, or another **Model**. |
@@ -28,9 +30,13 @@ Change one thing at a time, so you know what helped.
 
 ## Language
 
-Set it under **Transcriber → Language**. It's the language the agent listens and speaks in, and an agent has one. A model or voice that can't speak it can't be picked.
+Set it under **Transcriber → Language**. It's the language the agent listens and speaks in, and an agent has one. The list shows the languages the selected transcriber hears, plus the agent's current language.
 
 Write the greeting and the prompt in the same language.
+
+A **Transcriber** or **Voice model** that doesn't speak the language can still be picked. The field then shows an error, and the agent can't be published until you change the model or the language. A **Voice** that can't speak the language isn't listed; the voice already picked stays listed, with the problem shown on it, and blocks publishing the same way.
+
+[Languages](/agents/languages) lists the supported languages and what covers each.
 
 ## Background sound
 
