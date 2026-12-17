@@ -1,0 +1,73 @@
+---
+title: Notifications
+description: See what needs your attention, and choose which emails you get.
+icon: Bell
+---
+
+Waylo notifies you when something in your organization needs attention, such as low credit or an unpaid phone number. Notifications show in the dashboard and are also sent by email.
+
+## The bell
+
+The bell is by the account menu, at the top of the sidebar. The number on it is how many notifications you haven't read. Click it to open the list.
+
+- A dot marks each unread notification. Click one to mark it read and open the page where you can act on it.
+- **Mark all read** marks all of them at once.
+- **Show older** appears when there are more to load.
+
+Marking one read changes it only for you, not for the rest of your team.
+
+A notification about an ongoing problem stays in the list, read or not, and goes away by itself once the problem is over. The others stay for 30 days.
+
+## What you get
+
+Your [organization role](/organization/users#organization-roles) decides which ones you get. Members get none.
+
+The names below are the ones in your email settings. In the bell, each title says what happened, such as "Credit is low".
+
+| Notification | Who gets it | Email | Goes away |
+| --- | --- | --- | --- |
+| **Low credit** | Owners | Can be turned off | When credit is back up |
+| **Phone number payment due** | Owners | Always sent | Up to an hour after your credit covers it, or when the number is released |
+| **Phone number released** | Owners and admins | Always sent | After 30 days |
+| **Model shutting down** | Owners and admins | Always sent | By the shutdown date |
+| **Agents moved off a model** | Owners and admins | Always sent | After 30 days |
+
+### Low credit
+
+Your credit is running low. You get this only when billing **Mode** is **Prepaid**. The notification shows what your balance was and the amount it fell below. [Buy credit](/organization/billing#credit) to keep calls running: without enough credit, new calls are refused.
+
+### Phone number payment due
+
+Your credit didn't cover a number's monthly renewal, so the number doesn't answer calls until you add credit. If it's still unpaid at the next renewal, the number is released. See [Cost and renewal](/phone-numbers#cost-and-renewal).
+
+### Phone number released
+
+A number's renewal stayed unpaid, so the number was released. Calls to it no longer reach your agents. You aren't notified when someone on your team releases a number.
+
+### Model shutting down
+
+A provider is about to shut down a transcriber, model or voice model that your agents use. You're notified a week before, or later if the date is set late. With a day or less to go, you only get **Agents moved off a model**.
+
+The email lists the agents that use it and what each one moves to, or "no replacement set" if there is nothing to move it to yet. The list includes deactivated agents, drafts, and agents on [your own model](/agents/custom-llm) that have this one saved.
+
+Waylo moves the agents it can the day before the shutdown. To choose another model yourself, [change it](/agents/speech-and-model) and publish the agent more than two days before the shutdown date. The notification can stay until the shutdown, even if you've already changed your agents.
+
+### Agents moved off a model
+
+The day before the shutdown, Waylo moves the agents it can to the replacement. The email lists each agent that moved and what it uses now, and any agent that couldn't be moved, with the reason.
+
+An agent that wasn't moved stops working when the model shuts down, unless it only has that model saved and runs on your own. [Choose another model](/agents/speech-and-model) for it and publish it.
+
+## Choose your emails
+
+Open **Account settings**, in the account menu. **Email notifications** lists the emails your role gets. Owners can turn off **Low credit**. The others are marked "Required. Always sent." and can't be turned off.
+
+Your choice is only for you, and only for the organization you're in. If you belong to more than one, [switch organization](/organization#more-than-one-organization) and set each one.
+
+An email you can turn off also has a **Turn this email off** link, which does the same without signing in. To get the email again, turn it back on in **Account settings**.
+
+Turning an email off doesn't change what the bell shows.
+
+## Over the API
+
+Notifications are [dashboard only](/api/scopes#dashboard-only): an API key can't read them or change email settings.

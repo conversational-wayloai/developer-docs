@@ -3,5 +3,5 @@
   "description": "Workspaces, users and billing",
   "icon": "Buildings",
   "defaultOpen": true,
-  "pages": ["index", "users", "billing"]
+  "pages": ["index", "users", "billing", "notifications"]
 }
