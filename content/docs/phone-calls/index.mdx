@@ -38,21 +38,21 @@ Add a **Transfer call** tool to the agent, so it can hand the caller to someone 
 
 Choose **Cold** when the person who answers needs no context. Choose **Warm** when they should know who is calling and why before they speak to the caller.
 
-Transfers work on inbound calls to numbers bought from Waylo. The agent says the message, then the number rings for up to 60 seconds. If nobody answers, the line is busy or there's an error, the caller stays with the agent.
+Transfers work on inbound calls to numbers bought from Waylo, and to numbers [imported](/phone-numbers/import) from your own Twilio account once their [connection](/integrations/telephony#call-transfers) has transfers on. The agent says the message, then the number rings for up to 60 seconds. If nobody answers, the line is busy or there's an error, the caller stays with the agent.
 
 When someone answers a **Cold** transfer, the call leaves Waylo and the session ends as **Transferred**. The person who answers sees the caller's number.
 
 A **Warm** transfer keeps the caller on hold while the number rings. When someone answers:
 
 1. The agent speaks to them for up to 30 seconds. The caller doesn't hear it. Under **Message to the person who answers**, keep **Summary of the call** and the agent sums up the call so far, or choose **Fixed message** to write what it says.
-2. The agent connects the two, and the session ends as **Transferred**. The person who answers sees your Waylo number.
+2. The agent connects the two, and the session ends as **Transferred**. The person who answers sees the number the caller dialed.
 3. The call stays on Waylo until either of them hangs up, up to the longest any call can last. Those minutes count toward the platform fee. See [What you pay for](/organization/billing#what-you-pay-for).
 
 If the person hangs up before they are connected, the transfer fails and the caller stays with the agent. If the caller hangs up, the call ends.
 
 A transfer isn't tried, and the caller stays with the agent, when the call was already transferred or another transfer is in progress, when your organization's outbound calling is suspended, or when the number to transfer to is one of your Waylo numbers or is in Alaska.
 
-A call can try at most 3 transfers; one that couldn't start doesn't count. Over the API, [create the tool](/api/reference/tools/createTool) with `type` `transfer_call` and `config: { "phoneNumber": "+15125550123" }`, plus `handoffMessage` for a custom message. For a warm transfer, add `mode: "warm"` and `briefSource`: `summary`, or `message` with the text in `briefMessage`. [Ending the session](/api/reference/sessions/endSession) after a warm transfer hangs up both the caller and the person who answered.
+A call can try at most 3 transfers; one that couldn't start doesn't count. Over the API, [create the tool](/api/reference/tools/createTool) with `type` `transfer_call` and `config: { "phoneNumber": "+15125550123" }`, plus `handoffMessage` for a custom message. For a warm transfer, add `mode: "warm"` and `briefSource`: `summary`, or `message` with the text in `briefMessage`. On an imported number, a cold transfer needs the connection's `transfers.cold` to be `ready`, and a warm one needs both `transfers.cold` and `transfers.warm`. [Ending the session](/api/reference/sessions/endSession) after a warm transfer hangs up both the caller and the person who answered.
 
 ### Transfer to another agent
 

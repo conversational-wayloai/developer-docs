@@ -20892,7 +20892,7 @@
     },
     "/users/me": {
       "patch": {
-        "description": "Change your own name, email or phone. Email and phone stay globally unique.\n\n**Access:** authenticated",
+        "description": "Change your own name or phone. Phone stays globally unique; the email cannot be changed.\n\n**Access:** authenticated",
         "operationId": "updateSelf",
         "parameters": [],
         "requestBody": {
@@ -31037,6 +31037,34 @@
         ],
         "additionalProperties": false
       },
+      "TelephonyConnectionTransfersResponse": {
+        "type": "object",
+        "properties": {
+          "cold": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "not_ready"
+            ]
+          },
+          "warm": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "not_ready"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "cold",
+          "warm",
+          "reason"
+        ]
+      },
       "TwilioConfigResponse": {
         "type": "object",
         "properties": {
@@ -31087,6 +31115,9 @@
           },
           "secure": {
             "type": "boolean"
+          },
+          "transfers": {
+            "$ref": "#/components/schemas/TelephonyConnectionTransfersResponse"
           },
           "numberCount": {
             "type": "number"
@@ -31144,6 +31175,7 @@
           "statusReason",
           "active",
           "secure",
+          "transfers",
           "numberCount",
           "createdByUserId",
           "createdByUserName",
@@ -33896,6 +33928,7 @@
               "legacy",
               "context_applied",
               "caller_objected",
+              "caller_opted_out",
               "transfer_started",
               "transfer_answered",
               "transfer_connected",
@@ -33981,6 +34014,11 @@
               "transferred",
               "ai",
               "recording",
+              "disclosure",
+              "turn",
+              "end_call",
+              "goodbye",
+              "session_end",
               "declined",
               "failed",
               "refused",
@@ -34065,6 +34103,7 @@
             "legacy",
             "context_applied",
             "caller_objected",
+            "caller_opted_out",
             "transfer_started",
             "transfer_answered",
             "transfer_connected",
@@ -35552,15 +35591,6 @@
             "type": "string",
             "maxLength": 100,
             "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "maxLength": 254
-          },
-          "currentPassword": {
-            "type": "string",
-            "format": "password"
           },
           "phone": {
             "type": "string",

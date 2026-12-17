@@ -31,6 +31,13 @@ A connection is **Active** when it's ready. If it shows **Failed**, its reason s
 New connections encrypt calls between your Twilio account and Waylo with SIP-TLS and SRTP. Waylo turns on **Secure Trunking** on its trunk in your Twilio account. A lock after a connection's name marks it as encrypted.
 
 A connection added before encryption was available stays unencrypted, and shows no lock. The dashboard can't change it; change it over the API, below.
+
+## Call transfers
+
+Waylo turns on call transfers on its trunk in your Twilio account, so a [Transfer call](/phone-calls#transfer-to-a-person) tool works on your numbers. It also adds a termination to that trunk, with a credential list of the same name as the trunk; **Retire** deletes the list.
+
+A connection added before transfers were available gets them on its next **Resync**. If transfers aren't on, the connection says why, or shows "Resync to turn on transfers". If it names something to fix, such as the API key, fix that first. Then click **Resync**.
+
 ## Keep it working
 
 - **Resync**: sets up Waylo's part of the account again: the trunk and every active number. Use it when a connection or its numbers show **Failed**, or after a change in your Twilio account.
@@ -44,3 +51,5 @@ A connection named **Waylo**, marked **Managed by Waylo**, holds the numbers you
 ## Over the API
 
 `secure` on a connection says whether it's encrypted. [Create a connection](/api/reference/telephony-connections/createTelephonyConnection) with `secure: false` to use plain SIP; it's `true` by default. [Update a connection](/api/reference/telephony-connections/updateTelephonyConnection) with `secure` to change it. On an active connection, Waylo sets up its trunk again at once; on a retired one, the change applies when you restore it. On the **Waylo** connection, sending `secure` answers `409`.
+
+`transfers` on a Twilio connection says whether its numbers can take a transfer: `cold` and `warm`, each `ready` or `not_ready`, and `reason`, why setting them up last failed, or `null`. [Resync the connection](/api/reference/telephony-connections/resyncTelephonyConnection) to set them up again.
