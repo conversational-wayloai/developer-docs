@@ -10936,6 +10936,8 @@
             "schema": {
               "enum": [
                 "low_credit",
+                "model.retiring",
+                "model.switched",
                 "phone_number.payment_due",
                 "phone_number.released"
               ],
@@ -24300,6 +24302,16 @@
               "disabled"
             ]
           },
+          "shutdownAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "replacementModelId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -24319,6 +24331,8 @@
           "meters",
           "options",
           "status",
+          "shutdownAt",
+          "replacementModelId",
           "createdAt",
           "updatedAt"
         ]
@@ -24413,6 +24427,11 @@
               "disabled"
             ]
           },
+          "replacementVoiceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -24435,6 +24454,7 @@
           "accents",
           "sampleUrl",
           "status",
+          "replacementVoiceId",
           "createdAt",
           "updatedAt"
         ]
@@ -30030,6 +30050,8 @@
             "type": "string",
             "enum": [
               "low_credit",
+              "model.retiring",
+              "model.switched",
               "phone_number.payment_due",
               "phone_number.released"
             ]
@@ -30114,6 +30136,8 @@
             "type": "string",
             "enum": [
               "low_credit",
+              "model.retiring",
+              "model.switched",
               "phone_number.payment_due",
               "phone_number.released"
             ]
@@ -30167,6 +30191,8 @@
             "type": "string",
             "enum": [
               "low_credit",
+              "model.retiring",
+              "model.switched",
               "phone_number.payment_due",
               "phone_number.released",
               "caller_id_removal.blocked",
@@ -34774,6 +34800,8 @@
             "type": "string",
             "enum": [
               "coupon",
+              "provider_model",
+              "provider_voice",
               "tenant",
               "user"
             ]
