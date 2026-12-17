@@ -26,10 +26,12 @@ These don't wait for you to publish: [disclosures](/phone-calls#opening-disclosu
 
 The restored version becomes a new one: going from version 5 back to 3 makes version 6. It keeps the agent's current disclosures, and leaves out documents that were deleted since.
 
+A version can't be restored if it would put the agent back on a model that [has a shutdown date](/agents/speech-and-model#when-a-provider-shuts-a-model-down).
+
 ## Over the API
 
 - [Update agent](/api/reference/agents/updateAgent) is live at once, with no draft. A field you leave out keeps its value, but `runtimeConfig`, `toolIds`, `documentIds` and `destinationIds` are each replaced whole.
 - [Save draft](/api/reference/agents/saveAgentDraft) takes the `version` it is based on as `baseVersion`, and answers `409` when the agent has a newer one.
 - A draft isn't validated until you [publish](/api/reference/agents/publishAgentDraft) it. A refused publish keeps the draft.
-- Any new version deletes the draft, wherever it came from.
+- Any new version deletes the draft, wherever it came from. The exception is when Waylo [moves an agent off a model](/agents/speech-and-model#when-a-provider-shuts-a-model-down): the draft is kept.
 - A key can't start a call on a draft. Test it in the dashboard.

@@ -28,6 +28,12 @@ Open the agent and click the edit button on **Transcriber**, **Model** or **Voic
 
 Change one thing at a time, so you know what helped.
 
+## When a provider shuts a model down
+
+A model with a shutdown date is no longer offered, but agents already on it keep it. The day before that date, Waylo moves the agents it can to a replacement. For a voice model, the voice changes too. Options the new model doesn't have are dropped.
+
+Owners and admins are [notified a week before](/organization/notifications#model-shutting-down), or later if the date is set late. To choose another model yourself, publish it more than two days before the shutdown date.
+
 ## Language
 
 Set it under **Transcriber → Language**. It's the language the agent listens and speaks in, and an agent has one. The list shows the languages the selected transcriber hears, plus the agent's current language.
@@ -61,4 +67,5 @@ If you already have an AI agent that writes the replies, see [Bring your own age
 ## Over the API
 
 - The [provider catalog](/api/reference/provider-catalog/getProviderCatalog) lists providers, models, voices and each model's options. It includes disabled entries: check each one's `status`.
+- A model's `shutdownAt` is when its provider shuts it down, or `null`. `replacementModelId` is the catalog `id` of the model its agents move to, and a voice's `replacementVoiceId` is the same for voices. Choosing a model that has a `shutdownAt` answers `400`.
 - Sounds are `backgroundAudio` and `thinkingSound` in `runtimeConfig`, which is [replaced whole](/agents/advanced#over-the-api).
