@@ -113,8 +113,8 @@ Calls are refused outside the workspace's calling hours, in the local time of th
 
 ## Opt-out
 
-When the person on a phone call says "stop calling" or asks in other words not to be called again, the agent confirms and ends the call. The number goes on the workspace's do-not-call list, and later calls to it from the workspace are refused with `reason` `do_not_call`. The session ends as `caller_goodbye`, and a webhook destination subscribed to `call.opt_out` receives the event.
+When the person on a phone call says "stop calling" or asks in other words not to be called again, the agent confirms and ends the call. The number goes on the workspace's do-not-call list unless it is withheld, and later calls to it from the workspace are refused with `reason` `do_not_call`. The session ends as `caller_goodbye`, and a webhook destination subscribed to `call.opt_out` receives the event.
 
-Your duties for requests made any other way are in [opt-outs](/outbound-calls/compliance#opt-outs).
+The exceptions for spoken requests, and your duties for every request, are in [opt-outs](/outbound-calls/compliance#opt-outs).
 
 An entry stays on the list until you remove it with `callPolicy.doNotCall.remove` in [update workspace](/api/reference/workspaces/updateWorkspace).
