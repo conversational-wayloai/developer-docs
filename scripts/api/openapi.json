@@ -5593,6 +5593,274 @@
           "auth"
         ],
         "x-access": "authenticated"
+      },
+      "post": {
+        "description": "Set a password on your account when it has none. Needs a session authenticated within the last 10 minutes.\n\n**Access:** authenticated",
+        "operationId": "setPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Set"
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The session must re-authenticate first (`reauthenticate`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account already has a password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set a password",
+        "tags": [
+          "auth"
+        ],
+        "x-access": "authenticated"
+      }
+    },
+    "/auth/reauthentication": {
+      "get": {
+        "description": "Whether this session can change how you sign in without re-authenticating first, and until when.\n\n**Access:** authenticated",
+        "operationId": "getReauthentication",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReauthenticationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Re-authentication status",
+        "tags": [
+          "auth"
+        ],
+        "x-access": "authenticated"
+      }
+    },
+    "/auth/reauthenticate": {
+      "post": {
+        "description": "Prove who you are in this session, before changing how you sign in. Opens no new session.\n\n**Access:** authenticated",
+        "operationId": "reauthenticate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReauthenticateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Re-authenticated"
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not the password (`wrong_password`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts, counted with sign-in attempts",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Re-authenticate",
+        "tags": [
+          "auth"
+        ],
+        "x-access": "authenticated"
       }
     },
     "/auth/switch": {
@@ -19076,6 +19344,838 @@
         ]
       }
     },
+    "/auth/providers/{provider}/start": {
+      "post": {
+        "description": "Open a sign-in with a provider account and answer the provider's page to send the browser to. Sets a short-lived cookie that ties the flow to this browser.",
+        "operationId": "startProviderSignIn",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "google",
+                "github",
+                "microsoft"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSignInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartSignInResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown provider, a `returnTo` that leaves the site, or an invitation flow with no token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The invitation is no longer open (`invitation_closed`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many sign-ins started from this address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The provider is not available right now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start provider sign-in",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/reauthenticate/{provider}": {
+      "post": {
+        "description": "Start proving who you are in this session with a provider account you already connected, and answer the provider's page to send the browser to. Opens no new session.\n\n**Access:** authenticated",
+        "operationId": "startReauthentication",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "google",
+                "github",
+                "microsoft"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartReauthenticationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartSignInResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown provider, or a `returnTo` that leaves the site",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not connected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The provider is not available right now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start re-authentication",
+        "tags": [
+          "auth"
+        ],
+        "x-access": "authenticated"
+      }
+    },
+    "/auth/pending-signups/confirm": {
+      "post": {
+        "description": "Follow the link a provider signup emailed: it proves the inbox and answers the token that opens the Welcome page. Works once.",
+        "operationId": "confirmProviderSignup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmSignupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown, used or expired link (`expired`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Provider sign-in is unavailable right now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Confirm a provider signup",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/pending-signups/resend": {
+      "post": {
+        "description": "Email a pending provider signup a fresh link. The earlier link keeps working until the new one is sent.",
+        "operationId": "resendProviderSignupLink",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Sent"
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or expired signup (`expired`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many emails to this address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The email could not be sent, or provider sign-in is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resend a provider signup link",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/welcome/preview": {
+      "post": {
+        "description": "The email and the name from the provider that the Welcome page prefills.",
+        "operationId": "previewWelcome",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Previewed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WelcomePreviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or expired token (`expired`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Provider sign-in is unavailable right now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Preview Welcome",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/welcome": {
+      "post": {
+        "description": "Open the person's prepaid Organization with a default workspace, record the Terms they accepted, grant the starting credit, and sign in. Sets the refresh cookie.",
+        "operationId": "completeWelcome",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WelcomeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Signed up and signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input, a disposable address, or Terms that are not the current version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Signup is turned off, or the token is unknown or expired (`expired`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The address or the provider account belongs to an account now (the reason names which)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many signups from this address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Provider sign-in is unavailable right now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Complete a provider signup",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/sign-in-methods": {
+      "get": {
+        "description": "The ways you can sign in: a password and the connected provider accounts.\n\n**Access:** authenticated",
+        "operationId": "listSignInMethods",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SignInMethodResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List sign-in methods",
+        "tags": [
+          "auth"
+        ],
+        "x-access": "authenticated"
+      }
+    },
+    "/auth/sign-in-methods/{provider}/connect": {
+      "post": {
+        "description": "Start connecting a provider account to yours and answer the provider's page to send the browser to. Sets a short-lived cookie that ties the flow to this browser, which returns to the account settings.\n\n**Access:** authenticated",
+        "operationId": "connectSignInMethod",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "google",
+                "github",
+                "microsoft"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartSignInResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown provider",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your email is not verified, you are a platform admin, the provider is already connected, or the session must re-authenticate first (the reason names which)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The provider is not available right now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Connect a provider",
+        "tags": [
+          "auth"
+        ],
+        "x-access": "authenticated"
+      }
+    },
+    "/auth/sign-in-methods/{provider}": {
+      "delete": {
+        "description": "Disconnect a provider account from yours. With no password, the last one stays.\n\n**Access:** authenticated",
+        "operationId": "removeSignInMethod",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "google",
+                "github",
+                "microsoft"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Disconnected"
+          },
+          "400": {
+            "description": "Unknown provider",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not connected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "It is your only way to sign in (`last_method`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Disconnect a provider",
+        "tags": [
+          "auth"
+        ],
+        "x-access": "authenticated"
+      }
+    },
     "/legal/{slug}": {
       "get": {
         "description": "The current version of a legal document, such as `terms` or `privacy`, in Markdown.",
@@ -22264,7 +23364,7 @@
           },
           "reason": {
             "type": "string",
-            "description": "Which rule refused the request. Present only on `BLOCKED_DESTINATION` (the number), `PAYMENT_REQUIRED` (the call) and `COUPON_REFUSED` (the coupon).",
+            "description": "Which rule refused the request. Present on `BLOCKED_DESTINATION` (the number), `PAYMENT_REQUIRED` (the call), `COUPON_REFUSED` (the coupon), and on the refusals of provider sign-in, Welcome, sign-in methods and the platform admin grant.",
             "enum": [
               "country",
               "premium",
@@ -22277,7 +23377,30 @@
               "invalid",
               "expired",
               "already_redeemed",
-              "billing_off"
+              "billing_off",
+              "unavailable",
+              "cancelled",
+              "failed",
+              "disabled",
+              "platform_admin",
+              "no_email",
+              "password_collision",
+              "passwordless_collision",
+              "unverified_collision",
+              "already_connected",
+              "provider_taken",
+              "signup_off",
+              "disposable",
+              "rate_limited",
+              "account_exists",
+              "sign_in_instead",
+              "invitation_closed",
+              "unverified",
+              "last_method",
+              "reauthenticate",
+              "wrong_password",
+              "wrong_account",
+              "no_password"
             ]
           }
         },
@@ -27000,6 +28123,47 @@
         "required": [
           "currentPassword",
           "newPassword"
+        ],
+        "additionalProperties": false
+      },
+      "SetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 12
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "ReauthenticationResponse": {
+        "type": "object",
+        "properties": {
+          "expiresAt": {
+            "type": "string",
+            "description": "Until when this session counts as recently authenticated, so changing how the account is signed in to needs no re-authentication. Null when it already needs one.",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "expiresAt"
+        ]
+      },
+      "ReauthenticateDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        },
+        "required": [
+          "password"
         ],
         "additionalProperties": false
       },
@@ -34685,11 +35849,24 @@
             "description": "The Terms of Service version a signup accepts, sent back as `termsVersion`. Null while signup is closed.",
             "example": "1.0",
             "nullable": true
+          },
+          "providers": {
+            "type": "array",
+            "description": "The providers a person can sign in with now, whether or not signup is open: each one is configured, and the state its sign-in flow needs is reachable.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "google",
+                "github",
+                "microsoft"
+              ]
+            }
           }
         },
         "required": [
           "enabled",
-          "termsVersion"
+          "termsVersion",
+          "providers"
         ]
       },
       "SignupDto": {
@@ -34742,6 +35919,158 @@
           "token"
         ],
         "additionalProperties": false
+      },
+      "StartSignInDto": {
+        "type": "object",
+        "properties": {
+          "intent": {
+            "type": "string",
+            "description": "What the flow is for: signing in, or accepting an invitation as a new person.",
+            "enum": [
+              "sign-in",
+              "invitation"
+            ]
+          },
+          "invitationToken": {
+            "type": "string",
+            "description": "The invitation's token, from its link. Required for `invitation`.",
+            "maxLength": 256
+          },
+          "returnTo": {
+            "type": "string",
+            "description": "A path on the dashboard to land on after signing in, such as `/invitation`. Anything that leaves the site is refused.",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "intent"
+        ],
+        "additionalProperties": false
+      },
+      "StartSignInResponse": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The provider's sign-in page, for the browser to open."
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "StartReauthenticationDto": {
+        "type": "object",
+        "properties": {
+          "returnTo": {
+            "type": "string",
+            "description": "The dashboard path to come back to, re-authenticated or with `?error=`.",
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "returnTo"
+        ],
+        "additionalProperties": false
+      },
+      "SignInTokenDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "ConfirmSignupResponse": {
+        "type": "object",
+        "properties": {
+          "welcomeToken": {
+            "type": "string",
+            "description": "The token that opens the Welcome page."
+          }
+        },
+        "required": [
+          "welcomeToken"
+        ]
+      },
+      "WelcomePreviewResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The address the account will have."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name from the provider, to prefill. Null when it sent none.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "email",
+          "name"
+        ]
+      },
+      "WelcomeDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "name": {
+            "type": "string",
+            "description": "Absent keeps the name from the provider.",
+            "maxLength": 100
+          },
+          "organizationName": {
+            "type": "string",
+            "description": "Absent names it after the person, or their email's local part.",
+            "maxLength": 100
+          },
+          "termsVersion": {
+            "type": "string",
+            "description": "The Terms of Service version the person accepted: the current one, as `GET /auth/signup` gives it.",
+            "example": "1.0",
+            "maxLength": 32,
+            "pattern": "^[0-9][A-Za-z0-9._-]{0,31}$"
+          }
+        },
+        "required": [
+          "token",
+          "termsVersion"
+        ],
+        "additionalProperties": false
+      },
+      "SignInMethodResponse": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "password",
+              "google",
+              "github",
+              "microsoft"
+            ]
+          },
+          "providerEmail": {
+            "type": "string",
+            "description": "The provider account's email as of its latest sign-in. Null for a password, and when the provider shared none.",
+            "nullable": true
+          }
+        },
+        "required": [
+          "type",
+          "providerEmail"
+        ]
       },
       "PublicLegalDocumentResponse": {
         "type": "object",
