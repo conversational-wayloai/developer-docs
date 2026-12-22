@@ -24940,7 +24940,7 @@
           "language": {
             "type": "string",
             "default": "en",
-            "pattern": "^[a-z]{2,3}$"
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
           },
           "timezone": {
             "type": "string",
@@ -25125,7 +25125,7 @@
           "language": {
             "type": "string",
             "default": "en",
-            "pattern": "^[a-z]{2,3}$"
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
           },
           "timezone": {
             "type": "string",
@@ -25624,7 +25624,7 @@
           "language": {
             "type": "string",
             "default": "en",
-            "pattern": "^[a-z]{2,3}$"
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
           },
           "timezone": {
             "type": "string",
@@ -32135,7 +32135,8 @@
               "phone_number.released",
               "caller_id_removal.blocked",
               "platform_setting.changed",
-              "rate.missing"
+              "rate.missing",
+              "usage.missing"
             ]
           },
           "organizationName": {

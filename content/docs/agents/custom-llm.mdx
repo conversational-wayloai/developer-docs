@@ -66,6 +66,7 @@ To go back, choose another model under **Model** and publish.
 When a caller doesn't want to talk to an AI, or to be transcribed, Waylo doesn't end the call as it does for other agents. Your agent has to handle it.
 </Callout>
 
+- **Language**: Waylo tells your agent to reply in the **Language** you set. If it should also answer in others, [say so in the System prompt](/agents/languages#when-a-caller-speaks-another-language). With **Voice only**, Waylo doesn't tell it which language to use.
 - **Silence**: when the caller goes quiet, the agent says fixed lines in English, whatever its language.
 - **Hanging up**: add an [End call tool](/phone-calls#let-the-agent-hang-up). Your agent decides when to use it.
 - **Opt-outs**: on phone calls, Waylo hears a caller who asks not to be called again, cuts off your agent's reply, confirms and ends the call, as for [other agents](/outbound-calls/compliance#opt-outs). Your agent needs no change.
@@ -92,7 +93,7 @@ Each reply is a `POST` to `<endpoint URL>/chat/completions`, in the [Chat Comple
 | Field | |
 | --- | --- |
 | `model` | The **Model name**. |
-| `messages` | The conversation so far. The system message has Waylo's rules for a live call, the agent's name, the system prompt if set, and the rules of its preset and tools. With **Voice only**, it has Waylo's rules, the agent's name, and the rule for its **End call** tools if it has any. |
+| `messages` | The conversation so far. The system message has Waylo's rules for a live call, the agent's name, the system prompt if set, the rules of its preset and tools, and the language to reply in. With **Voice only**, it has Waylo's rules, the agent's name, and the rule for its **End call** tools if it has any. |
 | `stream` | Always `true`. |
 | `tools` | The agent's tools, when it has any. With **Voice only**, only its **End call** tools. |
 

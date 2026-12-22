@@ -13,8 +13,13 @@ These are the languages agents run in today, with the transcribers and voice mod
 | Language | Transcribers | Voice models |
 | --- | --- | --- |
 | Arabic | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Arabic (Kuwait) | Nova 3 | Sonic 3.6 |
+| Arabic (Qatar) | Nova 3 | Sonic 3.6 |
+| Arabic (Saudi Arabia) | Nova 3 | Sonic 3.6 |
+| Arabic (United Arab Emirates) | Nova 3 | Sonic 3.6 |
 | Bengali | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
 | Chinese | GPT Live Transcribe, GPT Transcribe, Nova 3 | Sonic 3.6 |
+| Chinese (Taiwan) | Nova 3 | Sonic 3.6 |
 | Dutch | Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink Whisper, Nova 3 | Sonic 3.6 |
 | English | Flux English, Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink 2, Ink Whisper, Nova 3 | Aura 2, Sonic 3.6 |
 | French | Flux Multilingual, GPT Live Transcribe, GPT Transcribe, Ink 2, Ink Whisper, Nova 3 | Sonic 3.6 |
@@ -41,7 +46,21 @@ These are the languages agents run in today, with the transcribers and voice mod
 
 Every language has at least two voices with a native accent.
 
-Each language is offered once, without regional variants such as Chinese (Taiwan) or Gulf Arabic.
+Some languages also come with a region, such as Chinese (Taiwan). Pick the region when most of your callers are from there: the **Voice** list then offers the voices for that region. Set the **Transcriber** to Nova 3 first, or the region isn't in the **Language** list. Pick the plain language when callers come from several places, or when you want a transcriber other than Nova 3. Cantonese and regional English, such as English (United Kingdom), aren't offered.
+
+## When a caller speaks another language
+
+The agent replies in its **Language**, whatever language the caller, a tool or a document uses. An agent set to English answers a Spanish speaker in English.
+
+To let it switch, say so in the **System prompt**:
+
+```md
+If the caller speaks Spanish, answer in Spanish.
+```
+
+The transcriber and the voice stay set to the agent's language, so click **Talk** and try the other language before you publish. If most of your callers speak it, change **Language** instead.
+
+An agent on [your own model](/agents/custom-llm) gets the same instruction, except with **Voice only** on.
 
 ## What stays in English
 
@@ -66,7 +85,9 @@ The Catalog Order Assistant places orders only on agents set to English. See [Pr
 
 ## Over the API
 
-- An agent's `language` is a base code, such as `en`, `es` or `zh`. Regional codes such as `zh-TW` are refused.
+- An agent's `language` is a code such as `en` or `zh`, with an uppercase region where one is offered, such as `zh-TW`.
+- The transcriber, the voice model and the voice must each list that exact code. One that lists `zh` doesn't cover `zh-TW`. A mismatch, or a code in another form such as `zh-tw`, is refused with `400`; in a [draft](/agents/versions), only when you publish it or test it.
+- The agent also replies in its `language` on an outbound call whose `instructions` replace the prompt. To allow another language on that call, say so in `instructions`. Neither applies to a [voice-only](/agents/custom-llm#voice-only) agent.
 - The [provider catalog](/api/reference/provider-catalog/getProviderCatalog) lists the `languages` of each model and voice.
 
 <Callout title="Check your agent">

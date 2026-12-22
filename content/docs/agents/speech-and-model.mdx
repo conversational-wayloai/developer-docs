@@ -20,7 +20,8 @@ Open the agent and click the edit button on **Transcriber**, **Model** or **Voic
 
 | What you notice | Change |
 | --- | --- |
-| Callers speak another language | **Language**, under **Transcriber**. The transcriber, voice model and voice must speak it too. See [Languages](/agents/languages). |
+| Most callers speak another language | **Language**, under **Transcriber**. The transcriber, voice model and voice must speak it too. See [Languages](/agents/languages). |
+| Some callers speak another language | The prompt. See [When a caller speaks another language](/agents/languages#when-a-caller-speaks-another-language). |
 | It mishears words or numbers | The **Transcriber**, or its options. |
 | Replies are wrong or too simple | First the prompt. Then the **Model**. |
 | Replies take too long | A lower **Reasoning effort**, where the model has one, or another **Model**. |
@@ -36,7 +37,7 @@ Owners and admins are [notified a week before](/organization/notifications#model
 
 ## Language
 
-Set it under **Transcriber → Language**. It's the language the agent listens and speaks in, and an agent has one. The list shows the languages the selected transcriber hears, plus the agent's current language.
+Set it under **Transcriber → Language**. It's the language the agent listens and speaks in, and an agent has one. The agent replies in it even when the caller speaks another, unless the prompt [says otherwise](/agents/languages#when-a-caller-speaks-another-language). The list shows the languages the selected transcriber hears, plus the agent's current language.
 
 Write the greeting and the prompt in the same language.
 
