@@ -1,10 +1,10 @@
 ---
 title: Documents
-description: Give your agent files to search when a caller asks a question.
+description: Give your agent files and web pages to search when a caller asks a question.
 icon: Files
 ---
 
-Upload a menu, a price list or your policies, and the agent searches them when a caller asks. You don't have to copy them into the prompt.
+Upload a menu, a price list or your policies, or add a public web page, and the agent searches them when a caller asks. You don't have to copy them into the prompt.
 
 ## Prompt or document?
 
@@ -16,13 +16,38 @@ Upload a menu, a price list or your policies, and the agent searches them when a
 
 ## How to add a document
 
-1. Go to **Build → Documents**, click **Document** and choose a file.
-2. Click **Upload** and wait until its status is **Ready**.
-3. Open your agent. On its **Agent** tab, pick the file in **Documents**, below **Preset**.
-4. Click **Talk** and ask something that only the file answers.
-5. Click **Publish**.
+### Upload a file
 
-Files can be PDF, Word (`.docx`, `.doc`), Markdown (`.md`) or text (`.txt`), up to 5 MB each. An agent can have 100.
+1. Go to **Build → Documents**, click **Document** and choose **Upload file**.
+2. Choose a file, click **Upload** and wait until its status is **Ready**.
+
+Files can be PDF, Word (`.docx`, `.doc`), Markdown (`.md`) or text (`.txt`), up to 5 MB each.
+
+### Add a web page
+
+Use a web page when the answers are already on your site and change there.
+
+1. Go to **Build → Documents**, click **Document** and choose **Web page**.
+2. Enter the **Page address**. **Name** and **Description** are optional: without a name, the document is named after the address.
+3. Click **Add**. Waylo reads the page and opens its text for review.
+4. Read the text. Click **Approve** to let agents use it, or **Reject**.
+5. Wait until its status is **Ready**.
+
+If you close the review, the status stays **Needs review**. Click **Review**, the eye icon on its row, to open it again.
+
+The page must:
+
+- start with `https://` and open without signing in;
+- be a web page, plain text or Markdown, up to 2 MB. For a link to a PDF, download the file and upload it;
+- have its text in the page itself. Text that only appears once JavaScript runs isn't read.
+
+### Give it to your agent
+
+1. Open your agent. On its **Agent** tab, pick the document in **Documents**, below **Preset**.
+2. Click **Talk** and ask something that only the document answers.
+3. Click **Publish**.
+
+An agent can have 100 documents.
 
 ## Tips
 
@@ -34,11 +59,19 @@ Files can be PDF, Word (`.docx`, `.doc`), Markdown (`.md`) or text (`.txt`), up 
 
 A file can't be replaced. Upload the new one, pick it on the agent in place of the old one, and publish.
 
+A web page is checked every day, unless the document is inactive. When its text changes, the new text waits for your review. The status stays **Ready**, and agents keep the approved text until you approve the new one. Click **Review** on its row to see what changed and which agents use the document. If you reject a text, the daily check doesn't offer it again unless the page changes.
+
+To read the page at once, click **Check now**, the circular arrow on its row. It also offers a text you rejected before.
+
+If the page can't be read, or a new text you approved can't be processed, its row shows why, and agents keep the text they had.
+
+Owners and admins are [notified](/organization/notifications#web-page-changed) when a page changes or its daily check keeps failing.
+
 ## If the agent doesn't find the answer
 
 | Check | |
 | --- | --- |
-| **The status** | **Uploaded** and **Processing** mean wait. **Failed** means the file couldn't be read: try another format. |
+| **The status** | **Uploaded** and **Processing** mean wait. **Needs review** means a web page's text isn't approved yet: review it first. **Failed** on a file means it couldn't be read: try another format. **Failed** on a web page means no text is approved: its first text was rejected, or the approved one couldn't be processed. Click **Check now** to read the page again. |
 | **The agent** | The document is under **Documents**, and published. |
 | **The document** | It's active. |
 | **The text** | The answer is written there, in words close to the ones callers use. |
@@ -46,3 +79,7 @@ A file can't be replaced. Upload the new one, pick it on the agent in place of t
 ## Over the API
 
 [Upload](/api/reference/documents/uploadDocument) the file, [get](/api/reference/documents/getDocument) it until `status` is `ready`, then [assign](/api/reference/agent-documents/assignAgentDocument) it. Assigning changes the live agent, with no draft. [Search documents](/api/reference/documents/searchDocuments) shows the passages nearest to a question, across the whole workspace.
+
+For a web page, [add it](/api/reference/documents/createDocumentLink) by its `url`. Its `status` is `review` until someone approves or rejects the text in the dashboard, which an API key can't do. Rejecting the first text makes it `failed`. Once it's approved, wait for `ready` and assign it like a file. If the page can't be read, adding it answers `400`, with the reason in `details`.
+
+[Check a web page](/api/reference/documents/checkDocumentLink) reads it at once. It answers `200` even when the page can't be read, with the reason in `link.error`. `link.pendingVersionId` is set while a text waits for review.

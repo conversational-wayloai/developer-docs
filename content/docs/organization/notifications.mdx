@@ -27,6 +27,8 @@ The names below are the ones in your email settings. In the bell, each title say
 | Notification | Who gets it | Email | Goes away |
 | --- | --- | --- | --- |
 | **Low credit** | Owners | Can be turned off | When credit is back up |
+| **Web page changed** | Owners and admins | Can be turned off | When no text is waiting for review |
+| **Web page check failed** | Owners and admins | Can be turned off | When a check succeeds |
 | **Phone number payment due** | Owners | Always sent | Up to an hour after your credit covers it, or when the number is released |
 | **Phone number released** | Owners and admins | Always sent | After 30 days |
 | **Model shutting down** | Owners and admins | Always sent | By the shutdown date |
@@ -35,6 +37,18 @@ The names below are the ones in your email settings. In the bell, each title say
 ### Low credit
 
 Your credit is running low. You get this only when billing **Mode** is **Prepaid**. The notification shows what your balance was and the amount it fell below. [Buy credit](/organization/billing#credit) to keep calls running: without enough credit, new calls are refused.
+
+### Web page changed
+
+The text of a [web page](/agents/documents#add-a-web-page) you added as a document changed, and the new text waits for review. In the bell it reads "*name* changed". Agents keep the approved text until someone approves the new one.
+
+It goes away when nothing is waiting: after you approve or reject the text, when the page goes back to the approved text, or when the document is made inactive or deleted.
+
+### Web page check failed
+
+The daily check couldn't read a web page three times in a row, over about two hours. In the bell it reads "*name* could not be checked", with the reason. Agents keep the text they have.
+
+Open the page yourself to see whether it still loads, then click [**Check now**](/agents/documents#update-or-remove-a-document) on the document's row. The notification goes away when a check succeeds, or when the document is made inactive or deleted.
 
 ### Phone number payment due
 
@@ -60,7 +74,7 @@ An agent that wasn't moved stops working when the model shuts down, unless it on
 
 ## Choose your emails
 
-Open **Account settings** from the account menu and choose the **Notifications** tab. **Email notifications** lists the emails your role gets. Owners can turn off **Low credit** with its switch. The others are listed under **Always sent** and can't be turned off.
+Open **Account settings** from the account menu and choose the **Notifications** tab. **Email notifications** lists the emails your role gets. Owners can turn off **Low credit** with its switch, and owners and admins can turn off **Web page changed** and **Web page check failed**. The others are listed under **Always sent** and can't be turned off.
 
 Your choice is only for you, and only for the organization you're in. If you belong to more than one, [switch organization](/organization#more-than-one-organization) and set each one.
 
