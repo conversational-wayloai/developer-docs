@@ -26,7 +26,7 @@ Workspace resources belong to one workspace:
 | Orders | `orders:read` | Orders captured on calls. |
 | Catalogs | `catalogs:read`, `catalogs:write` | Catalogs and their items. |
 | Documents | `documents:read`, `documents:write` | Knowledge base documents. |
-| Tools | `tools:read`, `tools:write` | Tools agents can call. |
+| Tools | `tools:read`, `tools:write` | Tools agents can call, their drafts and versions. Listing the agents using a tool also needs `agents:read`. |
 | Credentials | `credentials:read`, `credentials:write` | Secrets that tools and destinations send. |
 | Destinations | `destinations:read`, `destinations:write` | Where call results are sent. |
 | Phone numbers | `phone_numbers:read`, `phone_numbers:write` | Numbers and the agent each answers with. |

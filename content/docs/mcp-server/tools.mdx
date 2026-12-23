@@ -51,7 +51,7 @@ Every tool tells the client what kind of call it is:
 
 - `title`: what the tool does, as the table below gives it.
 - `readOnlyHint`: true for a tool that changes nothing: every read, plus `discoverMcpTool` and `discoverSavedMcpTool`.
-- `destructiveHint`: true for a tool that loses something you can't get back: deleting or purging, discarding an agent's draft, releasing a phone number, ending a call, replacing a secret no one can read back, or shortening retention, which deletes transcripts. A change you can set back is not destructive.
+- `destructiveHint`: true for a tool that loses something you can't get back: deleting or purging, discarding an agent's or a tool's draft, releasing a phone number, ending a call, replacing a secret no one can read back, or shortening retention, which deletes transcripts. A change you can set back is not destructive.
 
 The table below marks destructive tools with a red warning icon. A client such as Claude may ask you before running one.
 

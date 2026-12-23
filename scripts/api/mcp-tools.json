@@ -29,6 +29,7 @@
     "deleteProviderKey",
     "deleteTranscripts",
     "discardAgentDraft",
+    "discardToolDraft",
     "endSession",
     "purgeSessions",
     "purgeWorkspace",
@@ -38,7 +39,6 @@
     "rotateToolSigningSecret",
     "updateCredential",
     "updateTelephonyConnection",
-    "updateTool",
     "updateWorkspace"
   ]
 }

@@ -144,6 +144,7 @@
                 "tenant.terms_accepted",
                 "tenant.updated",
                 "tool.created",
+                "tool.restored",
                 "tool.signing_secret.rotated",
                 "tool.updated",
                 "workspace.created",
@@ -3111,7 +3112,7 @@
     },
     "/tools/{id}/discover": {
       "post": {
-        "description": "Re-discover a saved MCP tool with its stored URL and credential. 503 if the server is unreachable.\n\n**Access:** workspace_admin · API key `tools:write`",
+        "description": "Re-discover a saved MCP tool with its stored URL and credential, or with those of its draft when `draft` is true and it has one. 503 if the server is unreachable.\n\n**Access:** workspace_admin · API key `tools:write`",
         "operationId": "discoverSavedMcpTool",
         "parameters": [
           {
@@ -3120,6 +3121,14 @@
             "in": "path",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "draft",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -3247,7 +3256,7 @@
     },
     "/tools/{id}": {
       "patch": {
-        "description": "Change any part of the definition except its workspace and its `type`. A sent `config` replaces the stored one whole. Send `active: false` to retire it. A new `name` is refused (409) if another tool in the workspace has it, or if it collides on an agent carrying the tool; a model-facing name reserved by the API is refused (400).\n\n**Access:** workspace_admin · API key `tools:write`",
+        "description": "Change any part of the definition except its workspace and its `type`, live at once for every agent that follows its latest version. A change to the definition bumps `version`, records it in the history and discards the draft; one to only `active` does not. A sent `config` replaces the stored one whole. Send `active: false` to retire it. A new `name` is refused (409) if another tool in the workspace has it, or if it collides on an agent carrying the tool; a model-facing name reserved by the API is refused (400).\n\n**Access:** workspace_admin · API key `tools:write`",
         "operationId": "updateTool",
         "parameters": [
           {
@@ -3486,6 +3495,1128 @@
         "x-access": "workspace_viewer",
         "x-api-scopes": [
           "tools:read"
+        ]
+      }
+    },
+    "/tools/{id}/agents": {
+      "get": {
+        "description": "The agents carrying the tool and the version each is pinned to. Those with a null `version` follow the latest, so a published change reaches them; they come first.\n\n**Access:** workspace_viewer · API key `agents:read` + `tools:read`",
+        "operationId": "listToolAgents",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "orderDirection",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": {
+              "Link": {
+                "description": "RFC 5988 current/first/prev/next/last page links.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Items-From": {
+                "description": "Index of the first item on this page (1-based, 0 for an empty page).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Items-To": {
+                "description": "Index of the last item on this page (1-based, 0 for an empty page).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Items-Per-Page": {
+                "description": "The page size in effect.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Items-Total": {
+                "description": "Total items across all pages.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Items-Unfiltered-Total": {
+                "description": "Total items in the list before its filters (status, search, …), so an empty scope can be told from a filter that matched nothing.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ToolAgentResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key does not hold `agents:read` and `tools:read`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such tool, or you may not reach it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List agents using a tool",
+        "tags": [
+          "tools"
+        ],
+        "x-access": "workspace_viewer",
+        "x-api-scopes": [
+          "agents:read",
+          "tools:read"
+        ]
+      }
+    },
+    "/tools/{id}/versions": {
+      "get": {
+        "description": "Every definition the tool has had, with who made it and when, newest first.\n\n**Access:** workspace_viewer · API key `tools:read`",
+        "operationId": "listToolVersions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "orderDirection",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "headers": {
+              "Link": {
+                "description": "RFC 5988 current/first/prev/next/last page links.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Items-From": {
+                "description": "Index of the first item on this page (1-based, 0 for an empty page).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Items-To": {
+                "description": "Index of the last item on this page (1-based, 0 for an empty page).",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Items-Per-Page": {
+                "description": "The page size in effect.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Items-Total": {
+                "description": "Total items across all pages.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Items-Unfiltered-Total": {
+                "description": "Total items in the list before its filters (status, search, …), so an empty scope can be told from a filter that matched nothing.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ToolVersionSummaryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key does not hold `tools:read`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such tool, or you may not reach it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List tool versions",
+        "tags": [
+          "tools"
+        ],
+        "x-access": "workspace_viewer",
+        "x-api-scopes": [
+          "tools:read"
+        ]
+      }
+    },
+    "/tools/{id}/versions/{version}": {
+      "get": {
+        "description": "The definition one version stored.\n\n**Access:** workspace_viewer · API key `tools:read`",
+        "operationId": "getToolVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolVersionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key does not hold `tools:read`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such tool or version, or you may not reach it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Get tool version",
+        "tags": [
+          "tools"
+        ],
+        "x-access": "workspace_viewer",
+        "x-api-scopes": [
+          "tools:read"
+        ]
+      }
+    },
+    "/tools/{id}/versions/{version}/restore": {
+      "post": {
+        "description": "Make a past definition the current one, as a new version, live at once for every agent that follows the latest. `version` never goes back, and the draft is discarded. Restoring the current definition creates no version. `active` is unchanged.\n\n**Access:** workspace_admin · API key `tools:write`",
+        "operationId": "restoreToolVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The version holds a value no longer allowed, such as a retired credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Using a credential needs `credentials:write`, or the key does not hold `tools:write`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such tool or version, or you may not reach it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Its name is taken in the workspace, or collides on an agent carrying the tool, or the workspace is disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Restore tool version",
+        "tags": [
+          "tools"
+        ],
+        "x-access": "workspace_admin",
+        "x-api-scopes": [
+          "tools:write"
+        ]
+      }
+    },
+    "/tools/{id}/draft": {
+      "get": {
+        "description": "The unpublished definition, over the tool it would change.\n\n**Access:** workspace_admin · API key `tools:read`",
+        "operationId": "getToolDraft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolDraftResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key does not hold `tools:read`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such tool or draft, or you may not reach it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Get tool draft",
+        "tags": [
+          "tools"
+        ],
+        "x-access": "workspace_admin",
+        "x-api-scopes": [
+          "tools:read"
+        ]
+      },
+      "put": {
+        "description": "Create or replace the unpublished definition. It is validated as an update is, except that an MCP server is not contacted until publish. A field left out keeps its published value; an MCP `url` left out keeps the one in the draft. Refused (409) when `baseVersion` is not the current version: a version written since deleted the draft this one would replace.\n\n**Access:** workspace_admin · API key `tools:write`",
+        "operationId": "saveToolDraft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveToolDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolDraftResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Using a credential needs `credentials:write`, or the key does not hold `tools:write`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such tool, or you may not reach it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The tool has a newer version than `baseVersion`, or the workspace is disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Save tool draft",
+        "tags": [
+          "tools"
+        ],
+        "x-access": "workspace_admin",
+        "x-api-scopes": [
+          "tools:write"
+        ]
+      },
+      "delete": {
+        "description": "Delete the unpublished definition. Discarding when there is none succeeds.\n\n**Access:** workspace_admin · API key `tools:write`",
+        "operationId": "discardToolDraft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key does not hold `tools:write`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such tool, or you may not reach it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The workspace is disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Discard tool draft",
+        "tags": [
+          "tools"
+        ],
+        "x-access": "workspace_admin",
+        "x-api-scopes": [
+          "tools:write"
+        ]
+      }
+    },
+    "/tools/{id}/draft/publish": {
+      "post": {
+        "description": "Make the draft the current definition, as a new version, and delete it: live at once for every agent that follows the latest, on its next call. A draft equal to the current definition creates no version. A refused publish keeps the draft.\n\n**Access:** workspace_admin · API key `tools:write`",
+        "operationId": "publishToolDraft",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The draft holds a value no longer allowed, or a function its MCP server does not offer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Using a credential needs `credentials:write`, or the key does not hold `tools:write`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such tool or draft, or you may not reach it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The name is taken in the workspace or collides on an agent carrying the tool, or the tool has a newer version than the draft, or the workspace is disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The MCP server could not be reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Publish tool draft",
+        "tags": [
+          "tools"
+        ],
+        "x-access": "workspace_admin",
+        "x-api-scopes": [
+          "tools:write"
         ]
       }
     },
@@ -23809,6 +24940,7 @@
               "tenant.terms_accepted",
               "tenant.updated",
               "tool.created",
+              "tool.restored",
               "tool.signing_secret.rotated",
               "tool.updated",
               "workspace.created",
@@ -24523,7 +25655,7 @@
           "name"
         ]
       },
-      "AgentToolResponse": {
+      "AgentLinkedToolResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -24542,12 +25674,17 @@
               "transfer_call",
               "agent_handoff"
             ]
+          },
+          "version": {
+            "type": "number",
+            "nullable": true
           }
         },
         "required": [
           "id",
           "name",
-          "type"
+          "type",
+          "version"
         ]
       },
       "AgentDestinationResponse": {
@@ -24734,7 +25871,7 @@
           "tools": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AgentToolResponse"
+              "$ref": "#/components/schemas/AgentLinkedToolResponse"
             }
           },
           "destinations": {
@@ -25107,6 +26244,23 @@
         },
         "additionalProperties": false
       },
+      "AgentToolVersionDto": {
+        "type": "object",
+        "properties": {
+          "toolId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "toolId",
+          "version"
+        ]
+      },
       "UpdateAgentDto": {
         "type": "object",
         "properties": {
@@ -25284,6 +26438,13 @@
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          "toolVersions": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentToolVersionDto"
             }
           },
           "destinationIds": {
@@ -25496,7 +26657,7 @@
           "tools": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AgentToolResponse"
+              "$ref": "#/components/schemas/AgentLinkedToolResponse"
             }
           },
           "destinations": {
@@ -25777,6 +26938,13 @@
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          "toolVersions": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentToolVersionDto"
             }
           },
           "destinationIds": {
@@ -27180,6 +28348,12 @@
               "outbound"
             ]
           },
+          "version": {
+            "type": "number"
+          },
+          "hasDraft": {
+            "type": "boolean"
+          },
           "agentCount": {
             "type": "number"
           },
@@ -27244,6 +28418,8 @@
           "credentialId",
           "active",
           "callMode",
+          "version",
+          "hasDraft",
           "agentCount",
           "createdByUserId",
           "createdByUserName",
@@ -27317,6 +28493,12 @@
               "outbound"
             ]
           },
+          "version": {
+            "type": "number"
+          },
+          "hasDraft": {
+            "type": "boolean"
+          },
           "agentCount": {
             "type": "number"
           },
@@ -27383,6 +28565,8 @@
           "credentialId",
           "active",
           "callMode",
+          "version",
+          "hasDraft",
           "agentCount",
           "createdByUserId",
           "createdByUserName",
@@ -27421,6 +28605,12 @@
               "inbound",
               "outbound"
             ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "hasDraft": {
+            "type": "boolean"
           },
           "agentCount": {
             "type": "number"
@@ -27485,6 +28675,8 @@
           "name",
           "active",
           "callMode",
+          "version",
+          "hasDraft",
           "agentCount",
           "createdByUserId",
           "createdByUserName",
@@ -27526,6 +28718,12 @@
               "inbound",
               "outbound"
             ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "hasDraft": {
+            "type": "boolean"
           },
           "agentCount": {
             "type": "number"
@@ -27591,6 +28789,8 @@
           "feedback",
           "active",
           "callMode",
+          "version",
+          "hasDraft",
           "agentCount",
           "createdByUserId",
           "createdByUserName",
@@ -27619,6 +28819,12 @@
             "type": "string"
           },
           "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number"
+          },
+          "hasDraft": {
             "type": "boolean"
           },
           "agentCount": {
@@ -27689,6 +28895,8 @@
           "workspaceId",
           "name",
           "active",
+          "version",
+          "hasDraft",
           "agentCount",
           "createdByUserId",
           "createdByUserName",
@@ -27728,6 +28936,12 @@
               "inbound",
               "outbound"
             ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "hasDraft": {
+            "type": "boolean"
           },
           "agentCount": {
             "type": "number"
@@ -27792,6 +29006,8 @@
           "name",
           "active",
           "callMode",
+          "version",
+          "hasDraft",
           "agentCount",
           "createdByUserId",
           "createdByUserName",
@@ -28080,6 +29296,259 @@
             "type": "boolean"
           }
         },
+        "additionalProperties": false
+      },
+      "ToolAgentResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "active",
+          "version"
+        ]
+      },
+      "ToolVersionSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number"
+          },
+          "restoredFrom": {
+            "type": "number",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdByUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdByApiKeyId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "version",
+          "restoredFrom",
+          "createdAt",
+          "createdByUserId",
+          "createdByUserName",
+          "createdByApiKeyId"
+        ]
+      },
+      "ToolResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ApiRequestToolResponse"
+          },
+          {
+            "$ref": "#/components/schemas/McpToolResponse"
+          },
+          {
+            "$ref": "#/components/schemas/EndCallToolResponse"
+          },
+          {
+            "$ref": "#/components/schemas/SpokenNumberToolResponse"
+          },
+          {
+            "$ref": "#/components/schemas/TransferCallToolResponse"
+          },
+          {
+            "$ref": "#/components/schemas/AgentHandoffToolResponse"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "api_request": "#/components/schemas/ApiRequestToolResponse",
+            "mcp": "#/components/schemas/McpToolResponse",
+            "end_call": "#/components/schemas/EndCallToolResponse",
+            "spoken_number": "#/components/schemas/SpokenNumberToolResponse",
+            "transfer_call": "#/components/schemas/TransferCallToolResponse",
+            "agent_handoff": "#/components/schemas/AgentHandoffToolResponse"
+          }
+        }
+      },
+      "ToolVersionResponse": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number"
+          },
+          "restoredFrom": {
+            "type": "number",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdByUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdByApiKeyId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "tool": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ToolResponse"
+              }
+            ]
+          },
+          "urlRevision": {
+            "type": "string",
+            "nullable": true,
+            "description": "Changes when an `mcp` server URL is replaced, which the redacted `config` cannot show. Null for every other type."
+          }
+        },
+        "required": [
+          "version",
+          "restoredFrom",
+          "createdAt",
+          "createdByUserId",
+          "createdByUserName",
+          "createdByApiKeyId",
+          "tool",
+          "urlRevision"
+        ]
+      },
+      "ToolDraftResponse": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ToolResponse"
+              }
+            ]
+          },
+          "urlRevision": {
+            "type": "string",
+            "nullable": true,
+            "description": "Changes when an `mcp` server URL is replaced, which the redacted `config` cannot show. Null for every other type."
+          },
+          "baseVersion": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "tool",
+          "urlRevision",
+          "baseVersion",
+          "updatedAt"
+        ]
+      },
+      "ToolDraftDefinition": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[\\w-]{1,64}$",
+            "description": "The function name the model calls. Letters, numbers, underscore and dash only; max 64."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "JSON Schema for the model-supplied arguments. Property names become the model arguments and are referenceable as {{name}} in the config url, headers and staticBody. A property cannot take the name of a context variable (session.id, workspace.id, agent.id, caller.number, now)."
+          },
+          "feedback": {
+            "$ref": "#/components/schemas/ToolFeedbackDto"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApiRequestConfigDto"
+              },
+              {
+                "$ref": "#/components/schemas/UpdateMcpConfigDto"
+              },
+              {
+                "$ref": "#/components/schemas/EndCallConfigDto"
+              },
+              {
+                "$ref": "#/components/schemas/SpokenNumberConfigDto"
+              },
+              {
+                "$ref": "#/components/schemas/TransferCallConfigDto"
+              },
+              {
+                "$ref": "#/components/schemas/AgentHandoffConfigDto"
+              }
+            ]
+          },
+          "callMode": {
+            "type": "string",
+            "enum": [
+              "any",
+              "talk",
+              "inbound",
+              "outbound"
+            ]
+          },
+          "credentialId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        }
+      },
+      "SaveToolDraftDto": {
+        "type": "object",
+        "properties": {
+          "baseVersion": {
+            "type": "number",
+            "minimum": 1
+          },
+          "definition": {
+            "$ref": "#/components/schemas/ToolDraftDefinition"
+          }
+        },
+        "required": [
+          "baseVersion",
+          "definition"
+        ],
         "additionalProperties": false
       },
       "CredentialUsage": {
@@ -34787,6 +36256,33 @@
           "noiseSuppression"
         ]
       },
+      "AgentToolResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "api_request",
+              "mcp",
+              "end_call",
+              "spoken_number",
+              "transfer_call",
+              "agent_handoff"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type"
+        ]
+      },
       "VoiceSessionDocumentResponse": {
         "type": "object",
         "properties": {
@@ -37945,39 +39441,6 @@
             "spoken_number": "#/components/schemas/CreateSpokenNumberToolDto",
             "transfer_call": "#/components/schemas/CreateTransferCallToolDto",
             "agent_handoff": "#/components/schemas/CreateAgentHandoffToolDto"
-          }
-        }
-      },
-      "ToolResponse": {
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/ApiRequestToolResponse"
-          },
-          {
-            "$ref": "#/components/schemas/McpToolResponse"
-          },
-          {
-            "$ref": "#/components/schemas/EndCallToolResponse"
-          },
-          {
-            "$ref": "#/components/schemas/SpokenNumberToolResponse"
-          },
-          {
-            "$ref": "#/components/schemas/TransferCallToolResponse"
-          },
-          {
-            "$ref": "#/components/schemas/AgentHandoffToolResponse"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "type",
-          "mapping": {
-            "api_request": "#/components/schemas/ApiRequestToolResponse",
-            "mcp": "#/components/schemas/McpToolResponse",
-            "end_call": "#/components/schemas/EndCallToolResponse",
-            "spoken_number": "#/components/schemas/SpokenNumberToolResponse",
-            "transfer_call": "#/components/schemas/TransferCallToolResponse",
-            "agent_handoff": "#/components/schemas/AgentHandoffToolResponse"
           }
         }
       },

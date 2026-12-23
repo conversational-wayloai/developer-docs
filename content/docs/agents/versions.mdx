@@ -9,13 +9,13 @@ You can edit an agent while it's taking calls. Your changes are saved as a draft
 ## Try and publish
 
 1. Edit the agent. **Draft** appears next to the version, at the top. There's no save button: it saves as you type.
-2. Click **Talk**. The test call uses the draft.
+2. Click **Talk**. The test call uses the draft, and the draft of each tool the agent has on **Latest**. See [Change a tool](/agents/tools#change-a-tool).
 3. Click **Publish**, look over the changes and confirm.
 
 The arrow next to **Publish** has two more options. **Quick publish** skips the review. **Discard changes…** throws the draft away, which can't be undone.
 
 <Callout type="warn" title="Some changes are live at once">
-These don't wait for you to publish: [disclosures](/phone-calls#opening-disclosure), activating or deactivating the agent, and changes to a tool or a document it uses. Saving a change to the disclosures also discards the draft.
+These don't wait for you to publish the agent: [disclosures](/phone-calls#opening-disclosure), activating or deactivating the agent or a tool it uses, and changes to a document it uses. [Publishing a tool](/agents/tools#change-a-tool) also reaches every agent that has it on **Latest**, without publishing the agent. Saving a change to the disclosures also discards the draft.
 </Callout>
 
 ## Go back
@@ -24,13 +24,14 @@ These don't wait for you to publish: [disclosures](/phone-calls#opening-disclosu
 2. Pick a version to see what would change.
 3. Click **Restore**.
 
-The restored version becomes a new one: going from version 5 back to 3 makes version 6. It keeps the agent's current disclosures, and leaves out documents that were deleted since.
+The restored version becomes a new one: going from version 5 back to 3 makes version 6. It keeps the agent's current disclosures, and leaves out documents that were deleted since. Each tool goes back to the version it was fixed to then. One that was on **Latest** stays on **Latest**, so it runs the current version, not the one from that time.
 
 A version can't be restored if it would put the agent back on a model that [has a shutdown date](/agents/speech-and-model#when-a-provider-shuts-a-model-down).
 
 ## Over the API
 
-- [Update agent](/api/reference/agents/updateAgent) is live at once, with no draft. A field you leave out keeps its value, but `runtimeConfig`, `toolIds`, `documentIds` and `destinationIds` are each replaced whole.
+- [Update agent](/api/reference/agents/updateAgent) is live at once, with no draft. A field you leave out keeps its value, but `runtimeConfig`, `toolIds`, `toolVersions`, `documentIds` and `destinationIds` are each replaced whole.
+- `toolVersions` pins tools to a version: `[{ "toolId": "…", "version": 3 }]`. It is the whole set: a tool left out follows its latest version, and `[]` clears every pin. Leave the field out, and the tools the agent already has keep their pins. An unknown version, or a workspace tool the agent doesn't have, answers `400`; in a draft, when you publish. In the agent's `tools`, `version` is `null` on the latest.
 - [Save draft](/api/reference/agents/saveAgentDraft) takes the `version` it is based on as `baseVersion`, and answers `409` when the agent has a newer one.
 - A draft isn't validated until you [publish](/api/reference/agents/publishAgentDraft) it. A refused publish keeps the draft.
 - Any new version deletes the draft, wherever it came from. The exception is when Waylo [moves an agent off a model](/agents/speech-and-model#when-a-provider-shuts-a-model-down): the draft is kept.
