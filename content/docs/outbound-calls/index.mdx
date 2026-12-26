@@ -74,7 +74,7 @@ Web calls and dashboard tests aren't phone calls. They play the inbound disclosu
 
 Disclosures aren't part of the draft. Saving applies to the live agent at once, and discards an unpublished draft. Restoring an older version of the agent keeps the current disclosures. A call already in progress keeps the words it started with.
 
-Over the API, send `disclosures` with [update agent](/api/reference/agents/updateAgent): `{ "text": "…" }` for a call type to set its wording, `null` to go back to Waylo's default. A call type you leave out keeps its wording. `webSessions` is `inbound` or `none`.
+Over the API, send `disclosures` with [update agent](/api/reference/agents/updateAgent): `{ "text": "…" }` for a call type to set its wording, `null` to go back to Waylo's default. A call type you leave out keeps its wording. `webSessions` is `inbound` or `none`. The change is live at once and discards the agent's draft, even when the wording stays the same. A draft can't hold `disclosures`: [save agent draft](/api/reference/agents/saveAgentDraft) refuses it with `400`.
 
 ### The parts every wording needs
 
