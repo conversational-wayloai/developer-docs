@@ -95,7 +95,8 @@ A refused call creates no session and isn't charged.
 | Status | Why |
 | --- | --- |
 | `400` | A field is missing or invalid, a `sales` call has consent basis `a`, the body names a disclosure, `instructions` or `openingLine` is blank, or `instructionsMode` is `replace` without `instructions`. |
-| `402` | The balance doesn't cover the call. [Top up](/organization/billing#credit). |
+| `402` | The balance doesn't cover the call: `reason` is `insufficient_balance`. [Top up](/organization/billing#credit). |
+| `402` | Too many calls are in progress: `reason` is `live_call_limit`. Wait for one to end. See [the live-call limit](/organization/billing#credit). |
 | `403` | Outbound calling is suspended for your organization. |
 | `403` | No owner has accepted the Terms of Service. |
 | `403` | The organization has no business information. |
