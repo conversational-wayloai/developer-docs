@@ -60,6 +60,28 @@ An expired or revoked key answers `401 UNAUTHORIZED`.
 
 Revoking a key leaves the keys it [manages](#keys-that-manage-keys) working. To revoke them too, for a key that leaked, check **Also revoke the keys it manages, if it leaked**, shown for a key with **API keys: Write**.
 
+## If a key leaks
+
+1. [Revoke it](#revoke-a-key). If it can manage keys, revoke those too.
+2. Read what it changed in your organization's activity log. No API key can read the log: an owner or admin reads it through an AI agent, such as Claude, [signed in to the MCP server as them](/mcp-server/authorization). Ask your AI agent to:
+   1. call `listApiKeys` to find the key's `id`. Revoked keys are in the list;
+   2. call `listActivity` with that `id`:
+
+   ```json
+   { "actorApiKeyId": "<key id>" }
+   ```
+
+   Entries come newest first. Each has an `action`, such as `destination.created`, and the `targetType` and `targetId` of what it changed. When `nextCursor` isn't null, call again with it as `cursor` for the next page.
+3. Do the same for each key it managed, and revoke those that still work. `listApiKeys` with `createdByApiKeyId` lists them. If you rotated the key, check both its old and its new `id`.
+4. Put right what you don't recognize:
+   - Turn off [destinations](/integrations/destinations#change-or-turn-off-a-destination), [tools](/agents/tools#turn-off-a-tool) and [credentials](/integrations/credentials) it created, and [deactivate](/agents#turn-it-off) agents it created.
+   - For one it changed, correct the setting, or go back to an earlier version of the [agent](/agents/versions#go-back) or [tool](/agents/tools#go-back-to-an-earlier-version). Discard a draft you don't recognize; don't publish it. An agent keeps its current disclosures when you go back, so check those too.
+   - Look through your agents, tools, destinations, credentials, phone numbers and workspaces yourself as well.
+5. End calls in progress that the key started, or on an agent it created or changed, or that has used a tool or destination it created or changed. A call keeps the agent it started with. For each workspace, ask your AI agent to find them with `listSessions`, with `status` `pending` and then `active`, and to end each one with `endSession`.
+6. If the key was Standard or had **Credentials: Write**, replace the secrets of the credentials it could reach, in your own system and in [Credentials](/integrations/credentials). A credential's secret is sent [wherever its tool or destination points](/api/scopes#credentials).
+
+When someone deletes a transcript with `deleteTranscripts`, the log shows `session.transcript.deleted`, with the session as its target. A deleted transcript can't be brought back.
+
 ## Keys that manage keys
 
 A key with the API keys scopes lets a server issue keys of its own:
