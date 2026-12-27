@@ -67,7 +67,7 @@ Work through these in order. Steps that name a tool, such as `listActivity`, are
 1. **[Revoke the key](#revoke-a-key).** If it can manage keys, revoke those too.
 
    Don't rotate a leaked key that can manage keys. The keys it manages, including any that someone else made with it, would move to the new key and keep working. If you already rotated it, revoke its replacement the same way.
-2. **Check how long transcripts are kept.** Transcripts past the limit are deleted every hour, so do this now. Read each workspace's `retention` with `getWorkspace`. If it's fewer days than you chose, set `transcriptDays` back with `updateWorkspace`, or send `null` for the default.
+2. **Check how long transcripts are kept.** Transcripts past the limit are deleted every hour, so do this now. Read each workspace's `retention` with `getWorkspace`. If its `transcriptDays` is fewer days than you chose, call `updateWorkspace` with `retention` set to `{ "transcriptDays": <days> }`, or to `{ "transcriptDays": null }` for the default.
 3. **Read what the key changed** in the activity log. No API key can read the log.
    1. Call `listApiKeys` and find the key by its `name` and `keyHint`, its last four characters. The dashboard shows both, with the status filter on **All** for a revoked key. Take its `id`.
    2. Call `listActivity` with that `id`:
@@ -96,7 +96,7 @@ Work through these in order. Steps that name a tool, such as `listActivity`, are
    - Do the same for recent calls with `endReason` `transferred`, reading every page. After a **Warm** [transfer to a person](/phone-calls#transfer-to-a-person), the call can go on after its session ended, and `endSession` hangs it up. After a **Cold** one, the call has left Waylo and can't be ended from here.
    - Keep the `id` of any call that answers `503`. Its session ended, so it's no longer in the list, but the call may still be open. Call `endSession` on it again until it succeeds. Wait a few seconds between tries, and longer after a `429`.
 8. **Replace secrets.**
-   - If a key was Standard or had **Credentials: Write**, replace the secrets of the credentials it could reach, in your own system and in [Credentials](/integrations/credentials#change-a-secret). A credential's secret is sent [wherever its tool or destination points](/api/scopes#credentials).
+   - If a key was Standard or had **Credentials: Write**, replace the secrets of the credentials it could reach, in your own system and in [Credentials](/integrations/credentials#change-a-secret). A credential's secret is sent [wherever the tool, destination, custom LLM or `inboundDecision` that uses it points](/api/scopes#credentials).
    - If the log shows `destination.rotated`, the key was given that destination's signing secret, and could sign requests as Waylo. Click [**Rotate signing secret**](/integrations/destinations#change-or-turn-off-a-destination), check **Stop the old secret now, if it leaked**, and give your system the new one.
    - If it shows `tool.signing_secret.rotated`, call [`rotateToolSigningSecret`](/api/reference/tools/rotateToolSigningSecret) with the entry's `targetId` as `workspaceId`, and `expirePrevious` `true`. Call it over the API, not through your AI agent: the answer holds the new secret. Then give your system the new one.
 9. **Disable workspaces they created**, last of all: nothing in a disabled workspace can be edited, and its calls can't be ended. If one is the default, [make another the default](/organization#the-default-workspace) first. Then [disable it](/organization#disable-a-workspace).

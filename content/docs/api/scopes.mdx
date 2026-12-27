@@ -48,10 +48,11 @@ A [workspace key](/integrations/api-keys#workspace-keys-and-organization-keys) c
 
 ## Credentials
 
-A credential's secret is sent wherever its tool or destination points. So a key needs `credentials:write`, besides the operation's own scope, to:
+A credential's secret is sent wherever the tool, destination, [custom LLM](/agents/custom-llm) or [`inboundDecision`](/phone-calls#decide-per-call) that uses it points. So a key needs `credentials:write`, besides the operation's own scope, to:
 
-- attach a credential to a tool or a destination;
-- change the configuration of a tool, or the URL of a destination, that has a credential;
+- attach a credential to a tool, a destination or an agent's custom LLM;
+- change the configuration of a tool, or the URL of a destination or a custom LLM, that has a credential;
+- set a workspace's `inboundDecision`, which always has a credential;
 - discover an MCP tool's operations with a credential.
 
 Removing a credential needs nothing extra.
