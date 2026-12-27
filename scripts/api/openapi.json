@@ -14081,7 +14081,7 @@
         ]
       },
       "put": {
-        "description": "Create the Organization's business profile and submit it to Twilio, or correct a rejected or failed one. Answers the profile with its status: a carrier failure is its `failed` state and is retried by Waylo. Refused while in review or once approved. After the profile is approved, only a rejected caller ID review can be resubmitted, with unchanged details.\n\n**Access:** tenant_admin · API key `business_profile:write`",
+        "description": "Create the Organization's business profile and submit it to Twilio, or correct a rejected or failed one. Answers the profile with its status: a carrier failure is its `failed` state and is retried by Waylo. Refused while in review or once approved. After the profile is approved, only a caller ID review that was rejected or failed can be resubmitted, with unchanged details.\n\n**Access:** tenant_admin · API key `business_profile:write`",
         "operationId": "putBusinessProfile",
         "parameters": [],
         "requestBody": {
@@ -25534,7 +25534,7 @@
         "properties": {
           "telephony": {
             "type": "boolean",
-            "description": "Whether phone calls filter background noise from the caller’s audio. Off by default: in testing it made crowd babble transcribe worse (WER 22.4% to 26.6%) with overall accuracy flat, so it is turned on per agent for real-call trials.",
+            "description": "Whether phone calls filter background noise from the caller’s audio. Off by default: turn it on per agent.",
             "default": false
           },
           "web": {
@@ -27549,6 +27549,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
@@ -27674,6 +27675,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
@@ -27738,6 +27740,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
@@ -28067,6 +28070,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
@@ -28159,6 +28163,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "inbound"
             ],
@@ -28216,6 +28221,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
@@ -28341,6 +28347,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
@@ -28486,6 +28493,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
@@ -28599,6 +28607,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
@@ -28712,6 +28721,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
@@ -28882,6 +28892,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "inbound"
             ]
@@ -28930,6 +28941,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
@@ -29280,6 +29292,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
@@ -29520,6 +29533,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
             "enum": [
               "any",
               "talk",
