@@ -80,7 +80,7 @@ Revoking a key leaves the keys it [manages](#keys-that-manage-keys) working. To 
 5. End calls in progress that the key or a key it managed started, or on an agent they created or changed, or that has used a tool or destination they created or changed. A call keeps the agent it started with. For each workspace, ask your AI agent to:
    - list the calls with `listSessions`, with `status` `pending` and then `active`, and end each one with `endSession`. Add `createdByApiKeyId` for the calls a key started, or `involvedAgentId` for the calls an agent took part in. An ended call leaves the list, so read the first page again until it is empty instead of asking for the next;
    - do the same for recent calls with `endReason` `transferred`, reading every page. A call [transferred to a person](/phone-calls#transfer-to-a-person) can go on after its session ended, and `endSession` hangs it up;
-   - keep the `id` of any call that answers `503`, and call `endSession` on it again until it doesn't. Its session ended, so it's no longer in the list, but the call may still be open.
+   - keep the `id` of any call that answers `503`, and call `endSession` on it again until it succeeds. Its session ended, so it's no longer in the list, but the call may still be open.
 
    If you can't tell which agents used a changed tool or destination, end every call in progress in the workspace.
 6. If the key was Standard or had **Credentials: Write**, replace the secrets of the credentials it could reach, in your own system and in [Credentials](/integrations/credentials). A credential's secret is sent [wherever its tool or destination points](/api/scopes#credentials).
