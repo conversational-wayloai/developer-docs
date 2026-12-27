@@ -142,7 +142,7 @@ A failed or empty reply isn't retried, and no Waylo model answers in its place. 
 
 ### Over the API
 
-[Update the agent](/api/reference/agents/updateAgent) with `brainUrl` and `brainModel` together, and `brainCredentialId` if there is a secret. Send all three as `null` to remove it. A key needs `agents:write`, `transcripts:read` to set the URL, and `credentials:write` to attach a credential. [Create agent](/api/reference/agents/createAgent) still requires `llmProvider` and `llmModel`; they don't write the replies.
+[Update the agent](/api/reference/agents/updateAgent) with `brainUrl` and `brainModel` together, and `brainCredentialId` if there is a secret. Send all three as `null` to remove it. A key needs `agents:write`, `transcripts:read` to set the URL, and `credentials:write` to attach a credential, or to change the URL while one is attached. [Create agent](/api/reference/agents/createAgent) still requires `llmProvider` and `llmModel`; they don't write the replies.
 
 Set `brainVoiceOnly: true` for **Voice only**. It needs `brainUrl`, and removing the custom LLM turns it off. While it's on, a write that adds a system prompt, preset, catalog, document, destination, or any tool but an end call tool answers `400`; what's already attached stays. A session's `config.llm.voiceOnly` and `configSummary.llm.voiceOnly` say whether it ran voice-only.
 
