@@ -63,8 +63,10 @@ Revoking a key leaves the keys it [manages](#keys-that-manage-keys) working. To 
 ## If a key leaks
 
 1. [Revoke it](#revoke-a-key). If it can manage keys, revoke those too.
+
+   Don't rotate a leaked key that can manage keys. The keys it manages, including any that someone else made with it, would move to the new key and keep working. If you already rotated it, revoke its replacement the same way.
 2. Read what it changed in your organization's activity log. No API key can read the log: an owner or admin reads it through an AI agent, such as Claude, [signed in to the MCP server as them](/mcp-server/authorization). Ask your AI agent to:
-   1. call `listApiKeys` to find the key's `id`. Revoked keys are in the list;
+   1. call `listApiKeys` and find the key by its `name` and `keyHint`, its last four characters. The dashboard shows both, with the status filter on **All** for a revoked key. Take its `id`;
    2. call `listActivity` with that `id`:
 
    ```json
@@ -72,18 +74,23 @@ Revoking a key leaves the keys it [manages](#keys-that-manage-keys) working. To 
    ```
 
    Entries come newest first. Each has an `action`, such as `destination.created`, and the `targetType` and `targetId` of what it changed. When `nextCursor` isn't null, call again with it as `cursor` for the next page.
-3. Do the same for each key it managed, and revoke those that still work. `listApiKeys` with `createdByApiKeyId` lists them. If you rotated the key, check both its old and its new `id`.
+3. Do the same for each key it managed, and [revoke](#revoke-a-key) in the dashboard those that still work. `listApiKeys` with `createdByApiKeyId` lists them. If you rotated the key, check both its old and its new `id`.
 4. Put right what you don't recognize:
+   - Start with drafts. Open each agent and tool, and discard a draft you don't recognize; don't publish it. An agent with a draft can't go back to an earlier version.
+   - Ask your AI agent to read each workspace's `retention` with `getWorkspace`. If transcripts are kept for fewer days than you chose, set `transcriptDays` back with `updateWorkspace`, or send `null` for the default. Do it early: transcripts past the limit are deleted every hour.
    - Turn off [destinations](/integrations/destinations#change-or-turn-off-a-destination), [tools](/agents/tools#turn-off-a-tool) and [credentials](/integrations/credentials) it created, and [deactivate](/agents#turn-it-off) agents it created.
-   - For one it changed, correct the setting, or go back to an earlier version of the [agent](/agents/versions#go-back) or [tool](/agents/tools#go-back-to-an-earlier-version). Discard a draft you don't recognize; don't publish it. An agent keeps its current disclosures when you go back, so check those too.
+   - For one it changed, correct the setting, or go back to an earlier version of the [agent](/agents/versions#go-back) or [tool](/agents/tools#go-back-to-an-earlier-version).
+   - Choose the last version from before the first change you don't recognize. A later version can still carry that change, even one your team saved. Then make your team's later changes again.
+   - Going back doesn't change everything. For an agent, check its disclosures, whether it's active, and the **Agent instructions** of its destinations. For a tool, check whether it's active, and move any agent that is [fixed to a version](/agents/tools#choose-the-version-an-agent-uses) with the change.
    - Look through your agents, tools, destinations, credentials, phone numbers and workspaces yourself as well.
 5. End calls in progress that the key or a key it managed started, or on an agent they created or changed, or that has used a tool or destination they created or changed. A call keeps the agent it started with. For each workspace, ask your AI agent to:
-   - list the calls with `listSessions`, with `status` `pending` and then `active`, and end each one with `endSession`. Add `createdByApiKeyId` for the calls a key started, or `involvedAgentId` for the calls an agent took part in. An ended call leaves the list, so read the first page again until it is empty instead of asking for the next;
-   - do the same for recent calls with `endReason` `transferred`, reading every page. A call [transferred to a person](/phone-calls#transfer-to-a-person) can go on after its session ended, and `endSession` hangs it up;
-   - keep the `id` of any call that answers `503`, and call `endSession` on it again until it succeeds. Its session ended, so it's no longer in the list, but the call may still be open.
+   - list the calls with `listSessions`, with `status` `pending` and then `active`, and end each one with `endSession`. It needs a `reason`: send `policy`. Add `createdByApiKeyId` for the calls a key started, or `involvedAgentId` for the calls an agent took part in. An ended call leaves the list, so read the first page again until it is empty instead of asking for the next;
+   - do the same for recent calls with `endReason` `transferred`, reading every page. After a **Warm** [transfer to a person](/phone-calls#transfer-to-a-person), the call can go on after its session ended, and `endSession` hangs it up. After a **Cold** one, the call has left Waylo and can't be ended from here;
+   - keep the `id` of any call that answers `503`. Its session ended, so it's no longer in the list, but the call may still be open. Call `endSession` on it again until it succeeds. Wait a few seconds between tries, and longer after a `429`.
 
    If you can't tell which agents used a changed tool or destination, end every call in progress in the workspace.
 6. If the key was Standard or had **Credentials: Write**, replace the secrets of the credentials it could reach, in your own system and in [Credentials](/integrations/credentials). A credential's secret is sent [wherever its tool or destination points](/api/scopes#credentials).
+7. If the log shows `destination.rotated` or `tool.signing_secret.rotated`, the key was given that signing secret, and could sign requests as Waylo. Rotate it again and drop the old one at once: with **Rotate signing secret** on the [destination](/integrations/destinations#change-or-turn-off-a-destination), or with [`rotateToolSigningSecret`](/api/reference/tools/rotateToolSigningSecret) and `expirePrevious` `true` for tools. Then give your system the new one.
 
 When someone deletes a transcript with `deleteTranscripts`, the log shows `session.transcript.deleted`, with the session as its target. A deleted transcript can't be brought back.
 
