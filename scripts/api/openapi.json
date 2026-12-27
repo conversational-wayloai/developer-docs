@@ -14136,7 +14136,7 @@
             }
           },
           "409": {
-            "description": "In review, approved, being updated or removed, or the organization is retired",
+            "description": "In review, being updated or removed, or approved, unless its caller ID review was rejected or failed and the details are unchanged. Also when the organization is retired",
             "content": {
               "application/json": {
                 "schema": {
@@ -27549,7 +27549,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -27675,7 +27675,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -27740,7 +27740,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28070,7 +28070,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28163,7 +28163,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "inbound"
             ],
@@ -28221,7 +28221,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28347,7 +28347,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28493,7 +28493,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28607,7 +28607,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28721,7 +28721,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28892,7 +28892,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "inbound"
             ]
@@ -28941,7 +28941,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29292,7 +29292,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29533,7 +29533,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
