@@ -25926,6 +25926,18 @@
             "type": "string",
             "nullable": true
           },
+          "guardrailProvider": {
+            "type": "string"
+          },
+          "guardrailModel": {
+            "type": "string"
+          },
+          "guardrailModerationProvider": {
+            "type": "string"
+          },
+          "guardrailModerationModel": {
+            "type": "string"
+          },
           "disclosures": {
             "$ref": "#/components/schemas/AgentDisclosuresResponse"
           },
@@ -26028,6 +26040,10 @@
           "guardrailMode",
           "guardrailAvoid",
           "guardrailLine",
+          "guardrailProvider",
+          "guardrailModel",
+          "guardrailModerationProvider",
+          "guardrailModerationModel",
           "disclosures",
           "documents",
           "tools",
@@ -26337,6 +26353,26 @@
             "maxLength": 300,
             "nullable": true
           },
+          "guardrailProvider": {
+            "type": "string",
+            "default": "openai",
+            "description": "The provider of `guardrailModel`."
+          },
+          "guardrailModel": {
+            "type": "string",
+            "default": "gpt-6-luna",
+            "description": "The model that looks for attempts to change the instructions and for topics to avoid, in `block` and `watch`. One of the `checks` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
+          },
+          "guardrailModerationProvider": {
+            "type": "string",
+            "default": "openai",
+            "description": "The provider of `guardrailModerationModel`."
+          },
+          "guardrailModerationModel": {
+            "type": "string",
+            "default": "omni-moderation-latest",
+            "description": "The model that looks for harmful replies, in every mode but `off`. One of the `moderation` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
+          },
           "disclosures": {
             "$ref": "#/components/schemas/AgentDisclosuresDto"
           }
@@ -26585,6 +26621,26 @@
             "default": "Sorry, I can't help with that on this call. What else can I help you with?",
             "maxLength": 300,
             "nullable": true
+          },
+          "guardrailProvider": {
+            "type": "string",
+            "default": "openai",
+            "description": "The provider of `guardrailModel`."
+          },
+          "guardrailModel": {
+            "type": "string",
+            "default": "gpt-6-luna",
+            "description": "The model that looks for attempts to change the instructions and for topics to avoid, in `block` and `watch`. One of the `checks` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
+          },
+          "guardrailModerationProvider": {
+            "type": "string",
+            "default": "openai",
+            "description": "The provider of `guardrailModerationModel`."
+          },
+          "guardrailModerationModel": {
+            "type": "string",
+            "default": "omni-moderation-latest",
+            "description": "The model that looks for harmful replies, in every mode but `off`. One of the `moderation` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
           },
           "disclosures": {
             "$ref": "#/components/schemas/AgentDisclosuresDto"
@@ -26854,6 +26910,18 @@
             "type": "string",
             "nullable": true
           },
+          "guardrailProvider": {
+            "type": "string"
+          },
+          "guardrailModel": {
+            "type": "string"
+          },
+          "guardrailModerationProvider": {
+            "type": "string"
+          },
+          "guardrailModerationModel": {
+            "type": "string"
+          },
           "disclosures": {
             "$ref": "#/components/schemas/AgentDisclosuresResponse"
           },
@@ -26911,6 +26979,10 @@
           "guardrailMode",
           "guardrailAvoid",
           "guardrailLine",
+          "guardrailProvider",
+          "guardrailModel",
+          "guardrailModerationProvider",
+          "guardrailModerationModel",
           "disclosures",
           "tools",
           "destinations",
@@ -27180,6 +27252,26 @@
             "default": "Sorry, I can't help with that on this call. What else can I help you with?",
             "maxLength": 300,
             "nullable": true
+          },
+          "guardrailProvider": {
+            "type": "string",
+            "default": "openai",
+            "description": "The provider of `guardrailModel`."
+          },
+          "guardrailModel": {
+            "type": "string",
+            "default": "gpt-6-luna",
+            "description": "The model that looks for attempts to change the instructions and for topics to avoid, in `block` and `watch`. One of the `checks` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
+          },
+          "guardrailModerationProvider": {
+            "type": "string",
+            "default": "openai",
+            "description": "The provider of `guardrailModerationModel`."
+          },
+          "guardrailModerationModel": {
+            "type": "string",
+            "default": "omni-moderation-latest",
+            "description": "The model that looks for harmful replies, in every mode but `off`. One of the `moderation` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
           },
           "documentIds": {
             "type": "array",
@@ -27667,6 +27759,44 @@
           "updatedAt"
         ]
       },
+      "GuardrailModelResponse": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "deepgram",
+              "cartesia"
+            ]
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "use": {
+            "type": "string",
+            "description": "`checks`: a `guardrailModel`. `moderation`: a `guardrailModerationModel`, for harmful replies.",
+            "enum": [
+              "checks",
+              "moderation"
+            ]
+          },
+          "free": {
+            "type": "boolean",
+            "description": "Whether the provider charges nothing for it."
+          }
+        },
+        "required": [
+          "provider",
+          "modelId",
+          "name",
+          "use",
+          "free"
+        ]
+      },
       "ProviderCatalogResponse": {
         "type": "object",
         "properties": {
@@ -27687,12 +27817,19 @@
             "items": {
               "$ref": "#/components/schemas/ProviderVoiceResponse"
             }
+          },
+          "guardrailModels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuardrailModelResponse"
+            }
           }
         },
         "required": [
           "providers",
           "models",
-          "voices"
+          "voices",
+          "guardrailModels"
         ]
       },
       "ToolFeedbackDto": {
