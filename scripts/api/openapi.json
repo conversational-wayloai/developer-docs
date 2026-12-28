@@ -24056,7 +24056,7 @@
         ]
       },
       "put": {
-        "description": "Turn post-call analysis on or off for an agent and choose what its calls are analyzed for, replacing the setup it has. While it is on, the transcript of each finished call is sent to an OpenAI model, whichever model the agent itself runs on. The result is `analysis` on the session and the `session.analyzed` event.\n\n**Access:** workspace_admin · API key `agents:write`",
+        "description": "Turn post-call analysis on or off for an agent and choose what its calls are analyzed for, replacing the setup it has. While it is on, the transcript of each finished call is sent once more to the model the agent runs on, on your own provider key when you have one, or to the agent’s custom LLM. An agent on a realtime model is read by a written model of the same provider. The result is `analysis` on the session and the `session.analyzed` event.\n\n**Access:** workspace_admin · API key `agents:write`",
         "operationId": "saveAgentAnalysis",
         "parameters": [
           {
@@ -26818,6 +26818,22 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -26947,6 +26963,10 @@
           "ttsModel",
           "ttsVoiceId",
           "ttsOptions",
+          "realtimeProvider",
+          "realtimeModel",
+          "realtimeVoice",
+          "realtimeLanguage",
           "runtimeConfig",
           "catalogId",
           "catalog",
@@ -27173,6 +27193,27 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -27375,6 +27416,27 @@
                 }
               ]
             }
+          },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
           },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
@@ -27626,6 +27688,22 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -27697,6 +27775,10 @@
           "ttsModel",
           "ttsVoiceId",
           "ttsOptions",
+          "realtimeProvider",
+          "realtimeModel",
+          "realtimeVoice",
+          "realtimeLanguage",
           "runtimeConfig",
           "catalogId",
           "presetId",
@@ -27882,6 +27964,27 @@
                 }
               ]
             }
+          },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
           },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
@@ -28089,7 +28192,8 @@
             "enum": [
               "stt",
               "llm",
-              "tts"
+              "tts",
+              "realtime"
             ]
           },
           "docsUrl": {
@@ -28194,7 +28298,8 @@
             "enum": [
               "stt",
               "llm",
-              "tts"
+              "tts",
+              "realtime"
             ]
           },
           "modelId": {
@@ -28221,7 +28326,13 @@
                 "tts.characters",
                 "tts.audio",
                 "tts.input_tokens",
-                "tts.output_tokens"
+                "tts.output_tokens",
+                "realtime.text_input_tokens",
+                "realtime.cached_text_input_tokens",
+                "realtime.audio_input_tokens",
+                "realtime.cached_audio_input_tokens",
+                "realtime.text_output_tokens",
+                "realtime.audio_output_tokens"
               ]
             }
           },
@@ -28333,6 +28444,16 @@
               "type": "string"
             }
           },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tts",
+                "realtime"
+              ]
+            }
+          },
           "description": {
             "type": "string",
             "nullable": true
@@ -28385,6 +28506,7 @@
           "gender",
           "languages",
           "modelIds",
+          "stages",
           "description",
           "tags",
           "accents",
@@ -30741,6 +30863,12 @@
               "tts.audio",
               "tts.input_tokens",
               "tts.output_tokens",
+              "realtime.text_input_tokens",
+              "realtime.cached_text_input_tokens",
+              "realtime.audio_input_tokens",
+              "realtime.cached_audio_input_tokens",
+              "realtime.text_output_tokens",
+              "realtime.audio_output_tokens",
               "telephony.inbound",
               "telephony.outbound",
               "tool.invocation",
@@ -32240,6 +32368,12 @@
               "tts.audio",
               "tts.input_tokens",
               "tts.output_tokens",
+              "realtime.text_input_tokens",
+              "realtime.cached_text_input_tokens",
+              "realtime.audio_input_tokens",
+              "realtime.cached_audio_input_tokens",
+              "realtime.text_output_tokens",
+              "realtime.audio_output_tokens",
               "telephony.inbound",
               "telephony.outbound",
               "tool.invocation",
@@ -36698,6 +36832,7 @@
               "not_configured",
               "provider_unavailable",
               "provider_rejected",
+              "provider_key_failed",
               "invalid_answer",
               "internal",
               null
@@ -36831,13 +36966,28 @@
           },
           "tts": {
             "$ref": "#/components/schemas/VoiceSessionVoiceResponse"
+          },
+          "realtime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VoiceSessionRealtimeResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
           }
         },
         "required": [
           "name",
           "llm",
           "stt",
-          "tts"
+          "tts",
+          "realtime"
         ]
       },
       "VoiceSessionSpokenNumberReadResponse": {
@@ -37311,6 +37461,40 @@
           "completedAt"
         ]
       },
+      "VoiceSessionRealtimeResponse": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "voice": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "modelName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "voice",
+          "language",
+          "providerName",
+          "modelName"
+        ]
+      },
       "VoiceSessionConfigLlmResponse": {
         "type": "object",
         "properties": {
@@ -37725,6 +37909,20 @@
           "tts": {
             "$ref": "#/components/schemas/VoiceSessionConfigTtsResponse"
           },
+          "realtime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VoiceSessionRealtimeResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigResponse"
           },
@@ -37761,6 +37959,7 @@
           "llm",
           "stt",
           "tts",
+          "realtime",
           "runtimeConfig",
           "presetId",
           "catalogId",
@@ -38838,6 +39037,7 @@
               "stt",
               "llm",
               "tts",
+              "realtime",
               null
             ],
             "nullable": true
@@ -40452,6 +40652,10 @@
               "$ref": "#/components/schemas/AnalysisDefinitionResponse"
             }
           },
+          "model": {
+            "type": "string",
+            "description": "The model that reads this agent’s calls: the one it runs on, by its catalog id or the custom LLM’s model name. For an agent on a realtime model, a written model of the same provider."
+          },
           "updatedAt": {
             "type": "string",
             "description": "Null until the setup is first saved.",
@@ -40462,6 +40666,7 @@
         "required": [
           "enabled",
           "definitions",
+          "model",
           "updatedAt"
         ]
       },
@@ -40470,7 +40675,7 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "Turns analysis on or off. While it is on, the transcript of every call this agent ends is sent to an OpenAI model for analysis."
+            "description": "Turns analysis on or off. While it is on, the transcript of every call this agent ends is sent once more for analysis, to the `model` this setup names."
           },
           "definitionIds": {
             "type": "array",

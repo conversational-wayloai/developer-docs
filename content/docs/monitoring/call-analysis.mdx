@@ -13,7 +13,20 @@ After a call ends, Waylo can read its transcript and save:
 
 Use it to find the calls worth listening to, or to send the details of each call to your own system. It never changes the call.
 
-It's off for every agent until you turn it on. While it's on, the transcript of each finished call is sent to an OpenAI model, whichever model your agent runs on.
+It's off for every agent until you turn it on. While it's on, the transcript of each finished call is sent once more to the model your agent runs on.
+
+## Which model reads the call
+
+The one your agent uses when the analysis runs, and no other, except for a realtime model. If you changed the model since the call, the new one reads it. A test call on a draft is read by the model it ran on. The agent's **Analysis** tab names it.
+
+| Your agent runs on | The transcript goes to |
+| --- | --- |
+| A model from the list, without your own key | That model, on Waylo's account with its provider. |
+| A model from the list, with [your own provider key](/integrations/provider-keys) | That model, on your key. Your provider bills you for it. |
+| An OpenAI realtime model, which only holds spoken conversations | GPT-5.6 Luna, also from OpenAI, on your key when you have one. |
+| A [custom LLM](/agents/custom-llm#call-analysis) | Your own endpoint, as one more request for each call. |
+
+If that model can't answer, the analysis fails and says why. The transcript isn't sent to a different model. A smaller model is quicker to misread a call or to take a caller's word for something, so try a few calls before you rely on the results.
 
 ## Say what to look for
 
@@ -73,7 +86,13 @@ You can't analyze a call when:
 
 ## When an analysis fails
 
-The call shows **Analysis failed** and why. Waylo tries again up to four more times over about an hour and a half. After that, click **Run again**. The call, its transcript and everything else about it are unaffected.
+The call shows **Analysis failed** and why. Waylo tries again up to four more times over about an hour and a half. After that, click **Run again**.
+
+- **Your provider key was refused or is out of credit**: fix the key in [Provider keys](/integrations/provider-keys#when-your-key-fails), then run it again.
+- **The model refused the request**: your own key has no access to that model, or your custom LLM refused the credential or the request.
+- **The model gave an answer that could not be used**, on a custom LLM: your endpoint didn't answer with the JSON it was asked for. See [Call analysis](/agents/custom-llm#call-analysis) for your developer.
+
+The call, its transcript and everything else about it are unaffected.
 
 ## When a transcript is deleted
 
