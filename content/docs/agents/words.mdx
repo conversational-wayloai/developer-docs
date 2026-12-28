@@ -35,6 +35,7 @@ An agent holds up to 50 words and a workspace up to 150. When both list the same
 
 - **Say it as** changes only what callers hear. The transcript keeps the word as you wrote it.
 - Only the whole word changes. An entry for `Acme` leaves `Acmelon` alone, and one for `WX-100` leaves `WX-1000` alone.
+- Japanese, Chinese, Thai, Lao, Burmese and Khmer have no spaces between words, so an entry there also changes inside a longer word: `京都` is found in `東京都`. Add the longer word as its own entry to keep it. The longest entry wins.
 - A code joined to more text, as in `WX-100-B` or `WX-100/WX-200`, is left alone.
 - `Acme's` is covered by `Acme`. A plural, such as `Acmes`, needs its own entry. So does a Korean name with a particle written onto it.
 - Capitals don't matter, unless you turn on **Match capitals**. Use it for a word like `IT`, so `it` stays as it is.
