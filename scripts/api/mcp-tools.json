@@ -19,6 +19,11 @@
     "revokeApiKey",
     "rotateApiKey"
   ],
+  "outsideAddress": [
+    "createDestination",
+    "createDocumentLink",
+    "discoverMcpTool"
+  ],
   "keyOnly": [
     "joinSession",
     "setSessionTakeover"
