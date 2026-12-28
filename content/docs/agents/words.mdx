@@ -34,8 +34,10 @@ An agent holds up to 50 words and a workspace up to 150. When both list the same
 
 - **Say it as** changes only what callers hear. The transcript keeps the word as you wrote it.
 - Only the whole word changes. An entry for `Acme` leaves `Acmelon` alone, and one for `WX-100` leaves `WX-1000` alone.
-- `Acme's` is covered by `Acme`. A plural, such as `Acmes`, needs its own entry.
+- A code joined to more text, as in `WX-100-B` or `WX-100/WX-200`, is left alone.
+- `Acme's` is covered by `Acme`. A plural, such as `Acmes`, needs its own entry. So does a Korean name with a particle written onto it.
 - Capitals don't matter, unless you turn on **Match capitals**. Use it for a word like `IT`, so `it` stays as it is.
+- The opening disclosure is always said as written. No entry changes it.
 
 ## Which transcribers listen for words
 
@@ -48,6 +50,6 @@ If the lists hold more than the transcriber takes, the last words are left out, 
 - An agent's list is `vocabulary`, on [create](/api/reference/agents/createAgent), [update](/api/reference/agents/updateAgent) and its draft. It's replaced whole, and `[]` clears it.
 - A workspace's list has its own [read](/api/reference/workspaces/getWorkspaceVocabulary) and [update](/api/reference/workspaces/updateWorkspaceVocabulary), which also replaces it whole.
 - An entry is `{ "word": "WX-100", "sayAs": "W X one hundred", "boost": true, "matchCase": false }`. `boost` is **Listen for it**, and is `false` when left out. Set `sayAs`, `boost` or both.
-- A list names a word once. A repeat answers `400`, and so does a word with a line break, `<` or `>`.
+- A list names a word once. A repeat answers `400`, and so does a word with a line break, `<` or `>`. A disabled workspace refuses the update with `409`.
 - Each model's limit is `keyterms` in the [provider catalog](/api/reference/provider-catalog/getProviderCatalog). It's `null` when the model can't listen for words. A list over the limit is still saved.
 - The [MCP server](/mcp-server/tools) has the same tools. A key limited to one workspace can set an agent's words, but can't read or change the workspace's.

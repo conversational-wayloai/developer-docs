@@ -10040,6 +10040,16 @@
               }
             }
           },
+          "409": {
+            "description": "The workspace is disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests from this caller; retry after `Retry-After` seconds",
             "headers": {
