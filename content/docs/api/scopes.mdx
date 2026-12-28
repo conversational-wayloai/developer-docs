@@ -20,7 +20,7 @@ Workspace resources belong to one workspace:
 | Resource | Scopes | Covers |
 | --- | --- | --- |
 | Agents | `agents:read`, `agents:write` | Agents, drafts and versions. Listing an agent's tools or documents also needs `tools:read` or `documents:read`. |
-| Sessions | `sessions:read`, `sessions:write` | Calls, their events, items and deliveries. `sessions:write` starts web calls. `sessions:intervene` listens in on a live call and takes it over, where Waylo has enabled it. |
+| Sessions | `sessions:read`, `sessions:write` | Calls and text chats, their events, items and deliveries. `sessions:write` starts web calls and chats, and sends chat messages. `sessions:intervene` listens in on a live call and takes it over, where Waylo has enabled it. |
 | Calls | `calls:write` | Placing outbound calls. |
 | Transcripts | `transcripts:read` | What was said on each call. |
 | Orders | `orders:read` | Orders captured on calls. |

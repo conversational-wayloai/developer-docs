@@ -9,7 +9,7 @@ curl {{API_URL}}/agents?workspaceId=your-workspace-id \
   -H "Authorization: Bearer $WAYLO_API_KEY"
 ```
 
-The Waylo API is the same API the dashboard uses. With an [API key](/integrations/api-keys), your server can do what a person does in the dashboard: manage agents, tools, documents and phone numbers, start web calls, and read sessions, transcripts and orders.
+The Waylo API is the same API the dashboard uses. With an [API key](/integrations/api-keys), your server can do what a person does in the dashboard: manage agents, tools, documents and phone numbers, start web calls and [text chats](/api/text-chat), and read sessions, transcripts and orders.
 
 ## Base URL
 
@@ -91,5 +91,6 @@ Transcripts are read with a cursor instead: pass `limit` and the `cursor` from t
 <Cards>
   <Card title="API keys" href="/integrations/api-keys" description="Create, rotate and revoke keys." />
   <Card title="Scopes" href="/api/scopes" description="Give each key only what it needs." />
+  <Card title="Text chat" href="/api/text-chat" description="Run a chat with your agent from your server." />
   <Card title="Reference" href="/api/reference" description="Every operation a key can call." />
 </Cards>

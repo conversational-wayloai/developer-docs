@@ -1,9 +1,9 @@
 ---
 title: "WayloVoice"
-description: "One single-use voice call. Safe to create on page load."
+description: "One single-use voice call or text chat. Safe to create on page load."
 ---
 
-One single-use voice call. Safe to create on page load.
+One single-use voice call or text chat. Safe to create on page load.
 
 ## Constructors
 
@@ -123,6 +123,28 @@ Lets the browser play the agent's audio when `playback` is `blocked`. Call it fr
 
 ***
 
+### sendMessage()
+
+```ts
+sendMessage(text): Promise<void>;
+```
+
+Sends a typed message, in a text chat or during a voice call. It arrives at once as a
+`transcript` line and resolves when the agent has it. It is sent again after a dropped
+connection, and rejects with `MESSAGE_FAILED` when it can't be delivered.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `text` | `string` |
+
+#### Returns
+
+`Promise`\<`void`\>
+
+***
+
 ### setMicrophoneDevice()
 
 ```ts
@@ -211,7 +233,8 @@ Sets the agent's volume, 0 to 1, for every audio track now and later.
 start(options): Promise<void>;
 ```
 
-Connects and resolves once the agent is ready. Call it from a click so audio can play.
+Connects and resolves once the agent is ready. Call it from a click so audio can play. With
+`modality: 'text'` it starts a chat: no microphone and no audio.
 
 #### Parameters
 

@@ -11,7 +11,7 @@ app.post('/api/waylo/session', express.json(), async (request, response) => {
 
   if (!user) return response.status(401).json({ error: 'auth_required' });
 
-  const { agentId, metadata } = request.body ?? {};
+  const { agentId, metadata, modality } = request.body ?? {};
 
   if (!userMayUse(user, agentId)) return response.status(403).json({ error: 'access_denied' });
 
@@ -21,7 +21,7 @@ app.post('/api/waylo/session', express.json(), async (request, response) => {
   const upstream = await fetch(`${WAYLO_API_URL}/sessions/web`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${WAYLO_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ workspaceId: WORKSPACE_ID, agentId, metadata: { orderId } }),
+    body: JSON.stringify({ workspaceId: WORKSPACE_ID, agentId, modality, metadata: { orderId } }),
   }).catch(error => console.error('Waylo API unreachable:', error.cause?.code ?? error.name));
 
   if (!upstream?.ok) {
@@ -50,7 +50,9 @@ Create a fresh session for every request; never cache or reuse one. Each `start(
 
 ## What the SDK sends
 
-One `POST {sessionEndpoint}` per `start()` with JSON `{ "agentId": string, "metadata"?: object }`, your site's cookies and any `headers` you configured. No `Idempotency-Key`, no retry; `stop()` aborts it.
+One `POST {sessionEndpoint}` per `start()` with JSON `{ "agentId": string, "metadata"?: object, "modality"?: "text" }`, your site's cookies and any `headers` you configured. No `Idempotency-Key`, no retry; `stop()` aborts it.
+
+`modality` is `text` for a [text chat](/web-sdk/text-chat). Forward it as it is: without one, the Waylo API creates a voice session.
 
 ## What your endpoint answers
 
@@ -79,6 +81,7 @@ The SDK checks it; your page never sees it.
   sessionId: string;
   workspaceId: string;
   roomName: string;
+  modality?: 'voice' | 'text';
   livekitUrl: string;
   participantToken: string;
   expiresAt: string; // ISO 8601

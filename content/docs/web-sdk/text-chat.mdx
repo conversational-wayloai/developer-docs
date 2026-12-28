@@ -1,0 +1,144 @@
+---
+title: Add a text chat
+description: Let people type to your agent and read its replies, in any chat UI.
+icon: ChatText
+---
+
+```ts
+import { WayloVoice, type WayloVoiceTranscript } from '@waylovoice/client';
+
+const lines = new Map<string, WayloVoiceTranscript>();
+const chat = new WayloVoice({ sessionEndpoint: '/api/waylo/session' });
+
+chat.on('transcript', line => {
+  lines.set(line.id, line); // the same line arrives again as it grows
+  render([...lines.values()].sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity)));
+});
+
+await chat.start({ agentId: 'your-agent-id', modality: 'text' });
+await chat.sendMessage('What are your opening hours?');
+```
+
+It's the same agent as on a call, with the same instructions, tools and documents. The browser never asks for the microphone and plays no sound.
+
+The SDK carries the messages and draws nothing. `render` is your own code, or the chat UI you already use.
+
+## Forward the modality
+
+`start()` sends `modality: 'text'` to your [session endpoint](/web-sdk/session-endpoint), which passes it on to the Waylo API:
+
+```js
+const { agentId, modality } = request.body ?? {};
+
+// …your own checks, then:
+body: JSON.stringify({ workspaceId: WORKSPACE_ID, agentId, modality }),
+```
+
+If your endpoint leaves it out, the Waylo API creates a voice session and `start()` rejects with `INVALID_SESSION`. A voice call sends no `modality`, so an endpoint that forwards it still works for calls.
+
+## Show the messages
+
+Each `transcript` event is one message, from the visitor or the agent:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Stays the same while the message grows. Replace the message with that `id`; don't add another. |
+| `speaker` | `user` or `agent`. |
+| `text` | The whole message so far. |
+| `final` | `true` once the message is complete. |
+| `order` | Its place in the chat. Sort by it. It's missing while a message is on its way to the agent: show those last. |
+| `failed` | `true` when a message didn't reach the agent |
+
+`sendMessage()` emits the visitor's own message too, right away. Don't add it to your list yourself.
+
+`state.stage` says whose turn it is:
+
+| `stage` | What to show |
+| --- | --- |
+| `connecting`, `joining` | The chat is opening |
+| `listening` | It's the visitor's turn |
+| `thinking` | The agent is working on an answer |
+| `speaking` | The agent is writing |
+| `reconnecting` | The connection dropped and is coming back |
+| `ended` | The chat is over; `state.end.reason` says why |
+
+`preparing` never shows in a chat, `microphone` stays `off` and `playback` stays `stopped`.
+
+## Send a message
+
+- `sendMessage()` resolves once the agent has the message. The answer arrives as `transcript` events.
+- A message is 1 to 4000 characters. Anything else rejects with a `RangeError`.
+- Messages are answered one at a time, in the order sent.
+- A message that is still not `final` when the chat ends was not answered.
+- When a message can't be delivered, it rejects with [`MESSAGE_FAILED`](/web-sdk/errors#error-codes) and the message arrives again with `failed: true`.
+
+## After a dropped connection
+
+The SDK reconnects and catches up by itself. A message sent while the connection was down is sent again and counts once. Replies written meanwhile arrive in their place, and none is shown twice.
+
+If the connection doesn't come back within 45 seconds, the chat ends with [`CONNECTION_LOST`](/web-sdk/errors#error-codes).
+
+## How a chat ends
+
+- `stop()` ends it.
+- The agent can end it, if it has an [End call tool](/phone-calls#let-the-agent-hang-up).
+- After 10 minutes with no activity it ends with the reason `caller_inactive`.
+
+A chat that has ended can't be reopened. Create a new `WayloVoice` for the next one.
+
+## Type during a voice call
+
+`sendMessage()` also works in a voice call, for an email address or an order number that's easier to type. The agent answers out loud. The typed line arrives as a `transcript` event like any other, without an `order`.
+
+## Use a chat UI you already have
+
+A chat UI needs two things from the SDK: a way to send, and the list of messages. This connects [Deep Chat](https://deepchat.dev), a third-party chat component:
+
+```ts
+import { WayloVoice, type WayloVoiceTranscript } from '@waylovoice/client';
+import { DeepChat } from 'deep-chat';
+
+const wayloVoice = new WayloVoice({ sessionEndpoint: '/api/waylo/session' });
+const lines = new Map<string, WayloVoiceTranscript>();
+const ui = new DeepChat();
+
+// Deep Chat's websocket mode: a reply can come at any time.
+ui.connect = {
+  websocket: true,
+  handler: (_body, signals) => {
+    signals.newUserMessage.listener = ({ messages }) => {
+      wayloVoice.sendMessage(messages[0].text).catch(console.error);
+    };
+    signals.onOpen();
+  },
+};
+
+wayloVoice.on('transcript', line => {
+  lines.set(line.id, line);
+
+  const messages = [...lines.values()]
+    .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
+    .map(({ speaker, text }) => ({ role: speaker === 'agent' ? 'ai' : 'user', text }));
+
+  // Deep Chat can't move a message: start again when one belongs before another.
+  if (ui.getMessages().some(({ role }, index) => role !== messages[index]?.role)) {
+    ui.clearMessages();
+  }
+
+  const shown = ui.getMessages();
+
+  messages.forEach((message, index) => {
+    if (index >= shown.length) ui.addMessage(message);
+    else if (shown[index]?.text !== message.text) ui.updateMessage(message, index);
+  });
+});
+
+document.body.append(ui);
+await wayloVoice.start({ agentId: 'your-agent-id', modality: 'text' });
+```
+
+Another chat UI works the same way: call `sendMessage()` when the visitor sends, and give it the sorted list on every `transcript` event.
+
+## Without the SDK
+
+For a mobile app, or a chat that runs on your server, use the API alone: [Text chat over the API](/api/text-chat).

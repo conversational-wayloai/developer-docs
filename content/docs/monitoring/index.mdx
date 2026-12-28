@@ -4,19 +4,19 @@ description: Read what was said on a call, why it ended and what your agent did.
 icon: ListMagnifyingGlass
 ---
 
-Every call is saved as a session: phone calls, calls from your website, and test calls with **Talk**. Check them to see how your agent is doing, and to find out what went wrong when a caller complains.
+Every call is saved as a session: phone calls, calls and text chats from your website, and tests with **Talk** or **Chat**. Check them to see how your agent is doing, and to find out what went wrong when a caller complains.
 
 ## Find a call
 
 - **Build → Sessions** lists every call in the workspace.
 - An agent's **Sessions** tab lists only that agent's calls.
 
-Newest first. Filter by **Status**, **End Reason** or **Channel** (**Phone** or **Web**), or sort by **Created**, **Status** or **Channel**.
+Newest first. Filter by **Status**, **End Reason**, **Channel** (**Phone** or **Web**) or **Type** (**Voice** or **Chat**), or sort by **Created**, **Status** or **Channel**.
 
 Each row shows:
 
 - when it started, the agent and its version. **Draft** means a test of changes that weren't published yet;
-- the channel and how long it lasted;
+- the channel, or **Chat** for a text chat, and how long it lasted;
 - how many items it captured, for an agent that writes requests down;
 - the status and why it ended;
 - the voice and models;
@@ -38,7 +38,7 @@ Click a call to open it.
 | --- | --- |
 | **Customer** | The caller hung up or closed the call. A phone caller whose line dropped shows this too. |
 | **Goodbye** | The caller said goodbye after the agent's closing line. |
-| **Inactive** | The caller stayed quiet through every check-in. See [Caller silence](/agents/advanced#caller-silence). |
+| **Inactive** | The caller stayed quiet through every check-in. See [Caller silence](/agents/advanced#caller-silence). In a text chat, nobody wrote for 10 minutes. |
 | **Caller objected** | The caller didn't want to talk to an AI or be transcribed, and the agent ended the call. |
 | **Not joined** | A website caller started a call but never joined it. |
 | **Connection lost** | A website caller's connection dropped and they didn't come back. |
@@ -76,12 +76,12 @@ A call with status **Failed** had a problem. Open its **Events** to see where.
 | --- | --- | --- | --- | --- |
 | Calls, transcripts, captured items, config | ✓ | ✓ | ✓ | ✓ |
 | Events and response times | ✓ | ✓ | | |
-| Start a test call with **Talk** | ✓ | ✓ | ✓ | |
+| Start a test with **Talk** or **Chat** | ✓ | ✓ | ✓ | |
 
 See [Users and roles](/organization/users).
 
 ## Over the API
 
-[Get session](/api/reference/sessions/getSession), its [events](/api/reference/session-events/getSessionEvents) and [list sessions](/api/reference/sessions/listSessions). A key needs `sessions:read`, and `transcripts:read` for what was said.
+[Get session](/api/reference/sessions/getSession), its [events](/api/reference/session-events/getSessionEvents) and [list sessions](/api/reference/sessions/listSessions). A key needs `sessions:read`, and `transcripts:read` for what was said. `modality` is `text` for a text chat and `voice` for a call, and list sessions filters by it.
 
 A session lists its transfers to other agents in `handoffs`, oldest first; `agentId` stays the agent that answered. In `handoffs`, `fromAgentName` and `toAgentName` are `null` for a key without `agents:read`. To find the sessions an agent answered or took over, list sessions with `involvedAgentId`.
