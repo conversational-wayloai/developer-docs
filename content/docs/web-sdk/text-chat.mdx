@@ -19,7 +19,7 @@ await chat.start({ agentId: 'your-agent-id', modality: 'text' });
 await chat.sendMessage('What are your opening hours?');
 ```
 
-It's the same agent as on a call, with the same instructions, tools and documents. The browser never asks for the microphone and plays no sound.
+It's the same agent as on a call, with the same tools and documents. It follows the same prompt too, unless the agent has [instructions for text chats](/agents#instructions-for-text-chats). The browser never asks for the microphone and plays no sound.
 
 The SDK carries the messages and draws nothing. `render` is your own code, or the chat UI you already use.
 
@@ -82,6 +82,7 @@ If the connection doesn't come back within 45 seconds, the chat ends with [`CONN
 
 - `stop()` ends it.
 - The agent can end it, if it has an [End call tool](/phone-calls#let-the-agent-hang-up).
+- The agent ends it when the visitor [declines AI or transcription](/agents/advanced#caller-declines-ai-or-transcription).
 - After 10 minutes with no activity it ends with the reason `caller_inactive`.
 
 A chat that has ended can't be reopened. Create a new `WayloVoice` for the next one.
@@ -118,7 +119,10 @@ wayloVoice.on('transcript', line => {
 
   const messages = [...lines.values()]
     .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
-    .map(({ speaker, text }) => ({ role: speaker === 'agent' ? 'ai' : 'user', text }));
+    .map(({ failed, speaker, text }) => ({
+      role: speaker === 'agent' ? 'ai' : 'user',
+      text: failed ? `${text}\n\n_Not delivered. Send it again._` : text,
+    }));
 
   // Deep Chat can't move a message: start again when one belongs before another.
   if (ui.getMessages().some(({ role }, index) => role !== messages[index]?.role)) {
@@ -131,6 +135,10 @@ wayloVoice.on('transcript', line => {
     if (index >= shown.length) ui.addMessage(message);
     else if (shown[index]?.text !== message.text) ui.updateMessage(message, index);
   });
+});
+
+wayloVoice.on('state', state => {
+  if (state.end) ui.disableSubmitButton();
 });
 
 document.body.append(ui);

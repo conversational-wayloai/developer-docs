@@ -4,7 +4,7 @@ description: Fix timing, background noise, silence and how calls end.
 icon: SlidersHorizontal
 ---
 
-Most of these settings are about speech, so they do nothing in a text chat. The timezone, how the agent ends a conversation and what it does when someone declines AI work there too.
+Most of these settings are about speech, so they do nothing in a [text chat](/web-sdk/text-chat). Two work there too: the [timezone](#timezone), and what the agent says when someone [declines AI or transcription](#caller-declines-ai-or-transcription).
 
 The defaults suit most agents. Come here when something sounds off in a call. Open the agent, then its **Advanced** tab.
 
@@ -54,7 +54,7 @@ What happens when the caller goes quiet. The agent checks in, and after the last
 
 ## Call ending
 
-What happens after the agent says its closing line. The agent needs an [End call tool](/phone-calls#let-the-agent-hang-up).
+What happens after the agent says its closing line. The agent needs an [End call tool](/phone-calls#let-the-agent-hang-up). A text chat doesn't use these settings: it ends as soon as the closing line is written.
 
 | Setting | Does | Default | Range |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ What happens after the agent says its closing line. The agent needs an [End call
 
 ## Caller declines AI or transcription
 
-What the agent says when a caller doesn't want to talk to an AI, or doesn't want to be recorded or transcribed. The call then ends. When the agent recognizes the objection right away, nothing said from the objection on is kept, not even the objection itself. When it recognizes it late, what was said up to that moment can stay in the transcript, the objection included. The transcript keeps what was said before the objection.
+What the agent says when a caller doesn't want to talk to an AI, or doesn't want to be recorded or transcribed. The call or chat then ends. When the agent recognizes the objection right away, nothing said from the objection on is kept, not even the objection itself. When it recognizes it late, what was said up to that moment can stay in the transcript, the objection included. The transcript keeps what was said before the objection.
 
 The default is "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye." It's in English: choose **Custom** and write your own if the agent speaks another language.
 
