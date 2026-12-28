@@ -39,7 +39,7 @@ curl "{{API_URL}}/sessions/$SESSION_ID/transcripts/next?wait=20" \
   -H "Authorization: Bearer $WAYLO_API_KEY"
 ```
 
-[Wait for transcripts](/api/reference/transcripts/waitForTranscripts) answers with the new lines, or waits for one. Call it again with `cursor` set to the `nextCursor` you received, and stop once `complete` is `true`. The first line is the agent's greeting.
+[Wait for transcripts](/api/reference/transcripts/waitForTranscripts) answers with the new lines, or waits for one. Call it again with `cursor` set to the `nextCursor` you received, and stop once `complete` is `true`. The agent's opening lines come first: its disclosure, then its greeting.
 
 Lines arrive whole, not word by word. To have them sent to you instead, use a [webhook](/phone-calls/webhooks) with `transcript.final`.
 

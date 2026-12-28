@@ -26236,6 +26236,7 @@
           },
           "textInstructions": {
             "type": "string",
+            "minLength": 1,
             "maxLength": 20000,
             "nullable": true
           },
@@ -26378,6 +26379,7 @@
           "objectionClosingLine": {
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
+            "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
             "maxLength": 500,
             "nullable": true
           },
@@ -26443,6 +26445,7 @@
           },
           "textInstructions": {
             "type": "string",
+            "minLength": 1,
             "maxLength": 20000,
             "nullable": true
           },
@@ -26585,6 +26588,7 @@
           "objectionClosingLine": {
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
+            "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
             "maxLength": 500,
             "nullable": true
           },
@@ -26959,6 +26963,7 @@
           },
           "textInstructions": {
             "type": "string",
+            "minLength": 1,
             "maxLength": 20000,
             "nullable": true
           },
@@ -27101,6 +27106,7 @@
           "objectionClosingLine": {
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
+            "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
             "maxLength": 500,
             "nullable": true
           },
