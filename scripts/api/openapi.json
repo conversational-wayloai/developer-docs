@@ -9854,6 +9854,240 @@
         ]
       }
     },
+    "/workspaces/{id}/vocabulary": {
+      "get": {
+        "description": "The words every agent in the workspace says and listens for: how the voice says each, and which the transcriber is told to expect. An agent's own `vocabulary` replaces an entry here for the same word.\n\n**Access:** tenant_member · API key `workspaces:read`",
+        "operationId": "getWorkspaceVocabulary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceVocabularyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key does not hold `workspaces:read`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such workspace, or you may not reach it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Get workspace vocabulary",
+        "tags": [
+          "workspaces"
+        ],
+        "x-access": "tenant_member",
+        "x-api-scopes": [
+          "workspaces:read"
+        ]
+      },
+      "put": {
+        "description": "Replace the whole list, from the next call on. An entry left out is removed, so read the list first and send it back with the change. Each entry needs `sayAs`, `boost` or both.\n\n**Access:** tenant_admin · API key `workspaces:write`",
+        "operationId": "updateWorkspaceVocabulary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspaceVocabularyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceVocabularyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your tenant role does not permit this, or the key does not hold `workspaces:write`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such workspace in this tenant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Update workspace vocabulary",
+        "tags": [
+          "workspaces"
+        ],
+        "x-access": "tenant_admin",
+        "x-api-scopes": [
+          "workspaces:write"
+        ]
+      }
+    },
     "/workspaces/{id}/members": {
       "get": {
         "description": "Members of one workspace with the role their grant on it carries, offset-paginated. Requires workspace admin; a tenant owner/admin or platform admin qualifies.\n\n**Access:** tenant_member",
@@ -14081,7 +14315,7 @@
         ]
       },
       "put": {
-        "description": "Create the Organization's business profile and submit it to Twilio, or correct a rejected or failed one. Answers the profile with its status: a carrier failure is its `failed` state and is retried by Waylo. Refused while in review or once approved. After the profile is approved, only a rejected caller ID review can be resubmitted, with unchanged details.\n\n**Access:** tenant_admin · API key `business_profile:write`",
+        "description": "Create the Organization's business profile and submit it to Twilio, or correct a rejected or failed one. Answers the profile with its status: a carrier failure is its `failed` state and is retried by Waylo. Refused while in review or once approved. After the profile is approved, only a caller ID review that was rejected or failed can be resubmitted, with unchanged details.\n\n**Access:** tenant_admin · API key `business_profile:write`",
         "operationId": "putBusinessProfile",
         "parameters": [],
         "requestBody": {
@@ -14136,7 +14370,7 @@
             }
           },
           "409": {
-            "description": "In review, approved, being updated or removed, or the organization is retired",
+            "description": "In review, being updated or removed, or approved, unless its caller ID review was rejected or failed and the details are unchanged. Also when the organization is retired",
             "content": {
               "application/json": {
                 "schema": {
@@ -25534,7 +25768,7 @@
         "properties": {
           "telephony": {
             "type": "boolean",
-            "description": "Whether phone calls filter background noise from the caller’s audio. Off by default: in testing it made crowd babble transcribe worse (WER 22.4% to 26.6%) with overall accuracy flat, so it is turned on per agent for real-call trials.",
+            "description": "Whether phone calls filter background noise from the caller’s audio. Off by default: turn it on per agent.",
             "default": false
           },
           "web": {
@@ -25583,6 +25817,30 @@
             "minimum": 0
           }
         }
+      },
+      "VocabularyEntryResponse": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "sayAs": {
+            "type": "string",
+            "nullable": true
+          },
+          "boost": {
+            "type": "boolean"
+          },
+          "matchCase": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "word",
+          "sayAs",
+          "boost",
+          "matchCase"
+        ]
       },
       "AgentDisclosureSlotResponse": {
         "type": "object",
@@ -25859,6 +26117,12 @@
             "type": "string",
             "nullable": true
           },
+          "vocabulary": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VocabularyEntryResponse"
+            }
+          },
           "disclosures": {
             "$ref": "#/components/schemas/AgentDisclosuresResponse"
           },
@@ -25954,6 +26218,7 @@
           "spokenReply",
           "spokenReplyPrompt",
           "objectionClosingLine",
+          "vocabulary",
           "disclosures",
           "documents",
           "tools",
@@ -25968,6 +26233,36 @@
           "updatedByApiKeyId",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "VocabularyEntryDto": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string",
+            "example": "WX-100",
+            "maxLength": 60,
+            "minLength": 1
+          },
+          "sayAs": {
+            "type": "string",
+            "default": null,
+            "example": "W X one hundred",
+            "maxLength": 100,
+            "minLength": 1,
+            "nullable": true
+          },
+          "boost": {
+            "type": "boolean",
+            "default": false
+          },
+          "matchCase": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "word"
         ]
       },
       "DisclosureTemplateDto": {
@@ -26216,6 +26511,13 @@
             "maxLength": 500,
             "nullable": true
           },
+          "vocabulary": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VocabularyEntryDto"
+            }
+          },
           "disclosures": {
             "$ref": "#/components/schemas/AgentDisclosuresDto"
           }
@@ -26417,6 +26719,13 @@
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
             "maxLength": 500,
             "nullable": true
+          },
+          "vocabulary": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VocabularyEntryDto"
+            }
           },
           "disclosures": {
             "$ref": "#/components/schemas/AgentDisclosuresDto"
@@ -26651,6 +26960,12 @@
             "type": "string",
             "nullable": true
           },
+          "vocabulary": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VocabularyEntryResponse"
+            }
+          },
           "disclosures": {
             "$ref": "#/components/schemas/AgentDisclosuresResponse"
           },
@@ -26701,6 +27016,7 @@
           "spokenReply",
           "spokenReplyPrompt",
           "objectionClosingLine",
+          "vocabulary",
           "disclosures",
           "tools",
           "destinations",
@@ -26924,6 +27240,13 @@
             "maxLength": 500,
             "nullable": true
           },
+          "vocabulary": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VocabularyEntryDto"
+            }
+          },
           "documentIds": {
             "type": "array",
             "maxItems": 100,
@@ -27134,6 +27457,21 @@
           "stages"
         ]
       },
+      "KeytermLimitResponse": {
+        "type": "object",
+        "properties": {
+          "maxTerms": {
+            "type": "number"
+          },
+          "maxCharacters": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "maxTerms",
+          "maxCharacters"
+        ]
+      },
       "ModelOptionResponse": {
         "type": "object",
         "properties": {
@@ -27227,6 +27565,20 @@
               "$ref": "#/components/schemas/ModelOptionResponse"
             }
           },
+          "keyterms": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/KeytermLimitResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -27262,6 +27614,7 @@
           "languages",
           "meters",
           "options",
+          "keyterms",
           "status",
           "shutdownAt",
           "replacementModelId",
@@ -27549,6 +27902,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -27674,6 +28028,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -27738,6 +28093,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28067,6 +28423,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28159,6 +28516,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "inbound"
             ],
@@ -28216,6 +28574,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28341,6 +28700,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28486,6 +28846,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28599,6 +28960,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28712,6 +29074,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28882,6 +29245,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "inbound"
             ]
@@ -28930,6 +29294,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29280,6 +29645,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29520,6 +29886,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -32684,6 +33051,36 @@
           "createdAt",
           "updatedAt"
         ]
+      },
+      "WorkspaceVocabularyResponse": {
+        "type": "object",
+        "properties": {
+          "vocabulary": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VocabularyEntryResponse"
+            }
+          }
+        },
+        "required": [
+          "vocabulary"
+        ]
+      },
+      "WorkspaceVocabularyDto": {
+        "type": "object",
+        "properties": {
+          "vocabulary": {
+            "maxItems": 150,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VocabularyEntryDto"
+            }
+          }
+        },
+        "required": [
+          "vocabulary"
+        ],
+        "additionalProperties": false
       },
       "WorkspaceMemberResponse": {
         "type": "object",

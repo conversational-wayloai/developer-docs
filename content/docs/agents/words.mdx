@@ -1,0 +1,53 @@
+---
+title: Names, products and codes
+description: Set how the agent says a word, and help it catch words callers say.
+icon: TextAa
+---
+
+Voices guess at names, brands and product codes, and transcribers mishear them. List the words that matter, and the agent says and hears them your way.
+
+## When to add a word
+
+| What you notice | Do |
+| --- | --- |
+| The agent says a name or a code wrong | Add it, and fill in **Say it as** |
+| The transcript has the wrong word | Add it, and leave **Listen for it** on |
+| Both | One entry does both |
+
+Skip everyday words. A short list of the names callers use works best.
+
+## Add words
+
+For one agent, open its **Advanced** tab and find **Words**. For every agent in a workspace, go to **Organization → Workspaces**, open the workspace and click **Words**.
+
+1. Click **Add word**.
+2. In **Word**, write it as it should read in the transcript, such as `WX-100`.
+3. In **Say it as**, write it the way it sounds, such as `W X one hundred`. Leave it empty if the agent already says it well.
+4. Leave **Listen for it** on if callers say the word too.
+5. Click **Talk** and get the agent to say it. Change the spelling until it sounds right.
+
+An agent's words are part of its draft, so **Publish** them. A workspace's words are live from the next call, once you save.
+
+An agent holds up to 50 words and a workspace up to 150. When both list the same word, the agent's entry is used.
+
+## What counts as the word
+
+- **Say it as** changes only what callers hear. The transcript keeps the word as you wrote it.
+- Only the whole word changes. An entry for `Acme` leaves `Acmelon` alone, and one for `WX-100` leaves `WX-1000` alone.
+- `Acme's` is covered by `Acme`. A plural, such as `Acmes`, needs its own entry.
+- Capitals don't matter, unless you turn on **Match capitals**. Use it for a word like `IT`, so `it` stays as it is.
+
+## Which transcribers listen for words
+
+**Listen for it** works with GPT Live Transcribe, GPT Transcribe and Ink 2. Each takes up to 100 words, 1,200 characters in all. With another transcriber, **Say it as** still works, and the agent's **Words** section says that the transcriber can't listen for them.
+
+If the lists hold more than the transcriber takes, the last words are left out, starting with the workspace's. The **Words** section shows how many are used. Calls aren't affected.
+
+## Over the API
+
+- An agent's list is `vocabulary`, on [create](/api/reference/agents/createAgent), [update](/api/reference/agents/updateAgent) and its draft. It's replaced whole, and `[]` clears it.
+- A workspace's list has its own [read](/api/reference/workspaces/getWorkspaceVocabulary) and [update](/api/reference/workspaces/updateWorkspaceVocabulary), which also replaces it whole.
+- An entry is `{ "word": "WX-100", "sayAs": "W X one hundred", "boost": true, "matchCase": false }`. `boost` is **Listen for it**, and is `false` when left out. Set `sayAs`, `boost` or both.
+- A list names a word once. A repeat answers `400`, and so does a word with a line break, `<` or `>`.
+- Each model's limit is `keyterms` in the [provider catalog](/api/reference/provider-catalog/getProviderCatalog). It's `null` when the model can't listen for words. A list over the limit is still saved.
+- The [MCP server](/mcp-server/tools) has the same tools. A key limited to one workspace can set an agent's words, but can't read or change the workspace's.
