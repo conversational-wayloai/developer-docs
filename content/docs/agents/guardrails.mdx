@@ -27,7 +27,22 @@ Upset callers and swearing are not a reason to block. A caller who is in danger 
 
 **Block** and **Log only** run every check. **Log only, free checks** doesn't look for topics to avoid or attempts to change the instructions.
 
-Agents you made before guardrails existed start on **Log only, free checks**, so neither their calls nor their usage changed. To protect one, switch it to **Log only** and click **Publish**, look at a few of its calls, then switch it to **Block** and publish again.
+Agents you made before guardrails existed start on **Log only, free checks**, so neither their calls nor their usage changed. Those with a [custom LLM](#with-a-custom-llm) start on **Off**. To protect one, switch it to **Log only** and click **Publish**, look at a few of its calls, then switch it to **Block** and publish again.
+
+### With a custom LLM
+
+Guardrails work with a [custom LLM](/agents/custom-llm) too, and start on **Block** for a new agent. In **Block** and **Log only**:
+
+- What callers say, your LLM's replies and its tool calls go to OpenAI to be checked, with the last few lines of the call.
+- The paid checks [add to your usage](/organization/billing), or to your own OpenAI account if you [use your key](/integrations/provider-keys).
+
+In **Log only, free checks**, only your LLM's replies go to OpenAI, at no cost.
+
+You see both next to the **Guardrails** switch, under **Model**, where you connect the LLM. Turn it off there before you save if you don't want that. For the other choices, use the Guardrails section.
+
+Agents that already used a custom LLM before guardrails existed stay off until you turn on the same switch, which starts them on **Block**, and publish. To only log at first, choose **Log only** in the Guardrails section instead. An agent that you move to a custom LLM keeps the choice it had.
+
+Tools that run on your own server are not checked.
 
 ## Choose the models
 
@@ -82,10 +97,10 @@ If the agent blocks something it shouldn't, look at your topics first. Make the 
 
 - Guardrails lower the risk. They can miss something, so don't put secrets in the prompt, and give tools only the access they need.
 - In **Block** and **Log only**, the checks for instructions and topics use a paid model. It shows in the call's [provider usage](/organization/billing), or on your own OpenAI account if you [use your key](/integrations/provider-keys).
-- Lines you write yourself are not checked: the greeting, tool messages, the closing message, and what you make the agent say over the API.
+- Lines you write yourself are not checked: the greeting, tool messages, the closing message, and what you make the agent say over the API. They can still be sent as part of the call's last few lines, when a later line is checked.
 - In **Block**, long replies take longer to start. If answers feel slow, ask for shorter replies in the prompt.
 - On an OpenAI realtime model, guardrails don't run yet, whatever you chose above.
-- With a [custom LLM](/agents/custom-llm), what the caller and your agent say is checked. Tools that run on your own server are not.
+- With a [custom LLM](#with-a-custom-llm), what is checked goes to OpenAI. Tools that run on your own server are not checked.
 
 ## Over the API
 
@@ -101,6 +116,8 @@ The agent has `guardrailMode` (`block`, `watch`, `watch_free` or `off`), `guardr
   "guardrailLine": "I can only help with your order. What would you like?"
 }
 ```
+
+If you leave `guardrailMode` out, a new agent gets `block`, also with a custom LLM (`brainUrl`). What callers say, the agent's replies and its tool calls then go to OpenAI to be checked; with `watch_free`, only the replies do. The answer shows it: `guardrailMode` is the mode, and `guardrailProvider` and `guardrailModerationProvider` are where they go. Send `off` to create it without.
 
 `guardrailAvoid` is replaced whole, so send every entry you want to keep. `guardrailLine: null` goes back to the default.
 

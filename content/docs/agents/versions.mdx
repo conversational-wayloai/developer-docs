@@ -24,7 +24,7 @@ These don't wait for you to publish the agent: [disclosures](/phone-calls#openin
 2. Pick a version to see what would change.
 3. Click **Restore v3**, or whichever version you picked. If the agent has a draft, publish or discard it first.
 
-The restored version becomes a new one: going from version 5 back to 3 makes version 6. It keeps the agent's current disclosures, and leaves out documents that were deleted since. A version from before [guardrails](/agents/guardrails) existed keeps the agent's current ones too. Each tool goes back to the version it was fixed to then. One that was on **Latest** stays on **Latest**, so it runs the current version, not the one from that time.
+The restored version becomes a new one: going from version 5 back to 3 makes version 6. It keeps the agent's current disclosures, and leaves out documents that were deleted since. A version from before [guardrails](/agents/guardrails) existed keeps the agent's current ones too, but if it gives the agent a [custom LLM](/agents/custom-llm) again, guardrails go to **Off**. Each tool goes back to the version it was fixed to then. One that was on **Latest** stays on **Latest**, so it runs the current version, not the one from that time.
 
 A version can't be restored if it would put the agent back on a model that [has a shutdown date](/agents/speech-and-model#when-a-provider-shuts-a-model-down).
 

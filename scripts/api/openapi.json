@@ -25909,6 +25909,7 @@
           },
           "guardrailMode": {
             "type": "string",
+            "description": "What the guardrails do on a call. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. That is also so for an agent with a custom LLM (`brainUrl`).",
             "enum": [
               "block",
               "watch",
@@ -26331,7 +26332,7 @@
           "guardrailMode": {
             "type": "string",
             "default": "block",
-            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call. An update that leaves this out keeps the current mode. No check runs while the agent is on a realtime model.",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call. An update that leaves this out keeps the current mode. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. That is also so for an agent with a custom LLM (`brainUrl`). No check runs while the agent is on a realtime model.",
             "enum": [
               "block",
               "watch",
@@ -26600,7 +26601,7 @@
           "guardrailMode": {
             "type": "string",
             "default": "block",
-            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call. An update that leaves this out keeps the current mode. No check runs while the agent is on a realtime model.",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call. An update that leaves this out keeps the current mode. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. That is also so for an agent with a custom LLM (`brainUrl`). No check runs while the agent is on a realtime model.",
             "enum": [
               "block",
               "watch",
@@ -26893,6 +26894,7 @@
           },
           "guardrailMode": {
             "type": "string",
+            "description": "What the guardrails do on a call. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. That is also so for an agent with a custom LLM (`brainUrl`).",
             "enum": [
               "block",
               "watch",
@@ -27231,7 +27233,7 @@
           "guardrailMode": {
             "type": "string",
             "default": "block",
-            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call. An update that leaves this out keeps the current mode. No check runs while the agent is on a realtime model.",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call. An update that leaves this out keeps the current mode. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. That is also so for an agent with a custom LLM (`brainUrl`). No check runs while the agent is on a realtime model.",
             "enum": [
               "block",
               "watch",
