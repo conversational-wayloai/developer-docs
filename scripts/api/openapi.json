@@ -13727,7 +13727,7 @@
         ]
       },
       "delete": {
-        "description": "Delete one session’s transcript lines and clear its event bodies. Event rows stay, with their timing and the numbers their type declares; every other payload value is removed. The caller’s words kept elsewhere go too: each captured item’s text and the spoken number as said are emptied, and stored delivery bodies are cleared. The session, its usage and its order stay. Answers 409 while the session has not ended, and 409 `HELD` while it is under a legal hold. Idempotent: a second call answers 200 with zero counts. A session’s transcript is deleted automatically within 7 days whether or not this is called.\n\n**Access:** workspace_admin · API key `transcripts:delete`",
+        "description": "Delete one session’s transcript lines and clear its event bodies. Event rows stay, with every field outside `payload`. A payload keeps only the numbers, true or false values and fixed labels its event type marks as never holding words, such as the `source` of an `agent_speech` event; every other payload value is removed. The caller’s words kept elsewhere go too: each captured item’s text and the spoken number as said are emptied, and stored delivery bodies are cleared. The session, its usage and its order stay. Answers 409 while the session has not ended, and 409 `HELD` while it is under a legal hold. Idempotent: a second call answers 200 with zero counts. A session’s transcript is deleted automatically within 7 days whether or not this is called, unless it is under a legal hold.\n\n**Access:** workspace_admin · API key `transcripts:delete`",
         "operationId": "deleteTranscripts",
         "parameters": [
           {
