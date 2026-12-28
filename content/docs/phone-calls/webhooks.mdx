@@ -20,7 +20,7 @@ A destination with `events` receives those events for every session in its works
 
 Events are chosen over the API. A destination made in the dashboard, or without `events`, receives an order note at the end of a call from the agents that name it, instead of events. See [Destinations](/integrations/destinations).
 
-To add `transcript.final` to an existing destination, send `url` in the same update.
+To add `transcript.final` or `session.analyzed` to an existing destination, send `url` in the same update.
 
 ## Events
 
@@ -33,6 +33,7 @@ To add `transcript.final` to an existing destination, send `url` in the same upd
 | `call.opt_out` | When the person on a phone call asks not to be called again. Their number is added to the workspace's do-not-call list, unless it is withheld. See [opt-out](/outbound-calls#opt-out). |
 | `context.applied` | When the agent takes in an answer your server sent during the call. |
 | `session.ended` | When the session has ended, up to a minute later. |
+| `session.analyzed` | When [call analysis](#call-analysis) of the session finishes. |
 | `transfer.connected` | When a [transfer](/phone-calls#transfer-to-a-person) connects the caller to the person who answered, beside `session.ended`. |
 | `transfer.ended` | When a warm transfer's call ends, after `session.ended`, with why it ended and how long it lasted. |
 
@@ -54,6 +55,31 @@ Every body has the same envelope:
 ```
 
 `test` is true for a test call started in the dashboard. Those are sent only to a destination with `sendTestCalls`.
+
+## Call analysis
+
+`session.analyzed` is sent for an agent with [call analysis](/monitoring/call-analysis) on, once the result is complete. An analysis that is waiting, failed or skipped sends nothing.
+
+```json
+{
+  "summary": "The caller booked a visit for Tuesday.",
+  "sentiment": "positive",
+  "outcome": "passed",
+  "criteria": [{ "definitionId": "…", "name": "Visit booked", "passed": true, "reason": "…" }],
+  "fields": [
+    { "definitionId": "…", "name": "Guests", "type": "number", "value": 3 },
+    { "definitionId": "…", "name": "Allergies", "type": "text", "value": null }
+  ],
+  "checklist": null,
+  "completedAt": "2026-11-05T18:06:12.000Z"
+}
+```
+
+- A field's `value` matches its `type`: a string for `text`, a number for `number`, true or false for `boolean` and one of the field's options for `select`. It is `null` when the call has no answer.
+- `passed` is `null` when the call doesn't settle the criterion. `outcome` is `failed` when any criterion failed, `passed` when all passed, and `null` otherwise.
+- `checklist` is `null` unless the account is Enterprise.
+- A session can send more than one, after it is analyzed again or a late line is stored. Keep the one with the latest `data.completedAt`.
+- Match on `definitionId`: a `name` can change.
 
 ## Verify the signature
 
@@ -130,6 +156,7 @@ Deliveries can arrive out of order:
 
 - Sort transcript lines by `data.seq`.
 - Sort call states by `data.at`.
+- Of two `session.analyzed` for a session, keep the later `data.completedAt`. It arrives after the call, usually after `session.ended`.
 - Treat `session.ended` as the last word on the agent's part of a session. A warm transfer's call goes on after it, and `transfer.ended` reports its end.
 
 ## Rotate the secret
