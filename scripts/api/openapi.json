@@ -25072,6 +25072,144 @@
         ],
         "x-access": "tenant_admin"
       }
+    },
+    "/workspaces/{workspaceId}/voice-previews": {
+      "post": {
+        "description": "Say one word in an agent’s voice, before either is saved. Runs on the tenant’s own key for the provider when it has one, else on Waylo’s at no charge. At most 10 a minute for a person and 200 a day for a tenant.\n\n**Access:** workspace_admin",
+        "operationId": "createVoicePreview",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoicePreviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success\n\nThe spoken word.",
+            "content": {
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your workspace role does not permit this",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such workspace, or you may not reach it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The workspace is disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The minute’s or the day’s previews are used; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The provider could not be reached, or Waylo has no key for it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hear a word",
+        "tags": [
+          "workspaces"
+        ],
+        "x-access": "workspace_admin"
+      }
     }
   },
   "info": {
@@ -27593,11 +27731,15 @@
           },
           "maxCharacters": {
             "type": "number"
+          },
+          "billedSeparately": {
+            "type": "boolean"
           }
         },
         "required": [
           "maxTerms",
-          "maxCharacters"
+          "maxCharacters",
+          "billedSeparately"
         ]
       },
       "ModelOptionResponse": {
@@ -40030,6 +40172,58 @@
           "roleKey",
           "grantedAt"
         ]
+      },
+      "VoicePreviewDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "default": "en",
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+          },
+          "ttsProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "deepgram",
+              "cartesia"
+            ]
+          },
+          "ttsModel": {
+            "type": "string"
+          },
+          "ttsVoiceId": {
+            "type": "string"
+          },
+          "ttsOptions": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "text",
+          "ttsProvider",
+          "ttsModel",
+          "ttsVoiceId"
+        ],
+        "additionalProperties": false
       },
       "CreateToolDto": {
         "oneOf": [
