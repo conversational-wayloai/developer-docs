@@ -69,6 +69,7 @@ If the agent blocks something it shouldn't, look at your topics first. Make the 
 - In **Block** and **Log only**, the checks use a model of their own. It shows in the call's [provider usage](/organization/billing), or on your own OpenAI account if you [use your key](/integrations/provider-keys).
 - Lines you write yourself are not checked: the greeting, tool messages, the closing message, and what you make the agent say over the API.
 - In **Block**, long replies take longer to start. If answers feel slow, ask for shorter replies in the prompt.
+- On an OpenAI realtime model, guardrails don't run yet, whatever you chose above.
 - With a [custom LLM](/agents/custom-llm), what the caller and your agent say is checked. Tools that run on your own server are not.
 
 ## Over the API

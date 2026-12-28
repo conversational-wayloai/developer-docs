@@ -25849,6 +25849,22 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -25997,6 +26013,10 @@
           "ttsModel",
           "ttsVoiceId",
           "ttsOptions",
+          "realtimeProvider",
+          "realtimeModel",
+          "realtimeVoice",
+          "realtimeLanguage",
           "runtimeConfig",
           "catalogId",
           "catalog",
@@ -26226,6 +26246,27 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -26274,7 +26315,7 @@
           "guardrailMode": {
             "type": "string",
             "default": "block",
-            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call.",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call. An update that leaves this out keeps the current mode. No check runs while the agent is on a realtime model.",
             "enum": [
               "block",
               "watch",
@@ -26454,6 +26495,27 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -26502,7 +26564,7 @@
           "guardrailMode": {
             "type": "string",
             "default": "block",
-            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call.",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call. An update that leaves this out keeps the current mode. No check runs while the agent is on a realtime model.",
             "enum": [
               "block",
               "watch",
@@ -26729,6 +26791,22 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -26819,6 +26897,10 @@
           "ttsModel",
           "ttsVoiceId",
           "ttsOptions",
+          "realtimeProvider",
+          "realtimeModel",
+          "realtimeVoice",
+          "realtimeLanguage",
           "runtimeConfig",
           "catalogId",
           "presetId",
@@ -27008,6 +27090,27 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -27056,7 +27159,7 @@
           "guardrailMode": {
             "type": "string",
             "default": "block",
-            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call.",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call. An update that leaves this out keeps the current mode. No check runs while the agent is on a realtime model.",
             "enum": [
               "block",
               "watch",
@@ -27239,7 +27342,8 @@
             "enum": [
               "stt",
               "llm",
-              "tts"
+              "tts",
+              "realtime"
             ]
           },
           "docsUrl": {
@@ -27344,7 +27448,8 @@
             "enum": [
               "stt",
               "llm",
-              "tts"
+              "tts",
+              "realtime"
             ]
           },
           "modelId": {
@@ -27371,7 +27476,13 @@
                 "tts.characters",
                 "tts.audio",
                 "tts.input_tokens",
-                "tts.output_tokens"
+                "tts.output_tokens",
+                "realtime.text_input_tokens",
+                "realtime.cached_text_input_tokens",
+                "realtime.audio_input_tokens",
+                "realtime.cached_audio_input_tokens",
+                "realtime.text_output_tokens",
+                "realtime.audio_output_tokens"
               ]
             }
           },
@@ -27483,6 +27594,16 @@
               "type": "string"
             }
           },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tts",
+                "realtime"
+              ]
+            }
+          },
           "description": {
             "type": "string",
             "nullable": true
@@ -27535,6 +27656,7 @@
           "gender",
           "languages",
           "modelIds",
+          "stages",
           "description",
           "tags",
           "accents",
@@ -29891,6 +30013,12 @@
               "tts.audio",
               "tts.input_tokens",
               "tts.output_tokens",
+              "realtime.text_input_tokens",
+              "realtime.cached_text_input_tokens",
+              "realtime.audio_input_tokens",
+              "realtime.cached_audio_input_tokens",
+              "realtime.text_output_tokens",
+              "realtime.audio_output_tokens",
               "telephony.inbound",
               "telephony.outbound",
               "tool.invocation",
@@ -31389,6 +31517,12 @@
               "tts.audio",
               "tts.input_tokens",
               "tts.output_tokens",
+              "realtime.text_input_tokens",
+              "realtime.cached_text_input_tokens",
+              "realtime.audio_input_tokens",
+              "realtime.cached_audio_input_tokens",
+              "realtime.text_output_tokens",
+              "realtime.audio_output_tokens",
               "telephony.inbound",
               "telephony.outbound",
               "tool.invocation",
@@ -35617,13 +35751,28 @@
           },
           "tts": {
             "$ref": "#/components/schemas/VoiceSessionVoiceResponse"
+          },
+          "realtime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VoiceSessionRealtimeResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
           }
         },
         "required": [
           "name",
           "llm",
           "stt",
-          "tts"
+          "tts",
+          "realtime"
         ]
       },
       "VoiceSessionSpokenNumberReadResponse": {
@@ -36081,6 +36230,40 @@
           "completedAt"
         ]
       },
+      "VoiceSessionRealtimeResponse": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "voice": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "modelName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "voice",
+          "language",
+          "providerName",
+          "modelName"
+        ]
+      },
       "VoiceSessionConfigLlmResponse": {
         "type": "object",
         "properties": {
@@ -36495,6 +36678,20 @@
           "tts": {
             "$ref": "#/components/schemas/VoiceSessionConfigTtsResponse"
           },
+          "realtime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VoiceSessionRealtimeResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigResponse"
           },
@@ -36531,6 +36728,7 @@
           "llm",
           "stt",
           "tts",
+          "realtime",
           "runtimeConfig",
           "presetId",
           "catalogId",
@@ -37594,6 +37792,7 @@
               "stt",
               "llm",
               "tts",
+              "realtime",
               null
             ],
             "nullable": true
