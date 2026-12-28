@@ -3,7 +3,7 @@
   "paths": {
     "/activity": {
       "get": {
-        "description": "The tenant’s activity feed, newest first, keyset-paginated. Filter by target, actor, action and an occurred-at range. Scoped to the caller’s tenant; another tenant’s records are never returned.\n\n**Access:** tenant_admin",
+        "description": "The tenant’s activity feed, newest first, keyset-paginated. Filter by target, actor, acting API key (`actorApiKeyId`, live or revoked), action and an occurred-at range. Scoped to the caller’s tenant; another tenant’s records are never returned.\n\n**Access:** tenant_admin",
         "operationId": "listActivity",
         "parameters": [
           {
@@ -79,6 +79,15 @@
             }
           },
           {
+            "name": "actorApiKeyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "action",
             "required": false,
             "in": "query",
@@ -141,6 +150,7 @@
                 "session.legal_hold.set",
                 "session.staff_token.issued",
                 "session.takeover.requested",
+                "session.transcript.deleted",
                 "telephony_connection.created",
                 "telephony_connection.resynced",
                 "telephony_connection.rotated",
@@ -25921,6 +25931,7 @@
               "session.legal_hold.set",
               "session.staff_token.issued",
               "session.takeover.requested",
+              "session.transcript.deleted",
               "telephony_connection.created",
               "telephony_connection.resynced",
               "telephony_connection.rotated",
@@ -27203,6 +27214,7 @@
           "objectionClosingLine": {
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
+            "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
             "maxLength": 500,
             "nullable": true
           },
@@ -27405,6 +27417,7 @@
           "objectionClosingLine": {
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
+            "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
             "maxLength": 500,
             "nullable": true
           },
@@ -27911,6 +27924,7 @@
           "objectionClosingLine": {
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
+            "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
             "maxLength": 500,
             "nullable": true
           },
