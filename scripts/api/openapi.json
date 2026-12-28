@@ -23945,7 +23945,7 @@
     },
     "/agents/{agentId}/analysis": {
       "get": {
-        "description": "Whether an agent’s calls are analyzed after they end, and the criteria and fields they are analyzed for. Not part of the agent’s versions or draft: a change applies to every analysis that runs after it, one still waiting or due a retry included.\n\n**Access:** workspace_viewer · API key `agents:read`",
+        "description": "Whether an agent’s calls are analyzed after they end, the criteria and fields they are analyzed for, the model that reads them, and the models to choose from with their prices. Not part of the agent’s versions or draft: a change applies to every analysis that runs after it, one still waiting or due a retry included.\n\n**Access:** workspace_viewer · API key `agents:read`",
         "operationId": "getAgentAnalysis",
         "parameters": [
           {
@@ -24056,7 +24056,7 @@
         ]
       },
       "put": {
-        "description": "Turn post-call analysis on or off for an agent and choose what its calls are analyzed for, replacing the setup it has. While it is on, the transcript of each finished call is sent once more to the model the agent runs on, on your own provider key when you have one, or to the agent’s custom LLM. An agent on a realtime model is read by a written model of the same provider. The result is `analysis` on the session and the `session.analyzed` event.\n\n**Access:** workspace_admin · API key `agents:write`",
+        "description": "Turn post-call analysis on or off for an agent and choose what its calls are analyzed for, replacing the setup it has. While it is on, the transcript of each finished call is sent once more to the `model` chosen, or with none chosen to the model the agent runs on or its custom LLM. An agent on a realtime model is then read by a written model of the same provider. An analysis on Waylo’s key is charged as model usage, once for each result asked for; on your own provider key or custom LLM your provider bills you. Each save replaces the choice, so send the `model` you want to keep. The result is `analysis` on the session and the `session.analyzed` event.\n\n**Access:** workspace_admin · API key `agents:write`",
         "operationId": "saveAgentAnalysis",
         "parameters": [
           {
@@ -36830,6 +36830,8 @@
               "analysis_off",
               "transcript_too_long",
               "not_configured",
+              "model_unavailable",
+              "no_credit",
               "provider_unavailable",
               "provider_rejected",
               "provider_key_failed",
@@ -40638,6 +40640,108 @@
         },
         "additionalProperties": false
       },
+      "AnalysisModelDto": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "openai"
+            ]
+          },
+          "modelId": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "provider",
+          "modelId"
+        ]
+      },
+      "AnalysisDefaultModelResponse": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "description": "Null for a custom LLM.",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "modelId": {
+            "type": "string",
+            "description": "The catalog id, or the custom LLM’s model name."
+          }
+        },
+        "required": [
+          "provider",
+          "modelId"
+        ]
+      },
+      "AnalysisModelResponse": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "openai"
+            ]
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Whether it can be chosen. False for one switched off or with a shutdown date, listed only because this agent uses it."
+          },
+          "keyOwner": {
+            "type": "string",
+            "description": "Whose provider key it runs on now. `organization`: your provider bills you and Waylo charges nothing, except when failover moves an analysis to its key.",
+            "enum": [
+              "organization",
+              "waylo"
+            ]
+          },
+          "inputPrice": {
+            "type": "number",
+            "description": "What Waylo charges for a million tokens when the analysis runs on its key. Null when no price is set.",
+            "nullable": true
+          },
+          "cachedInputPrice": {
+            "type": "number",
+            "description": "What Waylo charges for a million tokens when the analysis runs on its key. Null when no price is set.",
+            "nullable": true
+          },
+          "outputPrice": {
+            "type": "number",
+            "description": "What Waylo charges for a million tokens when the analysis runs on its key. Null when no price is set.",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD"
+            ]
+          }
+        },
+        "required": [
+          "provider",
+          "modelId",
+          "name",
+          "available",
+          "keyOwner",
+          "inputPrice",
+          "cachedInputPrice",
+          "outputPrice",
+          "currency"
+        ]
+      },
       "AgentAnalysisResponse": {
         "type": "object",
         "properties": {
@@ -40653,8 +40757,34 @@
             }
           },
           "model": {
-            "type": "string",
-            "description": "The model that reads this agent’s calls: the one it runs on, by its catalog id or the custom LLM’s model name. For an agent on a realtime model, a written model of the same provider."
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisModelDto"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ],
+            "description": "The model chosen to read its calls, or null for the one the agent runs on."
+          },
+          "defaultModel": {
+            "description": "What reads its calls when none is chosen: the model the agent runs on or its custom LLM. For an agent on a realtime model, a written model of the same provider.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisDefaultModelResponse"
+              }
+            ]
+          },
+          "models": {
+            "description": "The models that can be chosen, with what each costs, and any other this agent’s calls are or would be read by.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalysisModelResponse"
+            }
           },
           "updatedAt": {
             "type": "string",
@@ -40667,6 +40797,8 @@
           "enabled",
           "definitions",
           "model",
+          "defaultModel",
+          "models",
           "updatedAt"
         ]
       },
@@ -40675,7 +40807,22 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "Turns analysis on or off. While it is on, the transcript of every call this agent ends is sent once more for analysis, to the `model` this setup names."
+            "description": "Turns analysis on or off. While it is on, the transcript of every call this agent ends is sent once more for analysis, and an analysis on Waylo’s key is charged as model usage at the price `models` lists."
+          },
+          "model": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisModelDto"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ],
+            "description": "The model that reads the calls, one of the `models` this setup lists as `available`. Null for the one the agent runs on, or its custom LLM."
           },
           "definitionIds": {
             "type": "array",
@@ -40690,6 +40837,7 @@
         },
         "required": [
           "enabled",
+          "model",
           "definitionIds"
         ],
         "additionalProperties": false
