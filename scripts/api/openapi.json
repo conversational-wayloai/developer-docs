@@ -3,7 +3,7 @@
   "paths": {
     "/activity": {
       "get": {
-        "description": "The tenant’s activity feed, newest first, keyset-paginated. Filter by target, actor, action and an occurred-at range. Scoped to the caller’s tenant; another tenant’s records are never returned.\n\n**Access:** tenant_admin",
+        "description": "The tenant’s activity feed, newest first, keyset-paginated. Filter by target, actor, acting API key (`actorApiKeyId`, live or revoked), action and an occurred-at range. Scoped to the caller’s tenant; another tenant’s records are never returned.\n\n**Access:** tenant_admin",
         "operationId": "listActivity",
         "parameters": [
           {
@@ -78,6 +78,15 @@
             }
           },
           {
+            "name": "actorApiKeyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "action",
             "required": false,
             "in": "query",
@@ -136,6 +145,7 @@
                 "session.legal_hold.set",
                 "session.staff_token.issued",
                 "session.takeover.requested",
+                "session.transcript.deleted",
                 "telephony_connection.created",
                 "telephony_connection.resynced",
                 "telephony_connection.rotated",
@@ -13712,7 +13722,7 @@
         ]
       },
       "delete": {
-        "description": "Delete one session’s transcript lines and clear its event bodies. Event rows stay, with their timing and the numbers their type declares; every other payload value is removed. The caller’s words kept elsewhere go too: each captured item’s text and the spoken number as said are emptied, and stored delivery bodies are cleared. The session, its usage and its order stay. Answers 409 while the session has not ended, and 409 `HELD` while it is under a legal hold. Idempotent: a second call answers 200 with zero counts. A session’s transcript is deleted automatically within 7 days whether or not this is called.\n\n**Access:** workspace_admin · API key `transcripts:delete`",
+        "description": "Delete one session’s transcript lines and clear its event bodies. Event rows stay, with every field outside `payload`. A payload keeps only the numbers, true or false values and fixed labels its event type marks as never holding words, such as the `source` of an `agent_speech` event; every other payload value is removed. The caller’s words kept elsewhere go too: each captured item’s text and the spoken number as said are emptied, and stored delivery bodies are cleared. The session, its usage and its order stay. Answers 409 while the session has not ended, and 409 `HELD` while it is under a legal hold. Idempotent: a second call answers 200 with zero counts. A session’s transcript is deleted automatically within 7 days whether or not this is called, unless it is under a legal hold.\n\n**Access:** workspace_admin · API key `transcripts:delete`",
         "operationId": "deleteTranscripts",
         "parameters": [
           {
@@ -24932,6 +24942,7 @@
               "session.legal_hold.set",
               "session.staff_token.issued",
               "session.takeover.requested",
+              "session.transcript.deleted",
               "telephony_connection.created",
               "telephony_connection.resynced",
               "telephony_connection.rotated",
@@ -25885,6 +25896,7 @@
             "enum": [
               "block",
               "watch",
+              "watch_free",
               "off"
             ]
           },
@@ -26262,10 +26274,11 @@
           "guardrailMode": {
             "type": "string",
             "default": "block",
-            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `off` runs no check.",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call.",
             "enum": [
               "block",
               "watch",
+              "watch_free",
               "off"
             ]
           },
@@ -26489,10 +26502,11 @@
           "guardrailMode": {
             "type": "string",
             "default": "block",
-            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `off` runs no check.",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call.",
             "enum": [
               "block",
               "watch",
+              "watch_free",
               "off"
             ]
           },
@@ -26748,6 +26762,7 @@
             "enum": [
               "block",
               "watch",
+              "watch_free",
               "off"
             ]
           },
@@ -27041,10 +27056,11 @@
           "guardrailMode": {
             "type": "string",
             "default": "block",
-            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `off` runs no check.",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` use a model that is metered with the call.",
             "enum": [
               "block",
               "watch",
+              "watch_free",
               "off"
             ]
           },
