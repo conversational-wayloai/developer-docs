@@ -85,7 +85,7 @@ On an Enterprise account, **Kind** also offers **Checklist item**: something the
 
 ## Over the API
 
-- [Create](/api/reference/analysis/createAnalysisDefinition) and [list](/api/reference/analysis/listAnalysisDefinitions) what to look for, and [save an agent's setup](/api/reference/analysis/saveAgentAnalysis). A key needs `agents:read` or `agents:write`.
+- [Create](/api/reference/analysis/createAnalysisDefinition) and [list](/api/reference/analysis/listAnalysisDefinitions) what to look for, and [save an agent's setup](/api/reference/analysis/saveAgentAnalysis). Listing needs `agents:read`; creating and saving need `agents:write`.
 - Results are in `analysis` on [get session](/api/reference/sessions/getSession) and [list sessions](/api/reference/sessions/listSessions). A key needs `sessions:read` and `transcripts:read`; without `transcripts:read`, `analysis` is `null`.
 - [Run it again](/api/reference/analysis/runSessionAnalysis) with `sessions:write` and `transcripts:read`.
 - To receive each result on your server, subscribe a destination to `session.analyzed`. See [Webhooks](/phone-calls/webhooks#call-analysis).
