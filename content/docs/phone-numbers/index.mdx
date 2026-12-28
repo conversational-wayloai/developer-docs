@@ -24,6 +24,10 @@ Buying may not be available in your environment: [purchase settings](/api/refere
 
 A purchase answers with the number, `active` or `failed`. A failed one carries a `statusReason`: [provision](/api/reference/phone-numbers/provisionPhoneNumber) it to try again. If you lost the answer, send the same request again: it returns the number you already bought.
 
+## Verified caller ID
+
+Outbound calls from a bought number go out, but aren't signed as verified until you register your business. Submit a business profile under **Integrations → Business profile**: once Twilio approves your caller ID, calls from every number you bought are signed. A number you buy later is added within an hour. See [Caller ID](/integrations/caller-id).
+
 ## Assign an agent
 
 Open the number in **Build → Phone numbers** and change the **Agent** under **Routing**, or [update the number](/api/reference/phone-numbers/updatePhoneNumber). Calls that start after the change use the new agent.
