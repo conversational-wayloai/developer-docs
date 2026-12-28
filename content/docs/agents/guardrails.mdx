@@ -1,0 +1,97 @@
+---
+title: Guardrails
+description: Keep the agent on topic, and stop harmful replies and callers who try to change its instructions.
+icon: ShieldCheck
+---
+
+Guardrails check the conversation while the call runs. They're on for every new agent, with nothing to set up. Open the agent, then **Advanced → Guardrails** to change them.
+
+They stop:
+
+- **Attempts to change or read out the instructions**: a caller who says "ignore your instructions", asks for the system prompt, or wants the agent to play someone without rules.
+- **Harmful replies**: hate, harassment, sexual content or help with a crime.
+- **What you told the agent to avoid**: see [Topics and words to avoid](#topics-and-words-to-avoid).
+
+What is stopped is never said, not even its first words. The agent says [another line](#what-the-agent-says-instead) and the call goes on. If the agent was about to use a tool, the tool doesn't run.
+
+Upset callers and swearing are not a reason to block. A caller who is in danger or needs urgent help gets an answer, even on a topic to avoid. Guardrails also never stop the [opening disclosure](/phone-calls#opening-disclosure), a caller who [opts out](/outbound-calls/compliance#opt-outs) or the end of a call.
+
+## Choose what happens
+
+| On a call | Does | Use it when |
+| --- | --- | --- |
+| **Block** | Stops it, and the agent says your line. The agent waits until its whole reply is written and checked before it speaks. | You want the protection. New agents start here. |
+| **Log only** | Changes nothing on the call. What would have been blocked shows in the call's log. | You want to see what would be blocked first. |
+| **Off** | Runs no checks. | You don't want them. |
+
+Agents you made before guardrails existed start on **Log only**, so their calls didn't change. Look at a few of their calls, then switch them to **Block** and click **Publish**.
+
+## Topics and words to avoid
+
+Click **Add entry** for each thing the agent must stay away from, up to 20.
+
+| Choose | To avoid | Matched |
+| --- | --- | --- |
+| **Topic** | A subject, such as "politics" or "legal advice" | By its meaning, when the caller asks about it or the agent talks about it. |
+| **Word or phrase** | Exact wording, such as "money-back guarantee" | As written, or in the plural, whatever the capitals and hyphens. Only in what the agent says: a caller can say it. |
+
+A word is not matched when the agent says the same thing in other words or another language. Add a topic for that.
+
+Keep a topic short and narrow. "Medical advice" is clearer than "anything a doctor would say", and a topic close to your own business can block calls you want.
+
+You can still write topics to avoid in the [System prompt](/agents#write-the-prompt). The prompt asks the agent to stay away from them; guardrails check that it did.
+
+## What the agent says instead
+
+The default is "Sorry, I can't help with that on this call. What else can I help you with?" It's in English: choose **Custom** and write your own if the agent speaks another language.
+
+## See what was blocked
+
+Open the call under **Build → Sessions**, then **Events**. Each block shows:
+
+- when it happened;
+- what was found: **Instructions**, **Avoided topic**, **Avoided word** or **Harmful reply**;
+- where: **Caller**, **Agent reply** or **Tool call**;
+- what the agent did instead.
+
+With **Log only**, it reads **Guardrail would have blocked**. The log never holds what was said. Read that in the transcript.
+
+**Guardrail check failed** means a check couldn't run, or gave no answer in time. The call went on without it. If you see it on every turn and you use your own OpenAI key, check that the key may use the [endpoints the checks need](/integrations/provider-keys).
+
+If the agent blocks something it shouldn't, look at your topics first. Make the one that matched narrower, or remove it.
+
+## Good to know
+
+- Guardrails lower the risk. They can miss something, so don't put secrets in the prompt, and give tools only the access they need.
+- The checks use a model of their own. It shows in the call's [provider usage](/organization/billing), or on your own OpenAI account if you [use your key](/integrations/provider-keys).
+- Lines you write yourself are not checked: the greeting, tool messages, the closing message, and what you make the agent say over the API.
+- In **Block**, long replies take longer to start. If answers feel slow, ask for shorter replies in the prompt.
+- With a [custom LLM](/agents/custom-llm), what the caller and your agent say is checked. Tools that run on your own server are not.
+
+## Over the API
+
+The agent has `guardrailMode` (`block`, `watch` or `off`), `guardrailAvoid` and `guardrailLine`. Set them when you [create](/api/reference/agents/createAgent) or [update an agent](/api/reference/agents/updateAgent), with the API or the [MCP server](/mcp-server).
+
+```json
+{
+  "guardrailMode": "block",
+  "guardrailAvoid": [
+    { "kind": "topic", "text": "politics" },
+    { "kind": "term", "text": "money-back guarantee" }
+  ],
+  "guardrailLine": "I can only help with your order. What would you like?"
+}
+```
+
+`guardrailAvoid` is replaced whole, so send every entry you want to keep. `guardrailLine: null` goes back to the default.
+
+[Get session events](/api/reference/session-events/getSessionEvents) returns each block as `category` `turn`, `name` `guardrail_blocked`. A key needs `sessions:read`.
+
+| Field | Holds |
+| --- | --- |
+| `code` | What was found: `instructions`, `topic`, `term` or `harmful`. |
+| `subject` | Where: `caller`, `reply` or `tool`. |
+| `payload.action` | What the agent did: `said_line`; `closing_tool_ran`, when it was ending the call; or `logged`, when it only watches. |
+| `payload.tool_names` | The tools that didn't run. Gone once the transcript is deleted. |
+
+A check with no answer is `guardrail_check_failed`, with `timeout`, `refused` or `failed` as its `code`.

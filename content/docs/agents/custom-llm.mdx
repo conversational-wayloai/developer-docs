@@ -70,6 +70,7 @@ When a caller doesn't want to talk to an AI, or to be transcribed, Waylo doesn't
 - **Silence**: when the caller goes quiet, the agent says fixed lines in English, whatever its language.
 - **Hanging up**: add an [End call tool](/phone-calls#let-the-agent-hang-up). Your agent decides when to use it.
 - **Opt-outs**: on phone calls, Waylo hears a caller who asks not to be called again, cuts off your agent's reply, confirms and ends the call, as for [other agents](/outbound-calls/compliance#opt-outs). Your agent needs no change.
+- **Guardrails**: what the caller and your agent say is [checked](/agents/guardrails), but not the tools that run on your own server.
 - **Documents and tools**: you can attach them in Waylo. Your agent decides when to use them. With **Voice only**, your agent gets only its **End call** tools.
 - **Agent transfer**: a [transfer to another agent](/phone-calls#transfer-to-another-agent) is refused when either agent uses a custom LLM. The caller stays with the current agent.
 
@@ -80,7 +81,7 @@ When a caller doesn't want to talk to an AI, or to be transcribed, Waylo doesn't
 | It says "Sorry, I'm having trouble getting an answer right now." | Your agent failed to answer, or was too slow. After two in a row, the call ends. |
 | It says that once and the call ends | Your endpoint refused the secret, or its address is private. Check the **Credential**, its header name, and the **Endpoint URL**. |
 | The endpoint URL is refused | It must start with `https://`, be reachable from the internet, and leave out `/chat/completions`. |
-| The greeting plays, then replies are slow | Your agent takes long to start answering. Ask its developer to stream. |
+| The greeting plays, then replies are slow | Your agent takes long to start answering. Ask its developer to stream. With [guardrails](/agents/guardrails) on **Block**, the agent waits for the whole reply, so shorter replies help more. |
 
 To see why, open the call in [Build → Sessions](/monitoring), then **Events**. Look for **Custom LLM reply failed** and the reason under it, such as **Credential rejected** or **Too slow**. Send that reason to whoever runs your agent.
 
@@ -109,7 +110,7 @@ Each reply is a `POST` to `<endpoint URL>/chat/completions`, in the [Chat Comple
 
 ### Answer
 
-Answer `200` with `Content-Type: text/event-stream` and Chat Completions chunks. Send words as you have them.
+Answer `200` with `Content-Type: text/event-stream` and Chat Completions chunks. Send words as you have them. With [guardrails](/agents/guardrails) on **Block**, Waylo speaks only once the whole reply has arrived.
 
 To use a tool attached in Waylo, stream a tool call: Waylo runs it and sends the result in the next request. Tools of your own can run on your side.
 

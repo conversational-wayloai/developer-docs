@@ -60,6 +60,10 @@ What happens after the agent says its closing line. The agent needs an [End call
 | **Replies after goodbye** | How many more times the agent may reply. One more means the caller is talking again, and the call goes on. | 1 | 0 to 3 |
 | **Goodbye silence** | How long both can be quiet before the call ends. | 3 s | 1 to 10 s |
 
+## Guardrails
+
+What the agent must not say or do, and what it says instead. See [Guardrails](/agents/guardrails).
+
 ## Caller declines AI or transcription
 
 What the agent says when a caller doesn't want to talk to an AI, or doesn't want to be recorded or transcribed. The call then ends. When the agent recognizes the objection right away, nothing said from the objection on is kept, not even the objection itself. When it recognizes it late, what was said up to that moment can stay in the transcript, the objection included. The transcript keeps what was said before the objection.
@@ -74,7 +78,7 @@ The timezone the agent uses for the date and time. It's the workspace's unless y
 
 ## Over the API
 
-These settings are in `runtimeConfig`, in milliseconds, except `objectionClosingLine` and `timezone`, which are on the agent.
+These settings are in `runtimeConfig`, in milliseconds, except `objectionClosingLine`, `timezone` and the [guardrails](/agents/guardrails#over-the-api), which are on the agent.
 
 <Callout type="warn" title="runtimeConfig is replaced whole">
 A setting you leave out goes back to its default, and the background sound goes off. [Get the agent](/api/reference/agents/getAgent) first and send back everything you want to keep.
