@@ -19,11 +19,11 @@ A call that runs past 30 seconds returns an error. For anything other than a rea
 - **Signed in as a person:** every tool below, except those with **Role** "Not available". A tool still fails if your role doesn't allow it.
 - **With an API key:** only the tools the key's [scopes](/api/scopes) allow. A tool that needs two scopes needs both. A workspace key sees no organization-level tools.
 
-A tool the agent doesn't see answers `Unknown tool` and does nothing.
+A tool the agent doesn't see answers `Unknown tool` and does nothing. `createDestination`, `createDocumentLink` and `discoverMcpTool` answer that they aren't available through MCP because they take an outside address, that a workspace admin adds it in the dashboard, and that the agent can then use the saved item by its id. A tool that would delete a draft refuses when the draft changes an outside address.
 
 ## Not available as tools
 
-Operations an API key can call are tools, except creating, rotating and revoking keys, and uploading and downloading document files. A person who signed in also gets a few more: reads, asking to switch organization, and reading what was decided on a request. These are never tools:
+Operations an API key can call are tools, except creating, rotating and revoking keys, uploading and downloading document files, and the ones that take an outside address. A person who signed in also gets a few more: reads, asking to switch organization, and reading what was decided on a request. These are never tools:
 
 - Signing in and out, and changes to your own account.
 - Creating, rotating and revoking API keys.
@@ -31,6 +31,7 @@ Operations an API key can call are tools, except creating, rotating and revoking
 - Editing the organization profile.
 - Approving and disconnecting agents, and approving or denying an organization switch.
 - Uploading and downloading document files.
+- Setting or changing an outside address: an API request or MCP server tool, a destination, a web page, a custom LLM, or the endpoint asked before an inbound call. Add it in the dashboard or with the API, and an agent can use it once it is saved. The endpoint asked before an inbound call has no dashboard screen, so set that one with the API only.
 - Reviewing, approving and rejecting the text of a [web page](/agents/documents#add-a-web-page).
 
 ## Switching organization
@@ -50,7 +51,7 @@ On MCP protocol `2026-07-28`, a client that declares URL-mode elicitation gets t
 Every tool tells the client what kind of call it is:
 
 - `title`: what the tool does, as the table below gives it.
-- `readOnlyHint`: true for a tool that changes nothing: every read, plus `discoverMcpTool` and `discoverSavedMcpTool`.
+- `readOnlyHint`: true for a tool that changes nothing: every read, plus `discoverSavedMcpTool`.
 - `destructiveHint`: true for a tool that loses something you can't get back: deleting or purging, discarding an agent's or a tool's draft, releasing a phone number, ending a call, replacing a secret no one can read back, or shortening retention, which deletes transcripts. A change you can set back is not destructive.
 
 The table below marks destructive tools with a red warning icon. A client such as Claude may ask you before running one.
