@@ -49,7 +49,7 @@ The **System prompt** becomes optional. What you write is sent to your agent as 
 
 ### Guardrails
 
-The **Guardrails** switch in the same fields is on for a new agent. Next to it you see what goes to OpenAI to be checked, and whether you pay for it. Turn it off if you don't want that. See [Guardrails](/agents/guardrails#with-a-custom-llm).
+The **Guardrails** switch in the same fields is on for a new agent. Next to it you see what goes to OpenAI to be checked, and that it adds a fee. Turn it off if you don't want that. See [Guardrails](/agents/guardrails#with-a-custom-llm).
 
 ### Voice only
 
@@ -74,7 +74,7 @@ When a caller doesn't want to talk to an AI, or to be transcribed, Waylo doesn't
 - **Silence**: when the caller goes quiet, the agent says fixed lines in English, whatever its language.
 - **Hanging up**: add an [End call tool](/phone-calls#let-the-agent-hang-up). Your agent decides when to use it.
 - **Opt-outs**: on phone calls, Waylo hears a caller who asks not to be called again, cuts off your agent's reply, confirms and ends the call, as for [other agents](/outbound-calls/compliance#opt-outs). Your agent needs no change.
-- **Guardrails**: [on for a new agent](/agents/guardrails#with-a-custom-llm). What callers say, your agent's replies and its tool calls go to OpenAI to be checked, and you pay for some of the checks. Tools that run on your own server are not checked.
+- **Guardrails**: [on for a new agent](/agents/guardrails#with-a-custom-llm). What callers say, your agent's replies and its tool calls go to OpenAI to be checked, and you [pay for each minute](/agents/guardrails#what-they-cost). Tools that run on your own server are not checked.
 - **Documents and tools**: you can attach them in Waylo. Your agent decides when to use them. With **Voice only**, your agent gets only its **End call** tools.
 - **Agent transfer**: a [transfer to another agent](/phone-calls#transfer-to-another-agent) is refused when either agent uses a custom LLM. The caller stays with the current agent.
 
