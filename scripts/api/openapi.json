@@ -23945,7 +23945,7 @@
     },
     "/agents/{agentId}/analysis": {
       "get": {
-        "description": "Whether an agent’s calls are analyzed after they end, the criteria and fields they are analyzed for, the model that reads them, and the models to choose from with their prices. Not part of the agent’s versions or draft: a change applies to every analysis that runs after it, one still waiting or due a retry included.\n\n**Access:** workspace_viewer · API key `agents:read`",
+        "description": "Whether an agent’s calls are analyzed after they end, the criteria and fields they are analyzed for, the model that reads them, and the models to choose from. Prices are shown to the Organization’s owner and to a key with `billing:read`, and are null for everyone else. Not part of the agent’s versions or draft: a change applies to every analysis that runs after it, one still waiting or due a retry included.\n\n**Access:** workspace_viewer · API key `agents:read`",
         "operationId": "getAgentAnalysis",
         "parameters": [
           {
@@ -24056,7 +24056,7 @@
         ]
       },
       "put": {
-        "description": "Turn post-call analysis on or off for an agent and choose what its calls are analyzed for, replacing the setup it has. While it is on, the transcript of each finished call is sent once more to the `model` chosen, or with none chosen to the model the agent runs on or its custom LLM. An agent on a realtime model is then read by a written model of the same provider. An analysis on Waylo’s key is charged as model usage, once for each result asked for; on your own provider key or custom LLM your provider bills you. Each save replaces the choice, so send the `model` you want to keep. The result is `analysis` on the session and the `session.analyzed` event.\n\n**Access:** workspace_admin · API key `agents:write`",
+        "description": "Turn post-call analysis on or off for an agent and choose what its calls are analyzed for, replacing the setup it has. While it is on, the transcript of each finished call is sent once more to the `model` chosen, or with none chosen to the model the agent runs on or its custom LLM. An agent on a realtime model is then read by a written model of the same provider. A call that is analyzed is charged an analysis fee for each connected minute, once however often it is run again. An analysis on Waylo’s key is also charged as model usage, once for each result asked for; on your own provider key or custom LLM your provider bills you for the model. Each save replaces the choice, so send the `model` you want to keep. The result is `analysis` on the session and the `session.analyzed` event.\n\n**Access:** workspace_admin · API key `agents:write`",
         "operationId": "saveAgentAnalysis",
         "parameters": [
           {
@@ -31898,6 +31898,10 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "analysisFee": {
+            "type": "number",
+            "description": "The fee for each connected minute of the calls that were analyzed."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -31912,13 +31916,14 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `analysisFee`, `usage`, `telephony` and `numbers`."
           }
         },
         "required": [
           "charges",
           "connectedSeconds",
           "platformFee",
+          "analysisFee",
           "usage",
           "telephony",
           "numbers",
@@ -31940,6 +31945,10 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "analysisFee": {
+            "type": "number",
+            "description": "The fee for each connected minute of the calls that were analyzed."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -31954,7 +31963,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `analysisFee`, `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -31970,6 +31979,7 @@
           "charges",
           "connectedSeconds",
           "platformFee",
+          "analysisFee",
           "usage",
           "telephony",
           "numbers",
@@ -31993,6 +32003,10 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "analysisFee": {
+            "type": "number",
+            "description": "The fee for each connected minute of the calls that were analyzed."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -32007,7 +32021,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `analysisFee`, `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -32029,6 +32043,7 @@
           "charges",
           "connectedSeconds",
           "platformFee",
+          "analysisFee",
           "usage",
           "telephony",
           "numbers",
@@ -40702,7 +40717,7 @@
           },
           "keyOwner": {
             "type": "string",
-            "description": "Whose provider key it runs on now. `organization`: your provider bills you and Waylo charges nothing, except when failover moves an analysis to its key.",
+            "description": "Whose provider key it runs on now. `organization`: your provider bills you for the model and Waylo charges `feePerMinute` alone, except when failover moves an analysis to its key.",
             "enum": [
               "organization",
               "waylo"
@@ -40710,24 +40725,18 @@
           },
           "inputPrice": {
             "type": "number",
-            "description": "What Waylo charges for a million tokens when the analysis runs on its key. Null when no price is set.",
+            "description": "What Waylo charges for a million tokens when the analysis runs on its key, on top of `feePerMinute`. Null when no price is set, or you may not read the billing.",
             "nullable": true
           },
           "cachedInputPrice": {
             "type": "number",
-            "description": "What Waylo charges for a million tokens when the analysis runs on its key. Null when no price is set.",
+            "description": "What Waylo charges for a million tokens when the analysis runs on its key, on top of `feePerMinute`. Null when no price is set, or you may not read the billing.",
             "nullable": true
           },
           "outputPrice": {
             "type": "number",
-            "description": "What Waylo charges for a million tokens when the analysis runs on its key. Null when no price is set.",
+            "description": "What Waylo charges for a million tokens when the analysis runs on its key, on top of `feePerMinute`. Null when no price is set, or you may not read the billing.",
             "nullable": true
-          },
-          "currency": {
-            "type": "string",
-            "enum": [
-              "USD"
-            ]
           }
         },
         "required": [
@@ -40738,8 +40747,7 @@
           "keyOwner",
           "inputPrice",
           "cachedInputPrice",
-          "outputPrice",
-          "currency"
+          "outputPrice"
         ]
       },
       "AgentAnalysisResponse": {
@@ -40779,8 +40787,20 @@
               }
             ]
           },
+          "feePerMinute": {
+            "type": "number",
+            "description": "What Waylo charges for each connected minute of a call once it is analyzed, whichever model or key reads it. Null when you may not read the billing: that takes the owner, or a key with `billing:read`.",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "description": "Of every price here.",
+            "enum": [
+              "USD"
+            ]
+          },
           "models": {
-            "description": "The models that can be chosen, with what each costs, and any other this agent’s calls are or would be read by.",
+            "description": "The models that can be chosen, with what each costs if you may read the billing, and any other this agent’s calls are or would be read by.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AnalysisModelResponse"
@@ -40798,6 +40818,8 @@
           "definitions",
           "model",
           "defaultModel",
+          "feePerMinute",
+          "currency",
           "models",
           "updatedAt"
         ]
@@ -40807,7 +40829,7 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "Turns analysis on or off. While it is on, the transcript of every call this agent ends is sent once more for analysis, and an analysis on Waylo’s key is charged as model usage at the price `models` lists."
+            "description": "Turns analysis on or off. While it is on, the transcript of every call this agent ends is sent once more for analysis. A call that is analyzed is charged an analysis fee for each connected minute and, on Waylo’s key, the model usage."
           },
           "model": {
             "oneOf": [

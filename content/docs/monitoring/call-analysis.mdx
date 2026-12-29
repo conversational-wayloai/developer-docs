@@ -13,13 +13,13 @@ After a call ends, Waylo can read its transcript and save:
 
 Use it to find the calls worth listening to, or to send the details of each call to your own system. It never changes the call.
 
-It's off for every agent until you turn it on. While it's on, the transcript of each finished call is sent once more to the model you choose, and each analysis is [charged](#what-it-costs) as model usage.
+It's off for every agent until you turn it on. While it's on, the transcript of each finished call is sent once more to the model you choose, and each call that's analyzed is [charged](#what-it-costs) for it.
 
 ## Choose the model
 
 The agent's **Analysis** tab has its own **Model**, apart from the one the agent talks with. Pick a smaller one to spend less, or a stronger one when a misread call matters. A smaller model is quicker to misread a call or to take a caller's word for something, so try a few calls before you rely on the results.
 
-**Same as the agent** is the choice until you change it, and follows the agent when you change its model. Each entry shows what it costs you, and the text above the list says where the transcript goes.
+**Same as the agent** is the choice until you change it, and follows the agent when you change its model. The text above the list says where the transcript goes. The owner also sees what each model costs.
 
 | You choose | The transcript goes to |
 | --- | --- |
@@ -32,12 +32,21 @@ If the model can't answer, the analysis fails and says why. The transcript isn't
 
 ## What it costs
 
-An analysis on Waylo's account is charged for the tokens it uses, at the price beside the model. A price change applies to calls that start after it. The charge is part of the call's **Provider usage** in [Billing](/organization/billing).
+An analyzed call has two charges, both shown in [Billing](/organization/billing):
 
-- **Run again** is a new analysis, so it's charged again.
-- You don't pay for a try that fails, or for the second reading when the last words of a call come in late.
-- On your own provider key or custom LLM, your provider bills you and Waylo charges nothing. If your key fails and **Failover** is on, the analysis runs on Waylo's key and is charged.
-- If your organization is prepaid and has no credit left, calls aren't analyzed on Waylo's account. Top up, then click **Run again** on the ones you need.
+| Charge | For | When |
+| --- | --- | --- |
+| **Analysis fee** | Each minute of the call, counted by the second. | Once for each call, whichever model reads it. |
+| **Provider usage** | The tokens the model uses. | For each analysis you ask for, on Waylo's account only. |
+
+- On your own provider key or custom LLM, your provider bills you for the model, and Waylo charges the analysis fee alone. If your key fails and **Failover** is on, the analysis runs on Waylo's key and its tokens are charged too.
+- **Run again** doesn't add another analysis fee. On Waylo's account its tokens are charged again.
+- You don't pay for an analysis that fails, or for the second reading when the last words of a call come in late.
+- Time after a [warm transfer](/phone-calls#transfer-to-a-person), once your agent has left the call, has no analysis fee.
+- A price change applies to calls that start after it.
+- If your organization is prepaid and has no credit left, finished calls aren't analyzed. Top up, then click **Run again** on the ones you need.
+
+The owner sees both prices on the agent's **Analysis** tab. Everyone else sees that analysis is charged, without the amounts.
 
 ## Say what to look for
 
@@ -87,7 +96,7 @@ An analysis is written by an AI model and can be wrong. Before you act on a resu
 
 ## Analyze a call again
 
-Open the call and click **Run again**. It uses the agent's setup as it is now, so you can try a new criterion on an older call. **Analyze this call** does the same for a call from before you turned analysis on. The old result stays until the new one is ready. Each run is charged. A call can be analyzed 10 times.
+Open the call and click **Run again**. It uses the agent's setup as it is now, so you can try a new criterion on an older call. **Analyze this call** does the same for a call from before you turned analysis on. The old result stays until the new one is ready. On Waylo's account, each run's [tokens are charged](#what-it-costs). A call can be analyzed 10 times.
 
 You can't analyze a call when:
 
@@ -95,7 +104,7 @@ You can't analyze a call when:
 - the caller objected to AI or to being transcribed;
 - it's under a legal hold;
 - analysis is off for its agent;
-- your organization is prepaid and out of credit, unless it runs on your own key or custom LLM.
+- your organization is prepaid and out of credit. A call analyzed before can still run again on your own key or custom LLM.
 
 ## When an analysis fails
 
@@ -118,7 +127,7 @@ On an Enterprise account, **Kind** also offers **Checklist item**: something the
 
 ## Over the API
 
-- [Create](/api/reference/analysis/createAnalysisDefinition) and [list](/api/reference/analysis/listAnalysisDefinitions) what to look for, and [save an agent's setup](/api/reference/analysis/saveAgentAnalysis). Listing needs `agents:read`; creating and saving need `agents:write`. [An agent's setup](/api/reference/analysis/getAgentAnalysis) lists the `models` you can choose with their prices. Saving replaces the whole setup, so send the `model` you want to keep, or `null` for the same as the agent.
+- [Create](/api/reference/analysis/createAnalysisDefinition) and [list](/api/reference/analysis/listAnalysisDefinitions) what to look for, and [save an agent's setup](/api/reference/analysis/saveAgentAnalysis). Listing needs `agents:read`; creating and saving need `agents:write`. [An agent's setup](/api/reference/analysis/getAgentAnalysis) lists the `models` you can choose. Their prices and `feePerMinute`, the analysis fee, are `null` unless the key has `billing:read`. Saving replaces the whole setup, so send the `model` you want to keep, or `null` for the same as the agent.
 - Results are in `analysis` on [get session](/api/reference/sessions/getSession) and [list sessions](/api/reference/sessions/listSessions). A key needs `sessions:read` and `transcripts:read`; without `transcripts:read`, `analysis` is `null`.
 - [Run it again](/api/reference/analysis/runSessionAnalysis) with `sessions:write` and `transcripts:read`.
 - To receive each result on your server, subscribe a destination to `session.analyzed`. See [Webhooks](/phone-calls/webhooks#call-analysis).

@@ -124,7 +124,7 @@ When the caller interrupts, Waylo closes the request. Stop generating.
 
 ### Call analysis
 
-With [call analysis](/monitoring/call-analysis) on and its **Model** set to **Same as the agent**, your endpoint gets at least one more `POST` after each call, with `X-Waylo-Channel: analysis` and the same `X-Waylo-Call-Id`. Expect more than one for a call: a late transcript line or **Run again** sends another. It isn't a turn of the call: nobody hears the answer. If you choose another model, the transcript goes to that model and your endpoint gets no analysis request. Check the header first, and don't run your own tools or add to the conversation for it.
+With [call analysis](/monitoring/call-analysis) on and its **Model** set to **Same as the agent**, your endpoint gets at least one more `POST` after each call, with `X-Waylo-Channel: analysis` and the same `X-Waylo-Call-Id`. Expect more than one for a call: a late transcript line or **Run again** sends another. It isn't a turn of the call: nobody hears the answer. If you choose another model, the transcript goes to that model and your endpoint gets no analysis request. The [analysis fee](/monitoring/call-analysis#what-it-costs) is charged either way. Check the header first, and don't run your own tools or add to the conversation for it.
 
 - `messages` has a system message, with what to answer, and a user message, with the transcript. The agent's system prompt and tools aren't sent, with or without **Voice only**.
 - `response_format` has the JSON schema of the answer, in the strict [structured outputs](https://platform.openai.com/docs/guides/structured-outputs) format. The system message has the same schema, so a model without structured outputs can follow it.
