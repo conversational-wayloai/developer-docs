@@ -31195,7 +31195,7 @@
           },
           "guardrails": {
             "type": "number",
-            "description": "The guardrails fee: the connected time of calls the paid guardrail checks ran on, each call at the fee in effect when it started. It is the same on your own provider key."
+            "description": "The guardrails fee: the connected time of calls the paid guardrail checks ran on, each call at the fee in effect when it started. The time after a warm transfer, which `connectedSeconds` includes, is left out. It is the same on your own provider key."
           },
           "usage": {
             "type": "number",
@@ -31242,7 +31242,7 @@
           },
           "guardrails": {
             "type": "number",
-            "description": "The guardrails fee: the connected time of calls the paid guardrail checks ran on, each call at the fee in effect when it started. It is the same on your own provider key."
+            "description": "The guardrails fee: the connected time of calls the paid guardrail checks ran on, each call at the fee in effect when it started. The time after a warm transfer, which `connectedSeconds` includes, is left out. It is the same on your own provider key."
           },
           "usage": {
             "type": "number",
@@ -31300,7 +31300,7 @@
           },
           "guardrails": {
             "type": "number",
-            "description": "The guardrails fee: the connected time of calls the paid guardrail checks ran on, each call at the fee in effect when it started. It is the same on your own provider key."
+            "description": "The guardrails fee: the connected time of calls the paid guardrail checks ran on, each call at the fee in effect when it started. The time after a warm transfer, which `connectedSeconds` includes, is left out. It is the same on your own provider key."
           },
           "usage": {
             "type": "number",
