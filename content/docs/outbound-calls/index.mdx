@@ -95,14 +95,15 @@ A refused call creates no session and isn't charged.
 | Status | Why |
 | --- | --- |
 | `400` | A field is missing or invalid, a `sales` call has consent basis `a`, the body names a disclosure, `instructions` or `openingLine` is blank, or `instructionsMode` is `replace` without `instructions`. |
-| `402` | The balance doesn't cover the call. [Top up](/organization/billing#credit). |
+| `402` | The balance doesn't cover the call: `reason` is `insufficient_balance`. [Top up](/organization/billing#credit). |
+| `402` | Too many calls are in progress: `reason` is `live_call_limit`. Wait for one to end. See [the live-call limit](/organization/billing#credit). |
 | `403` | Outbound calling is suspended for your organization. |
 | `403` | No owner has accepted the Terms of Service. |
 | `403` | The organization has no business information. |
 | `403 BLOCKED_DESTINATION` | The number can't be called. `reason` says why: `calling_hours`, `do_not_call`, `emergency`, `premium`, `country` or `unpriced` (Alaska and Canada). |
 | `404` | The workspace, agent or number isn't there, or the agent is inactive. |
 | `409` | A `sales` call from a number with no active inbound agent: anyone you call must be able to call back. [Assign an agent](/phone-numbers#assign-an-agent) to the number. |
-| `409` | The number wasn't bought from Waylo, or its renewal is unpaid. |
+| `409` | The number wasn't bought from Waylo, or it's held for an unpaid renewal. After a top-up, that can last up to an hour: see [cost and renewal](/phone-numbers#cost-and-renewal). |
 | `429` | A call started too soon after the previous one. Wait for `Retry-After`. |
 
 `salesCallReadiness` on a [phone number](/api/reference/phone-numbers/getPhoneNumber) is `ready` when the number has the inbound agent a `sales` call needs, and `no_inbound_agent` when it doesn't.
