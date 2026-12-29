@@ -3,7 +3,7 @@
   "paths": {
     "/activity": {
       "get": {
-        "description": "The tenant’s activity feed, newest first, keyset-paginated. Filter by target, actor, action and an occurred-at range. Scoped to the caller’s tenant; another tenant’s records are never returned.\n\n**Access:** tenant_admin",
+        "description": "The tenant’s activity feed, newest first, keyset-paginated. Filter by target, actor, acting API key (`actorApiKeyId`, live or revoked), action and an occurred-at range. Scoped to the caller’s tenant; another tenant’s records are never returned.\n\n**Access:** tenant_admin",
         "operationId": "listActivity",
         "parameters": [
           {
@@ -78,6 +78,15 @@
             }
           },
           {
+            "name": "actorApiKeyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "action",
             "required": false,
             "in": "query",
@@ -136,6 +145,7 @@
                 "session.legal_hold.set",
                 "session.staff_token.issued",
                 "session.takeover.requested",
+                "session.transcript.deleted",
                 "telephony_connection.created",
                 "telephony_connection.resynced",
                 "telephony_connection.rotated",
@@ -5245,7 +5255,7 @@
     },
     "/usage": {
       "get": {
-        "description": "Counted usage for a range of session start times, one line per workspace, value of the session metadata key `metadataKey` and meter, with the quantity and the number of sessions it came from, ordered by those keys and offset-paginated. `session.connected` is connected seconds, `session.transferred` the seconds of warm transfers’ bridged calls after the handoff. The dashboard’s test calls are left out unless `includeTest` is true. Quantities only, no prices.\n\n**Access:** tenant_admin · API key `stats:read`",
+        "description": "Counted usage for a range of session start times, one line per workspace, value of the session metadata key `metadataKey` and meter, with the quantity and the number of sessions it came from, ordered by those keys and offset-paginated. `session.connected` is connected seconds, `session.transferred` the seconds of warm transfers’ bridged calls after the handoff, `chat.reply` the replies of text chats and `chat.tool_block` each further 3 tool calls one of them made after its first 3. The dashboard’s test calls are left out unless `includeTest` is true. Quantities only, no prices.\n\n**Access:** tenant_admin · API key `stats:read`",
         "operationId": "exportUsage",
         "parameters": [
           {
@@ -13712,7 +13722,7 @@
         ]
       },
       "delete": {
-        "description": "Delete one session’s transcript lines and clear its event bodies. Event rows stay, with their timing and the numbers their type declares; every other payload value is removed. The caller’s words kept elsewhere go too: each captured item’s text and the spoken number as said are emptied, and stored delivery bodies are cleared. The session, its usage and its order stay. Answers 409 while the session has not ended, and 409 `HELD` while it is under a legal hold. Idempotent: a second call answers 200 with zero counts. A session’s transcript is deleted automatically within 7 days whether or not this is called.\n\n**Access:** workspace_admin · API key `transcripts:delete`",
+        "description": "Delete one session’s transcript lines and clear its event bodies. Event rows stay, with every field outside `payload`. A payload keeps only the numbers, true or false values and fixed labels its event type marks as never holding words, such as the `source` of an `agent_speech` event; every other payload value is removed. The caller’s words kept elsewhere go too: each captured item’s text and the spoken number as said are emptied, and stored delivery bodies are cleared. The session, its usage and its order stay. Answers 409 while the session has not ended, and 409 `HELD` while it is under a legal hold. Idempotent: a second call answers 200 with zero counts. A session’s transcript is deleted automatically within 7 days whether or not this is called, unless it is under a legal hold.\n\n**Access:** workspace_admin · API key `transcripts:delete`",
         "operationId": "deleteTranscripts",
         "parameters": [
           {
@@ -17273,6 +17283,7 @@
                 "caller_not_joined",
                 "connection_lost",
                 "agent_end",
+                "insufficient_balance",
                 "disclosure_failed",
                 "caller_objected",
                 "busy",
@@ -25087,6 +25098,7 @@
               "session.legal_hold.set",
               "session.staff_token.issued",
               "session.takeover.requested",
+              "session.transcript.deleted",
               "telephony_connection.created",
               "telephony_connection.resynced",
               "telephony_connection.rotated",
@@ -25976,6 +25988,22 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -26106,6 +26134,10 @@
           "ttsModel",
           "ttsVoiceId",
           "ttsOptions",
+          "realtimeProvider",
+          "realtimeModel",
+          "realtimeVoice",
+          "realtimeLanguage",
           "runtimeConfig",
           "catalogId",
           "catalog",
@@ -26338,6 +26370,27 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -26546,6 +26599,27 @@
                 }
               ]
             }
+          },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
           },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
@@ -26801,6 +26875,22 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -26873,6 +26963,10 @@
           "ttsModel",
           "ttsVoiceId",
           "ttsOptions",
+          "realtimeProvider",
+          "realtimeModel",
+          "realtimeVoice",
+          "realtimeLanguage",
           "runtimeConfig",
           "catalogId",
           "presetId",
@@ -27064,6 +27158,27 @@
                 }
               ]
             }
+          },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
           },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
@@ -27271,7 +27386,8 @@
             "enum": [
               "stt",
               "llm",
-              "tts"
+              "tts",
+              "realtime"
             ]
           },
           "docsUrl": {
@@ -27376,7 +27492,8 @@
             "enum": [
               "stt",
               "llm",
-              "tts"
+              "tts",
+              "realtime"
             ]
           },
           "modelId": {
@@ -27403,7 +27520,13 @@
                 "tts.characters",
                 "tts.audio",
                 "tts.input_tokens",
-                "tts.output_tokens"
+                "tts.output_tokens",
+                "realtime.text_input_tokens",
+                "realtime.cached_text_input_tokens",
+                "realtime.audio_input_tokens",
+                "realtime.cached_audio_input_tokens",
+                "realtime.text_output_tokens",
+                "realtime.audio_output_tokens"
               ]
             }
           },
@@ -27515,6 +27638,16 @@
               "type": "string"
             }
           },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tts",
+                "realtime"
+              ]
+            }
+          },
           "description": {
             "type": "string",
             "nullable": true
@@ -27567,6 +27700,7 @@
           "gender",
           "languages",
           "modelIds",
+          "stages",
           "description",
           "tags",
           "accents",
@@ -29923,10 +30057,18 @@
               "tts.audio",
               "tts.input_tokens",
               "tts.output_tokens",
+              "realtime.text_input_tokens",
+              "realtime.cached_text_input_tokens",
+              "realtime.audio_input_tokens",
+              "realtime.cached_audio_input_tokens",
+              "realtime.text_output_tokens",
+              "realtime.audio_output_tokens",
               "telephony.inbound",
               "telephony.outbound",
               "tool.invocation",
-              "embeddings.tokens"
+              "embeddings.tokens",
+              "chat.reply",
+              "chat.tool_block"
             ]
           },
           "unit": {
@@ -30952,6 +31094,14 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "chatReplies": {
+            "type": "number",
+            "description": "Agent replies in text chats."
+          },
+          "chatFee": {
+            "type": "number",
+            "description": "The fee for those replies and for the tool calls they made."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -30966,13 +31116,15 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `chatFee`, `usage`, `telephony` and `numbers`."
           }
         },
         "required": [
           "charges",
           "connectedSeconds",
           "platformFee",
+          "chatReplies",
+          "chatFee",
           "usage",
           "telephony",
           "numbers",
@@ -30994,6 +31146,14 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "chatReplies": {
+            "type": "number",
+            "description": "Agent replies in text chats."
+          },
+          "chatFee": {
+            "type": "number",
+            "description": "The fee for those replies and for the tool calls they made."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -31008,7 +31168,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `chatFee`, `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -31024,6 +31184,8 @@
           "charges",
           "connectedSeconds",
           "platformFee",
+          "chatReplies",
+          "chatFee",
           "usage",
           "telephony",
           "numbers",
@@ -31047,6 +31209,14 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "chatReplies": {
+            "type": "number",
+            "description": "Agent replies in text chats."
+          },
+          "chatFee": {
+            "type": "number",
+            "description": "The fee for those replies and for the tool calls they made."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -31061,7 +31231,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `chatFee`, `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -31083,6 +31253,8 @@
           "charges",
           "connectedSeconds",
           "platformFee",
+          "chatReplies",
+          "chatFee",
           "usage",
           "telephony",
           "numbers",
@@ -31429,10 +31601,18 @@
               "tts.audio",
               "tts.input_tokens",
               "tts.output_tokens",
+              "realtime.text_input_tokens",
+              "realtime.cached_text_input_tokens",
+              "realtime.audio_input_tokens",
+              "realtime.cached_audio_input_tokens",
+              "realtime.text_output_tokens",
+              "realtime.audio_output_tokens",
               "telephony.inbound",
               "telephony.outbound",
               "tool.invocation",
-              "embeddings.tokens"
+              "embeddings.tokens",
+              "chat.reply",
+              "chat.tool_block"
             ]
           },
           "unit": {
@@ -35681,13 +35861,28 @@
           },
           "tts": {
             "$ref": "#/components/schemas/VoiceSessionVoiceResponse"
+          },
+          "realtime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VoiceSessionRealtimeResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
           }
         },
         "required": [
           "name",
           "llm",
           "stt",
-          "tts"
+          "tts",
+          "realtime"
         ]
       },
       "VoiceSessionSpokenNumberReadResponse": {
@@ -35890,6 +36085,7 @@
               "caller_not_joined",
               "connection_lost",
               "agent_end",
+              "insufficient_balance",
               "disclosure_failed",
               "caller_objected",
               "busy",
@@ -36151,6 +36347,40 @@
           "heldSessions",
           "requestedAt",
           "completedAt"
+        ]
+      },
+      "VoiceSessionRealtimeResponse": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "voice": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "modelName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "voice",
+          "language",
+          "providerName",
+          "modelName"
         ]
       },
       "VoiceSessionConfigLlmResponse": {
@@ -36567,6 +36797,20 @@
           "tts": {
             "$ref": "#/components/schemas/VoiceSessionConfigTtsResponse"
           },
+          "realtime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VoiceSessionRealtimeResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigResponse"
           },
@@ -36603,6 +36847,7 @@
           "llm",
           "stt",
           "tts",
+          "realtime",
           "runtimeConfig",
           "presetId",
           "catalogId",
@@ -36736,6 +36981,7 @@
               "caller_not_joined",
               "connection_lost",
               "agent_end",
+              "insufficient_balance",
               "disclosure_failed",
               "caller_objected",
               "busy",
@@ -37703,6 +37949,7 @@
               "stt",
               "llm",
               "tts",
+              "realtime",
               null
             ],
             "nullable": true
@@ -37737,6 +37984,7 @@
               "caller_not_joined",
               "connection_lost",
               "agent_end",
+              "insufficient_balance",
               "disclosure_failed",
               "caller_objected",
               "busy",
