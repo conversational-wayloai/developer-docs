@@ -8,11 +8,13 @@ type WayloVoiceEnd =
   | {
   reason?: WayloVoiceEndReason;
   status: "completed";
+  visitorMessage?: string;
 }
   | {
   error: WayloVoiceError;
   reason?: WayloVoiceEndReason;
   status: "failed";
+  visitorMessage?: string;
 };
 ```
 
@@ -26,6 +28,7 @@ How the call ended, as this browser saw it. The stored session is the record.
 {
   reason?: WayloVoiceEndReason;
   status: "completed";
+  visitorMessage?: string;
 }
 ```
 
@@ -43,6 +46,14 @@ Why the session ended, when the agent reported it.
 readonly status: "completed";
 ```
 
+#### visitorMessage?
+
+```ts
+readonly visitorMessage?: string;
+```
+
+What to show the visitor when a text chat had to stop, such as at its longest length.
+
 ***
 
 ### Type Literal
@@ -52,6 +63,7 @@ readonly status: "completed";
   error: WayloVoiceError;
   reason?: WayloVoiceEndReason;
   status: "failed";
+  visitorMessage?: string;
 }
 ```
 
@@ -74,3 +86,13 @@ Why the session ended, when the agent reported it.
 ```ts
 readonly status: "failed";
 ```
+
+#### visitorMessage?
+
+```ts
+readonly visitorMessage?: string;
+```
+
+What to show the visitor when a text chat couldn't start or had to stop, in the words set on
+the agent. Never says why. Unset when the visitor's own connection dropped, when they have
+to sign in, and in voice calls: then decide on `error.code`.

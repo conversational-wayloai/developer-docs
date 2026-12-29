@@ -12931,6 +12931,7 @@
             "in": "path",
             "schema": {
               "enum": [
+                "chat_credit_out",
                 "document.check_failed",
                 "document.review_needed",
                 "low_credit",
@@ -16858,7 +16859,7 @@
     },
     "/sessions/web": {
       "post": {
-        "description": "Creates the session, its LiveKit room and the agent dispatch, and returns what a browser connects with. The participant token is short-lived and reaches one room only. `purpose` and `consentBasis` are optional. The session plays the agent’s inbound disclosure first, or none when the agent’s `disclosures.webSessions` is `none`. When it plays one and the Organization has no legal name yet, it plays Waylo’s unnamed line instead of the agent’s inbound wording.\n\n**Access:** workspace_member · API key `sessions:write`",
+        "description": "Creates the session, its LiveKit room and the agent dispatch, and returns what a browser connects with. The participant token is short-lived and reaches one room only. `purpose` and `consentBasis` are optional. The session plays the agent’s inbound disclosure first, or none when the agent’s `disclosures.webSessions` is `none`. When it plays one and the Organization has no legal name yet, it plays Waylo’s unnamed line instead of the agent’s inbound wording. A text session carries `visitorMessages`, and a refused one `error.visitorMessage`: the only parts written for the visitor to read.\n\n**Access:** workspace_member · API key `sessions:write`",
         "operationId": "createWebSession",
         "parameters": [
           {
@@ -16913,7 +16914,7 @@
             }
           },
           "402": {
-            "description": "Refused for a prepaid Organization: `reason` `insufficient_balance` when the balance does not cover a hold for every live session plus this one, `live_call_limit` at its live-call limit",
+            "description": "Refused for a prepaid Organization: `reason` `insufficient_balance` when the balance does not cover a hold for every live session plus this one, `live_call_limit` at its live-call limit. For a text session, `insufficient_balance` when there is no credit left, and `live_call_limit` at its live-chat limit",
             "content": {
               "application/json": {
                 "schema": {
@@ -25292,6 +25293,10 @@
               "wrong_account",
               "no_password"
             ]
+          },
+          "visitorMessage": {
+            "type": "string",
+            "description": "On a refused text session: what to show the visitor, in the agent's own wording. It never says why, so it can go to a browser. Keep the other members on your server."
           }
         },
         "required": [
@@ -26046,6 +26051,14 @@
             "type": "string",
             "nullable": true
           },
+          "chatUnavailableMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "chatEndedMessage": {
+            "type": "string",
+            "nullable": true
+          },
           "disclosures": {
             "$ref": "#/components/schemas/AgentDisclosuresResponse"
           },
@@ -26146,6 +26159,8 @@
           "spokenReply",
           "spokenReplyPrompt",
           "objectionClosingLine",
+          "chatUnavailableMessage",
+          "chatEndedMessage",
           "disclosures",
           "documents",
           "tools",
@@ -26436,6 +26451,20 @@
             "maxLength": 500,
             "nullable": true
           },
+          "chatUnavailableMessage": {
+            "type": "string",
+            "default": "Chat isn't available right now. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat with the agent can't start, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "chatEndedMessage": {
+            "type": "string",
+            "default": "Our chat has to end here. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat under way has to stop before it is finished, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
+            "maxLength": 500,
+            "nullable": true
+          },
           "disclosures": {
             "$ref": "#/components/schemas/AgentDisclosuresDto"
           }
@@ -26663,6 +26692,20 @@
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
             "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "chatUnavailableMessage": {
+            "type": "string",
+            "default": "Chat isn't available right now. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat with the agent can't start, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "chatEndedMessage": {
+            "type": "string",
+            "default": "Our chat has to end here. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat under way has to stop before it is finished, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
             "maxLength": 500,
             "nullable": true
           },
@@ -26919,6 +26962,14 @@
             "type": "string",
             "nullable": true
           },
+          "chatUnavailableMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "chatEndedMessage": {
+            "type": "string",
+            "nullable": true
+          },
           "disclosures": {
             "$ref": "#/components/schemas/AgentDisclosuresResponse"
           },
@@ -26974,6 +27025,8 @@
           "spokenReply",
           "spokenReplyPrompt",
           "objectionClosingLine",
+          "chatUnavailableMessage",
+          "chatEndedMessage",
           "disclosures",
           "tools",
           "destinations",
@@ -27222,6 +27275,20 @@
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
             "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "chatUnavailableMessage": {
+            "type": "string",
+            "default": "Chat isn't available right now. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat with the agent can't start, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "chatEndedMessage": {
+            "type": "string",
+            "default": "Our chat has to end here. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat under way has to stop before it is finished, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
             "maxLength": 500,
             "nullable": true
           },
@@ -33846,6 +33913,7 @@
           "type": {
             "type": "string",
             "enum": [
+              "chat_credit_out",
               "document.check_failed",
               "document.review_needed",
               "low_credit",
@@ -33934,6 +34002,7 @@
           "type": {
             "type": "string",
             "enum": [
+              "chat_credit_out",
               "document.check_failed",
               "document.review_needed",
               "low_credit",
@@ -33991,6 +34060,7 @@
           "type": {
             "type": "string",
             "enum": [
+              "chat_credit_out",
               "document.check_failed",
               "document.review_needed",
               "low_credit",
@@ -35588,6 +35658,23 @@
           "credential"
         ]
       },
+      "VisitorMessagesResponse": {
+        "type": "object",
+        "properties": {
+          "unavailable": {
+            "type": "string",
+            "description": "Shown when the chat can't start: the connection or the agent failed."
+          },
+          "ended": {
+            "type": "string",
+            "description": "Shown when the chat breaks off after it started."
+          }
+        },
+        "required": [
+          "unavailable",
+          "ended"
+        ]
+      },
       "WebSessionBootstrapResponse": {
         "type": "object",
         "properties": {
@@ -35623,6 +35710,9 @@
           },
           "turn": {
             "$ref": "#/components/schemas/TurnServerResponse"
+          },
+          "visitorMessages": {
+            "$ref": "#/components/schemas/VisitorMessagesResponse"
           }
         },
         "required": [

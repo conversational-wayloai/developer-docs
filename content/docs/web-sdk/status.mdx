@@ -46,7 +46,7 @@ Next to it, while `network` is `poor` or `lost`: "Your connection is weak, you m
 | `sessionId` | the Waylo session id, once known |
 | `microphoneDeviceId`, `speakerDeviceId` | the chosen device, or the one in use once the call has it; unset or `'default'` means the system default |
 | `timings` | how long each step of the call took, from `start()` on ([Measure start-up time](/web-sdk/timings)) |
-| `end` | set once when the call is over: `{ status: 'completed', reason? }` or `{ status: 'failed', reason?, error }` |
+| `end` | set once when the call is over: `{ status: 'completed', reason?, visitorMessage? }` or `{ status: 'failed', reason?, error, visitorMessage? }`. `visitorMessage` is [for text chats](/web-sdk/text-chat#when-a-chat-cant-work) |
 
 `network` is how well this browser's connection to the call is doing. When it's `poor` or `lost`, show a non-blocking banner; the call goes on, and `connection` says if it's reconnecting.
 

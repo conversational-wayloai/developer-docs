@@ -60,7 +60,7 @@ Each `transcript` event is one message, from the visitor or the agent:
 | `thinking` | The agent is working on an answer |
 | `speaking` | The agent is writing |
 | `reconnecting` | The connection dropped and is coming back |
-| `ended` | The chat is over; `state.end.reason` says why |
+| `ended` | The chat is over. Show `state.end.visitorMessage` when it's set |
 
 `preparing` never shows in a chat, `microphone` stays `off` and `playback` stays `stopped`.
 
@@ -78,13 +78,41 @@ The SDK reconnects and catches up by itself. A message sent while the connection
 
 If the connection doesn't come back within 45 seconds, the chat ends with [`CONNECTION_LOST`](/web-sdk/errors#error-codes).
 
+## When a chat can't work
+
+```ts
+chat.on('state', ({ end }) => {
+  if (end?.visitorMessage) showNotice(end.visitorMessage);
+});
+```
+
+If a chat can't start or has to stop, whatever the reason, `state.end.visitorMessage` holds what to show the visitor. By default:
+
+- A chat that can't start: "Chat isn't available right now. Please contact us directly and our team will help you."
+- A chat that has to stop: "Our chat has to end here. Please contact us directly and our team will help you."
+
+To use your own words, such as your phone number, [set them on the agent](/agents/advanced#when-a-text-chat-cant-work). If your server can't be reached at all, the SDK shows the default.
+
+The visitor never learns the reason, so don't show `end.error` or `end.reason` either. Your server log and the [session](/api/reference/sessions/getSession) have it. Your [session endpoint](/web-sdk/session-endpoint#what-your-endpoint-answers) passes the message on when a chat is refused.
+
+An agent on a [custom LLM](/agents/custom-llm) says its own error line first, and the chat ends only after several failures.
+
+`visitorMessage` isn't set when the chat ended normally, or when the visitor can do something about it. For those, decide on `end.error.code`:
+
+| Code | What to tell the visitor |
+| --- | --- |
+| `CONNECTION_LOST`, or `CONNECTION_FAILED` while they are offline | "Your connection dropped. Check your internet and start a new chat." |
+| `AUTH_REQUIRED` | "Please sign in to chat." |
+| `ACCESS_DENIED` | "You can't use this chat." |
+
 ## How a chat ends
 
 - `stop()` ends it.
 - The agent can end it, if it has an [End call tool](/phone-calls#let-the-agent-hang-up).
 - The agent ends it when the visitor [declines AI or transcription](/agents/advanced#caller-declines-ai-or-transcription).
 - After 10 minutes with no activity it ends with the reason `caller_inactive`.
-- When a prepaid organization runs out of [credit](/organization/billing#when-credit-runs-out), it ends after the reply in progress, with the reason `agent_end`, unless [text chats are free](/organization/billing#what-you-pay-for). The visitor's browser isn't told why. The [session](/api/reference/sessions/getSession) and your [webhooks](/phone-calls/webhooks) say `insufficient_balance`.
+- When a prepaid organization runs out of [credit](/organization/billing#when-credit-runs-out), it ends after the reply in progress, unless [text chats are free](/organization/billing#what-you-pay-for). The visitor sees [your message](#when-a-chat-cant-work) and isn't told why. The [session](/api/reference/sessions/getSession) and your [webhooks](/phone-calls/webhooks) say `insufficient_balance`.
+- When the agent can't write a reply, such as when its model fails, the chat ends with your message.
 
 A chat that has ended can't be reopened. Create a new `WayloVoice` for the next one.
 
@@ -140,6 +168,7 @@ wayloVoice.on('transcript', line => {
 
 wayloVoice.on('state', state => {
   if (state.end) ui.disableSubmitButton();
+  if (state.end?.visitorMessage) showNotice(state.end.visitorMessage); // your own element
 });
 
 document.body.append(ui);

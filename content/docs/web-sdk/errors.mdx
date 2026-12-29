@@ -29,6 +29,7 @@ The session endpoint must be on the page's own origin, so you don't need CORS. A
 - A failed `start()` rejects with a `WayloVoiceError`, and the last state has `state.end` with `status: 'failed'` and the same `error`. It does not also emit an `error` event.
 - Problems after `start()` resolved come as `error` events, and in `state.end.error` if they end the call.
 - `stop()` never rejects.
+- In a [text chat](/web-sdk/text-chat#when-a-chat-cant-work), show `state.end.visitorMessage` when it's set, in place of the words below.
 
 Decide on `code`, not on the message: codes stay fixed, messages may change.
 
@@ -41,6 +42,7 @@ Decide on `code`, not on the message: codes stay fixed, messages may change.
 | `LIMIT_REACHED` | The session endpoint answered 429. | "Too many calls right now. Try again in a minute." | Yes, later |
 | `INVALID_SESSION` | The session endpoint's 200 body is not a Waylo session, or not of the `modality` asked for; forward both unchanged. | "Something went wrong. Please try again later." | No, fix the endpoint |
 | `SESSION_EXPIRED` | The session expired or was rejected. | "Please try again." | Yes, new call |
+| `CHAT_UNAVAILABLE` | A text chat couldn't start: the session endpoint refused it, or it closed while starting. | `state.end.visitorMessage` | Yes, later |
 | `CONNECTION_FAILED` | The endpoint failed or took over 15 s, the call could not connect, or the call server ended it with an error. | "Couldn't connect. Check your internet and try again." | Yes |
 | `CONNECTION_LOST` | The visitor's connection dropped mid-call and the call could not continue: reconnecting failed, took over 45 s, or found no agent within 5 s of reconnecting. | "Your connection dropped. Check your internet and start a new call." | Yes, new call |
 | `MICROPHONE_DENIED` | The visitor or the browser blocked the microphone. | "Allow the microphone in your browser, then try again." | After allowing it |
@@ -57,7 +59,7 @@ Decide on `code`, not on the message: codes stay fixed, messages may change.
 
 ## Waylo API errors
 
-What your session endpoint can get back from `POST /sessions/web`. Log the status and `error.code` on your server and answer `502`; they are about your setup, not the visitor. The body is `{ "error": { "code", "message" } }`.
+What your session endpoint can get back from `POST /sessions/web`. Log the status and `error.code` on your server and answer `502`; they are about your setup, not the visitor. The body is `{ "error": { "code", "message" } }`. For a text chat, answer `503` with `error.visitorMessage`, which can be missing, and [nothing else](/web-sdk/session-endpoint#what-your-endpoint-answers).
 
 | Status | Likely cause |
 | --- | --- |
@@ -75,5 +77,6 @@ What your session endpoint can get back from `POST /sessions/web`. Log the statu
 - Reusing a `WayloVoice` for a second call (`ALREADY_STARTED`).
 - Calling `start()` after an `await` in the click handler. Audio may be blocked; handle `playback: 'blocked'`.
 - A session endpoint that changes the Waylo response.
+- Showing `error.message` or `error.code` to a visitor whose text chat failed. Show `state.end.visitorMessage`.
 - A session endpoint that drops `modality`, so a [text chat](/web-sdk/text-chat) gets a voice session (`INVALID_SESSION`).
 - Opening the page over plain http other than `localhost`: browsers then give no microphone.
