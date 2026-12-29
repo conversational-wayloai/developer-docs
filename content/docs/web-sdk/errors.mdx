@@ -77,6 +77,6 @@ What your session endpoint can get back from `POST /sessions/web`. Log the statu
 - Reusing a `WayloVoice` for a second call (`ALREADY_STARTED`).
 - Calling `start()` after an `await` in the click handler. Audio may be blocked; handle `playback: 'blocked'`.
 - A session endpoint that changes the Waylo response.
-- Showing `error.message` or `error.code` to a visitor whose text chat failed. Show `state.end.visitorMessage`.
+- Showing `error.message` or `error.code` to a visitor whose text chat failed. Show `state.end.visitorMessage`. When it isn't set, the visitor has to sign in, has no access or lost their own connection: pick your text by `error.code`, as in [What a visitor sees](/web-sdk/text-chat#when-a-chat-cant-work).
 - A session endpoint that drops `modality`, so a [text chat](/web-sdk/text-chat) gets a voice session (`INVALID_SESSION`).
 - Opening the page over plain http other than `localhost`: browsers then give no microphone.
