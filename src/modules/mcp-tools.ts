@@ -18,25 +18,27 @@ export interface McpTool {
 
 /**
  * The MCP server's tools, by the rule in `mcp-tools.service.ts`: every operation a key may call,
- * minus file transfer and key management, plus the tools only a person has.
+ * minus file transfer, key management and the ones that take an outside address, plus the tools only
+ * a person has.
  */
 export function mcpTools(): McpTool[] {
-  const { destructive, fileTransfer, keyManagement, keyOnly, personTools } = JSON.parse(
-    readFileSync(LISTS, 'utf8'),
-  ) as {
-    destructive: string[];
-    fileTransfer: string[];
-    keyManagement: string[];
-    keyOnly: string[];
-    personTools: string[];
-  };
+  const { destructive, fileTransfer, keyManagement, keyOnly, outsideAddress, personTools } =
+    JSON.parse(readFileSync(LISTS, 'utf8')) as {
+      destructive: string[];
+      fileTransfer: string[];
+      keyManagement: string[];
+      keyOnly: string[];
+      outsideAddress: string[];
+      personTools: string[];
+    };
 
-  // `pnpm sync:api` writes all five lists; a missing one means a stale or hand-edited file.
+  // `pnpm sync:api` writes all six lists; a missing one means a stale or hand-edited file.
   for (const [key, list] of Object.entries({
     destructive,
     fileTransfer,
     keyManagement,
     keyOnly,
+    outsideAddress,
     personTools,
   })) {
     if (!Array.isArray(list))
@@ -49,7 +51,13 @@ export function mcpTools(): McpTool[] {
     for (const operation of Object.values(item) as Operation[]) {
       const name = operation.operationId;
 
-      if (!name || fileTransfer.includes(name) || keyManagement.includes(name)) continue;
+      if (
+        !name ||
+        fileTransfer.includes(name) ||
+        keyManagement.includes(name) ||
+        outsideAddress.includes(name)
+      )
+        continue;
       if (!keyCallable(operation) && !personTools.includes(name)) continue;
 
       tools.push({

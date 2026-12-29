@@ -35,6 +35,12 @@ On a call, **Latency** shows the same figures for that call alone. In **Events**
 
 Click a time to see every step: deciding the caller had finished, transcribing, the model, any tool, the voice, and the delay before the sound played. The longest step is the one to fix.
 
+## After a transcript is deleted
+
+When a call's transcript is deleted, automatically or through the API, its replies still count in **Response time** and **Latency**, under the same kind and with the same times. The words of the transcript aren't kept. **Events** no longer shows the three times on each reply, or the steps behind them, because they appear beside the reply's words.
+
+Calls whose transcript was deleted before Waylo Voice started keeping the kind are an exception: their fixed replies after a tool count as **Replies after a tool**. Their times are still right, but the kind can't be restored. **Response time** covers only the last 7 days, so these calls drop out of it. On such a call, don't rely on the split between those two kinds in **Latency**.
+
 ## When it's slow
 
 | Slow step | Try |

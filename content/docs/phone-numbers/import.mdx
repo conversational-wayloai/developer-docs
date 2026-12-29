@@ -13,7 +13,9 @@ If you already have a number at Twilio, import it, and an agent answers it. You 
 Waylo moves the number off any trunk it was on. Retire it in Waylo and it goes back to its own voice configuration at Twilio.
 </Callout>
 
-Importing a number over the API: [import phone number](/api/reference/phone-numbers/importPhoneNumber).
+You can import only from a connection to your own Twilio account. The **Waylo** connection, marked **Managed by Waylo**, holds the numbers you [buy from Waylo](/phone-numbers), so there's nothing to import from it.
+
+Over the API: [import phone number](/api/reference/phone-numbers/importPhoneNumber). With the Waylo connection's `connectionId`, it answers `422`.
 
 ## Retire a number
 
