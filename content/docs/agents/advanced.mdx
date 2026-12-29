@@ -74,7 +74,27 @@ The timezone the agent uses for the date and time. It's the workspace's unless y
 
 ## Over the API
 
-These settings are in `runtimeConfig`, in milliseconds, except `objectionClosingLine` and `timezone`, which are on the agent.
+These settings, and the [sounds](/agents/speech-and-model#background-sound), are in `runtimeConfig`, except `objectionClosingLine` and `timezone`, which are on the agent. Times ending in `Ms` are in milliseconds, where the dashboard shows seconds:
+
+| Field | Setting | Unit |
+| --- | --- | --- |
+| `endpointing.mode` | **Timing mode** | `fixed` or `dynamic` |
+| `endpointing.minDelayMs`, `endpointing.maxDelayMs` | **Response wait** | Milliseconds |
+| `endpointing.alpha` | **Adaptation speed** | A ratio from 0.5 to 1. Lower adapts faster: `0.9` is 10% in the dashboard, `0.5` is 50% |
+| `vad.activationThreshold` | **Speech threshold** | A ratio from 0.1 to 0.9, as in the dashboard |
+| `vad.minSpeechDurationMs` | **Minimum speech** | Milliseconds |
+| `vad.minSilenceDurationMs` | **Minimum silence** | Milliseconds |
+| `silenceTimeoutMs` | **Silence timeout** | Milliseconds |
+| `silenceRetryAttempts` | **Check-ins** | A number of times |
+| `closing.enabled` | **End on goodbye** | `true` or `false` |
+| `closing.maxClosingTurns` | **Replies after goodbye** | A number of replies |
+| `closing.closingSilenceMs` | **Goodbye silence** | Milliseconds |
+| `backgroundAudio.sound` | **Background sound** | `off`, `default`, `office_quiet`, `office_busy` or `restaurant` |
+| `backgroundAudio.volume` | **Background volume** | A ratio from 0 to 1 |
+| `backgroundAudio.delaySeconds` | **Background delay** | Seconds, 0 to 10 |
+| `thinkingSound.enabled` | **Thinking sound** | `true` or `false` |
+| `thinkingSound.volume` | **Volume** | A ratio from 0 to 1 |
+| `thinkingSound.delaySeconds` | **Delay** | Seconds, 0.3 to 4 |
 
 <Callout type="warn" title="runtimeConfig is replaced whole">
 A setting you leave out goes back to its default, and the background sound goes off. [Get the agent](/api/reference/agents/getAgent) first and send back everything you want to keep.
@@ -85,6 +105,6 @@ Two groups have no field in the dashboard:
 | Field | Does | Default | Range |
 | --- | --- | --- | --- |
 | `interruption.minWords` | Words the caller must say before the agent stops talking. Above 0, a one-word answer said over the agent gets no reply. | 0 | 0 to 2 |
-| `interruption.minSpeechMs` | How long the caller must speak before sound alone stops the agent. | 500 | 0 to 2000 |
+| `interruption.minSpeechMs` | How long the caller must speak before sound alone stops the agent, in milliseconds. | 500 | 0 to 2000 |
 | `noiseSuppression.telephony` | Filter background noise on phone calls. It can make a crowd harder to transcribe. | `false` | |
 | `noiseSuppression.web` | Filter background noise on web calls. Browsers already do. | `false` | |

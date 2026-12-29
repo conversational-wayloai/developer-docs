@@ -3,7 +3,7 @@
   "paths": {
     "/activity": {
       "get": {
-        "description": "The tenant’s activity feed, newest first, keyset-paginated. Filter by target, actor, action and an occurred-at range. Scoped to the caller’s tenant; another tenant’s records are never returned.\n\n**Access:** tenant_admin",
+        "description": "The tenant’s activity feed, newest first, keyset-paginated. Filter by target, actor, acting API key (`actorApiKeyId`, live or revoked), action and an occurred-at range. Scoped to the caller’s tenant; another tenant’s records are never returned.\n\n**Access:** tenant_admin",
         "operationId": "listActivity",
         "parameters": [
           {
@@ -78,6 +78,15 @@
             }
           },
           {
+            "name": "actorApiKeyId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "action",
             "required": false,
             "in": "query",
@@ -136,6 +145,7 @@
                 "session.legal_hold.set",
                 "session.staff_token.issued",
                 "session.takeover.requested",
+                "session.transcript.deleted",
                 "telephony_connection.created",
                 "telephony_connection.resynced",
                 "telephony_connection.rotated",
@@ -13712,7 +13722,7 @@
         ]
       },
       "delete": {
-        "description": "Delete one session’s transcript lines and clear its event bodies. Event rows stay, with their timing and the numbers their type declares; every other payload value is removed. The caller’s words kept elsewhere go too: each captured item’s text and the spoken number as said are emptied, and stored delivery bodies are cleared. The session, its usage and its order stay. Answers 409 while the session has not ended, and 409 `HELD` while it is under a legal hold. Idempotent: a second call answers 200 with zero counts. A session’s transcript is deleted automatically within 7 days whether or not this is called.\n\n**Access:** workspace_admin · API key `transcripts:delete`",
+        "description": "Delete one session’s transcript lines and clear its event bodies. Event rows stay, with every field outside `payload`. A payload keeps only the numbers, true or false values and fixed labels its event type marks as never holding words, such as the `source` of an `agent_speech` event; every other payload value is removed. The caller’s words kept elsewhere go too: each captured item’s text and the spoken number as said are emptied, and stored delivery bodies are cleared. The session, its usage and its order stay. Answers 409 while the session has not ended, and 409 `HELD` while it is under a legal hold. Idempotent: a second call answers 200 with zero counts. A session’s transcript is deleted automatically within 7 days whether or not this is called, unless it is under a legal hold.\n\n**Access:** workspace_admin · API key `transcripts:delete`",
         "operationId": "deleteTranscripts",
         "parameters": [
           {
@@ -14081,7 +14091,7 @@
         ]
       },
       "put": {
-        "description": "Create the Organization's business profile and submit it to Twilio, or correct a rejected or failed one. Answers the profile with its status: a carrier failure is its `failed` state and is retried by Waylo. Refused while in review or once approved. After the profile is approved, only a rejected caller ID review can be resubmitted, with unchanged details.\n\n**Access:** tenant_admin · API key `business_profile:write`",
+        "description": "Create the Organization's business profile and submit it to Twilio, or correct a rejected or failed one. Answers the profile with its status: a carrier failure is its `failed` state and is retried by Waylo. Refused while in review or once approved. After the profile is approved, only a caller ID review that was rejected or failed can be resubmitted, with unchanged details.\n\n**Access:** tenant_admin · API key `business_profile:write`",
         "operationId": "putBusinessProfile",
         "parameters": [],
         "requestBody": {
@@ -14136,7 +14146,7 @@
             }
           },
           "409": {
-            "description": "In review, approved, being updated or removed, or the organization is retired",
+            "description": "In review, being updated or removed, or approved, unless its caller ID review was rejected or failed and the details are unchanged. Also when the organization is retired",
             "content": {
               "application/json": {
                 "schema": {
@@ -24932,6 +24942,7 @@
               "session.legal_hold.set",
               "session.staff_token.issued",
               "session.takeover.requested",
+              "session.transcript.deleted",
               "telephony_connection.created",
               "telephony_connection.resynced",
               "telephony_connection.rotated",
@@ -25534,7 +25545,7 @@
         "properties": {
           "telephony": {
             "type": "boolean",
-            "description": "Whether phone calls filter background noise from the caller’s audio. Off by default: in testing it made crowd babble transcribe worse (WER 22.4% to 26.6%) with overall accuracy flat, so it is turned on per agent for real-call trials.",
+            "description": "Whether phone calls filter background noise from the caller’s audio. Off by default: turn it on per agent.",
             "default": false
           },
           "web": {
@@ -25817,6 +25828,22 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -25946,6 +25973,10 @@
           "ttsModel",
           "ttsVoiceId",
           "ttsOptions",
+          "realtimeProvider",
+          "realtimeModel",
+          "realtimeVoice",
+          "realtimeLanguage",
           "runtimeConfig",
           "catalogId",
           "catalog",
@@ -26172,6 +26203,27 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -26213,6 +26265,7 @@
           "objectionClosingLine": {
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
+            "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
             "maxLength": 500,
             "nullable": true
           },
@@ -26374,6 +26427,27 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -26415,6 +26489,7 @@
           "objectionClosingLine": {
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
+            "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
             "maxLength": 500,
             "nullable": true
           },
@@ -26623,6 +26698,22 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -26694,6 +26785,10 @@
           "ttsModel",
           "ttsVoiceId",
           "ttsOptions",
+          "realtimeProvider",
+          "realtimeModel",
+          "realtimeVoice",
+          "realtimeLanguage",
           "runtimeConfig",
           "catalogId",
           "presetId",
@@ -26880,6 +26975,27 @@
               ]
             }
           },
+          "realtimeProvider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              null
+            ],
+            "nullable": true
+          },
+          "realtimeModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeVoice": {
+            "type": "string",
+            "nullable": true
+          },
+          "realtimeLanguage": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigDto"
           },
@@ -26921,6 +27037,7 @@
           "objectionClosingLine": {
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
+            "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
             "maxLength": 500,
             "nullable": true
           },
@@ -27085,7 +27202,8 @@
             "enum": [
               "stt",
               "llm",
-              "tts"
+              "tts",
+              "realtime"
             ]
           },
           "docsUrl": {
@@ -27190,7 +27308,8 @@
             "enum": [
               "stt",
               "llm",
-              "tts"
+              "tts",
+              "realtime"
             ]
           },
           "modelId": {
@@ -27217,7 +27336,13 @@
                 "tts.characters",
                 "tts.audio",
                 "tts.input_tokens",
-                "tts.output_tokens"
+                "tts.output_tokens",
+                "realtime.text_input_tokens",
+                "realtime.cached_text_input_tokens",
+                "realtime.audio_input_tokens",
+                "realtime.cached_audio_input_tokens",
+                "realtime.text_output_tokens",
+                "realtime.audio_output_tokens"
               ]
             }
           },
@@ -27329,6 +27454,16 @@
               "type": "string"
             }
           },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tts",
+                "realtime"
+              ]
+            }
+          },
           "description": {
             "type": "string",
             "nullable": true
@@ -27381,6 +27516,7 @@
           "gender",
           "languages",
           "modelIds",
+          "stages",
           "description",
           "tags",
           "accents",
@@ -27549,6 +27685,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -27674,6 +27811,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -27738,6 +27876,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28067,6 +28206,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28159,6 +28299,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "inbound"
             ],
@@ -28216,6 +28357,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28341,6 +28483,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28486,6 +28629,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28599,6 +28743,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28712,6 +28857,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28882,6 +29028,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "inbound"
             ]
@@ -28930,6 +29077,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29280,6 +29428,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29520,6 +29669,7 @@
           },
           "callMode": {
             "type": "string",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29723,6 +29873,12 @@
               "tts.audio",
               "tts.input_tokens",
               "tts.output_tokens",
+              "realtime.text_input_tokens",
+              "realtime.cached_text_input_tokens",
+              "realtime.audio_input_tokens",
+              "realtime.cached_audio_input_tokens",
+              "realtime.text_output_tokens",
+              "realtime.audio_output_tokens",
               "telephony.inbound",
               "telephony.outbound",
               "tool.invocation",
@@ -31221,6 +31377,12 @@
               "tts.audio",
               "tts.input_tokens",
               "tts.output_tokens",
+              "realtime.text_input_tokens",
+              "realtime.cached_text_input_tokens",
+              "realtime.audio_input_tokens",
+              "realtime.cached_audio_input_tokens",
+              "realtime.text_output_tokens",
+              "realtime.audio_output_tokens",
               "telephony.inbound",
               "telephony.outbound",
               "tool.invocation",
@@ -35449,13 +35611,28 @@
           },
           "tts": {
             "$ref": "#/components/schemas/VoiceSessionVoiceResponse"
+          },
+          "realtime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VoiceSessionRealtimeResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
           }
         },
         "required": [
           "name",
           "llm",
           "stt",
-          "tts"
+          "tts",
+          "realtime"
         ]
       },
       "VoiceSessionSpokenNumberReadResponse": {
@@ -35913,6 +36090,40 @@
           "completedAt"
         ]
       },
+      "VoiceSessionRealtimeResponse": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "voice": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "modelName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "voice",
+          "language",
+          "providerName",
+          "modelName"
+        ]
+      },
       "VoiceSessionConfigLlmResponse": {
         "type": "object",
         "properties": {
@@ -36327,6 +36538,20 @@
           "tts": {
             "$ref": "#/components/schemas/VoiceSessionConfigTtsResponse"
           },
+          "realtime": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VoiceSessionRealtimeResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
           "runtimeConfig": {
             "$ref": "#/components/schemas/AgentRuntimeConfigResponse"
           },
@@ -36363,6 +36588,7 @@
           "llm",
           "stt",
           "tts",
+          "realtime",
           "runtimeConfig",
           "presetId",
           "catalogId",
@@ -37424,6 +37650,7 @@
               "stt",
               "llm",
               "tts",
+              "realtime",
               null
             ],
             "nullable": true

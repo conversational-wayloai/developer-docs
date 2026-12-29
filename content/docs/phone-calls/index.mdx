@@ -50,7 +50,7 @@ A **Warm** transfer keeps the caller on hold while the number rings. When someon
 
 If the person hangs up before they are connected, the transfer fails and the caller stays with the agent. If the caller hangs up, the call ends.
 
-A transfer isn't tried, and the caller stays with the agent, when the call was already transferred or another transfer is in progress, when your organization's outbound calling is suspended, or when the number to transfer to is one of your Waylo numbers or is in Alaska.
+A transfer isn't tried, and the caller stays with the agent, when the call was already transferred or another transfer is in progress, when your organization's outbound calling is suspended, or when the number to transfer to is one of your Waylo numbers or is in Alaska. A warm transfer isn't tried either while the number that was called shows [**Payment due**](/phone-numbers#cost-and-renewal).
 
 A call can try at most 3 transfers; one that couldn't start doesn't count. Over the API, [create the tool](/api/reference/tools/createTool) with `type` `transfer_call` and `config: { "phoneNumber": "+15125550123" }`, plus `handoffMessage` for a custom message. For a warm transfer, add `mode: "warm"` and `briefSource`: `summary`, or `message` with the text in `briefMessage`. On an imported number, a cold transfer needs the connection's `transfers.cold` to be `ready`, and a warm one needs both `transfers.cold` and `transfers.warm`. [Ending the session](/api/reference/sessions/endSession) after a warm transfer hangs up both the caller and the person who answered.
 
