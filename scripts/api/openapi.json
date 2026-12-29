@@ -26600,7 +26600,6 @@
           },
           "guardrailMode": {
             "type": "string",
-            "default": "block",
             "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` add a fee for each minute of a call they check, on Waylo's provider key or your own: `guardrailsFeePerMinute` of the billing, for who can read it. `watch_free` and `off` are free. An update that leaves this out keeps the current mode. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. That is also so for an agent with a custom LLM (`brainUrl`). No check runs while the agent is on a realtime model.",
             "enum": [
               "block",
@@ -26619,28 +26618,23 @@
           },
           "guardrailLine": {
             "type": "string",
-            "default": "Sorry, I can't help with that on this call. What else can I help you with?",
             "maxLength": 300,
             "nullable": true
           },
           "guardrailProvider": {
             "type": "string",
-            "default": "openai",
             "description": "The provider of `guardrailModel`."
           },
           "guardrailModel": {
             "type": "string",
-            "default": "gpt-6-luna",
             "description": "The model that looks for attempts to change the instructions and for topics to avoid, in `block` and `watch`. One of the `checks` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
           },
           "guardrailModerationProvider": {
             "type": "string",
-            "default": "openai",
             "description": "The provider of `guardrailModerationModel`."
           },
           "guardrailModerationModel": {
             "type": "string",
-            "default": "omni-moderation-latest",
             "description": "The model that looks for harmful replies, in every mode but `off`. One of the `moderation` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
           },
           "disclosures": {
@@ -27232,7 +27226,6 @@
           },
           "guardrailMode": {
             "type": "string",
-            "default": "block",
             "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` add a fee for each minute of a call they check, on Waylo's provider key or your own: `guardrailsFeePerMinute` of the billing, for who can read it. `watch_free` and `off` are free. An update that leaves this out keeps the current mode. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. That is also so for an agent with a custom LLM (`brainUrl`). No check runs while the agent is on a realtime model.",
             "enum": [
               "block",
@@ -27251,28 +27244,23 @@
           },
           "guardrailLine": {
             "type": "string",
-            "default": "Sorry, I can't help with that on this call. What else can I help you with?",
             "maxLength": 300,
             "nullable": true
           },
           "guardrailProvider": {
             "type": "string",
-            "default": "openai",
             "description": "The provider of `guardrailModel`."
           },
           "guardrailModel": {
             "type": "string",
-            "default": "gpt-6-luna",
             "description": "The model that looks for attempts to change the instructions and for topics to avoid, in `block` and `watch`. One of the `checks` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
           },
           "guardrailModerationProvider": {
             "type": "string",
-            "default": "openai",
             "description": "The provider of `guardrailModerationModel`."
           },
           "guardrailModerationModel": {
             "type": "string",
-            "default": "omni-moderation-latest",
             "description": "The model that looks for harmful replies, in every mode but `off`. One of the `moderation` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
           },
           "documentIds": {
