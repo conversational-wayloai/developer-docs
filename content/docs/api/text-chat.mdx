@@ -52,7 +52,7 @@ curl -X POST {{API_URL}}/sessions/$SESSION_ID/end \
   -d '{ "reason": "user_hangup" }'
 ```
 
-The agent can end it too, if it has an [End call tool](/phone-calls#let-the-agent-hang-up), and it does when someone [declines AI or transcription](/agents/advanced#caller-declines-ai-or-transcription). After 10 minutes with no activity the chat ends with `caller_inactive`. A chat that has ended can't be reopened: create a new one.
+The agent can end it too, if it has an [End call tool](/phone-calls#let-the-agent-hang-up), and it does when someone [declines AI or transcription](/agents/advanced#caller-declines-ai-or-transcription). After 10 minutes with no activity the chat ends with `caller_inactive`. When a prepaid organization runs out of credit, the chat ends after the reply in progress, with `insufficient_balance`. A chat that has ended can't be reopened: create a new one.
 
 ## Errors
 

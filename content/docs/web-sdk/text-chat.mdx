@@ -84,6 +84,7 @@ If the connection doesn't come back within 45 seconds, the chat ends with [`CONN
 - The agent can end it, if it has an [End call tool](/phone-calls#let-the-agent-hang-up).
 - The agent ends it when the visitor [declines AI or transcription](/agents/advanced#caller-declines-ai-or-transcription).
 - After 10 minutes with no activity it ends with the reason `caller_inactive`.
+- When a prepaid organization runs out of [credit](/organization/billing#when-credit-runs-out), it ends after the reply in progress, with the reason `agent_end`. The visitor's browser isn't told why. The [session](/api/reference/sessions/getSession) and your [webhooks](/phone-calls/webhooks) say `insufficient_balance`.
 
 A chat that has ended can't be reopened. Create a new `WayloVoice` for the next one.
 
