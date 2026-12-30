@@ -24056,7 +24056,7 @@
         ]
       },
       "put": {
-        "description": "Turn post-call analysis on or off for an agent and choose what its calls are analyzed for, replacing the setup it has. While it is on, the transcript of each finished call is sent once more to the `model` chosen, or with none chosen to the model the agent runs on or its custom LLM. An agent on a realtime model is then read by a written model of the same provider. A call that is analyzed is charged an analysis fee for each connected minute, once however often it is run again. An analysis on Waylo’s key is also charged as model usage, once for each result asked for; on your own provider key or custom LLM your provider bills you for the model. Each save replaces the choice, so send the `model` you want to keep. The result is `analysis` on the session and the `session.analyzed` event.\n\n**Access:** workspace_admin · API key `agents:write`",
+        "description": "Turn post-call analysis on or off for an agent and choose what its calls are analyzed for, replacing the setup it has. While it is on, the transcript of each finished call is sent once more to the `model` chosen, or with none chosen to the model the agent runs on or its custom LLM. An agent on a realtime model is then read by a written model of the same provider. Each time a call is analyzed it is charged an analysis fee for each connected minute. An analysis on Waylo’s key is also charged as model usage, once for each result asked for; on your own provider key or custom LLM your provider bills you for the model. Each save replaces the choice, so send the `model` you want to keep. The result is `analysis` on the session and the `session.analyzed` event.\n\n**Access:** workspace_admin · API key `agents:write`",
         "operationId": "saveAgentAnalysis",
         "parameters": [
           {
@@ -24189,7 +24189,7 @@
     },
     "/sessions/{sessionId}/analysis": {
       "post": {
-        "description": "Analyze an ended call, again or for the first time, with its agent’s setup as it is now. Answers 202 with the run waiting; read `analysis` on the session, or wait for `session.analyzed`. The last results stay until the new ones replace them. A call whose run is already waiting or under way keeps that one.\n\n**Access:** workspace_member · API key `sessions:write` + `transcripts:read`",
+        "description": "Analyze an ended call, again or for the first time, with its agent’s setup as it is now. Each analysis is charged: the fee for each connected minute of the call and, on Waylo’s key, the model usage. Answers 202 with the run waiting; read `analysis` on the session, or wait for `session.analyzed`. The last results stay until the new ones replace them. A call whose run is already waiting or under way keeps that one.\n\n**Access:** workspace_member · API key `sessions:write` + `transcripts:read`",
         "operationId": "runSessionAnalysis",
         "parameters": [
           {
@@ -40789,7 +40789,7 @@
           },
           "feePerMinute": {
             "type": "number",
-            "description": "What Waylo charges for each connected minute of a call once it is analyzed, whichever model or key reads it. Null when you may not read the billing: that takes the owner, or a key with `billing:read`.",
+            "description": "What Waylo charges for each connected minute of a call each time it is analyzed, whichever model or key reads it. Null when you may not read the billing: that takes the owner, or a key with `billing:read`.",
             "nullable": true
           },
           "currency": {
@@ -40829,7 +40829,7 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "Turns analysis on or off. While it is on, the transcript of every call this agent ends is sent once more for analysis. A call that is analyzed is charged an analysis fee for each connected minute and, on Waylo’s key, the model usage."
+            "description": "Turns analysis on or off. While it is on, the transcript of every call this agent ends is sent once more for analysis. Each time a call is analyzed it is charged an analysis fee for each connected minute and, on Waylo’s key, the model usage."
           },
           "model": {
             "oneOf": [
