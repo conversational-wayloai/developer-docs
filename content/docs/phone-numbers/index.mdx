@@ -41,7 +41,7 @@ A bought number costs its monthly price: the first month when you buy it, then o
 If your organization is prepaid and a renewal takes the balance below zero:
 
 1. The number is **held** and shows **Payment due**. Its calls are refused while the balance is short.
-2. Top up and calls work again on the next call. The **Payment due** label can take up to an hour to clear.
+2. Top up, and incoming calls work again on the next call. Outgoing calls and [warm transfers](/phone-calls#transfer-to-a-person) from the number work again when the **Payment due** label clears, which can take up to an hour.
 3. Still unpaid at the next renewal, the number is **released**: it goes back to the carrier, and anyone may buy it. The unpaid month stays on your balance.
 
 A purchase is refused with `402 PAYMENT_REQUIRED` (`insufficient_balance`) when a prepaid balance doesn't cover the first month.
