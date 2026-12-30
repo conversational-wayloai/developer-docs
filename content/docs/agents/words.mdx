@@ -70,6 +70,6 @@ Deepgram charges extra to listen for words. That's only on your bill if your org
 - An agent's list is `vocabulary`, on [create](/api/reference/agents/createAgent), [update](/api/reference/agents/updateAgent) and its draft. It's replaced whole, and `[]` clears it.
 - A workspace's list has its own [read](/api/reference/workspaces/getWorkspaceVocabulary) and [update](/api/reference/workspaces/updateWorkspaceVocabulary), which also replaces it whole.
 - An entry is `{ "word": "WX-100", "sayAs": "W X one hundred", "boost": true, "matchCase": false }`. `boost` is **Listen for it**, and is `false` when left out. Set `sayAs`, `boost` or both.
-- A list names a word once. A repeat answers `400`, and so does a word with a line break, `<` or `>`. A disabled workspace refuses the update with `409`.
+- A list names a word once. A repeat answers `400`. So does an entry with neither `sayAs` nor `boost`, or a word with a line break, `<` or `>`. A disabled workspace refuses the update with `409`.
 - Each model's limit is `keyterms` in the [provider catalog](/api/reference/provider-catalog/getProviderCatalog). It's `null` when the model can't listen for words, and its `billedSeparately` says whether the provider charges extra for them. A list over the limit is still saved.
 - The [MCP server](/mcp-server/tools) has the same tools. A key limited to one workspace can set an agent's words, but can't read or change the workspace's.
