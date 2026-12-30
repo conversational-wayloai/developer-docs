@@ -4,6 +4,8 @@ description: Fix timing, background noise, silence and how calls end.
 icon: SlidersHorizontal
 ---
 
+Most of these settings are about speech, so they do nothing in a [text chat](/web-sdk/text-chat). Two work there too: the [timezone](#timezone), and what the agent says when someone [declines AI or transcription](#caller-declines-ai-or-transcription).
+
 The defaults suit most agents. Come here when something sounds off in a call. Open the agent, then its **Advanced** tab.
 
 ## Start from what you hear
@@ -53,7 +55,7 @@ What happens when the caller goes quiet. The agent checks in, and after the last
 
 ## Call ending
 
-What happens after the agent says its closing line. The agent needs an [End call tool](/phone-calls#let-the-agent-hang-up).
+What happens after the agent says its closing line. The agent needs an [End call tool](/phone-calls#let-the-agent-hang-up). A text chat doesn't use these settings: when the agent ends it with that tool, it ends as soon as the closing line is written. See [how a chat ends](/web-sdk/text-chat#how-a-chat-ends).
 
 | Setting | Does | Default | Range |
 | --- | --- | --- | --- |
@@ -63,11 +65,22 @@ What happens after the agent says its closing line. The agent needs an [End call
 
 ## Caller declines AI or transcription
 
-What the agent says when a caller doesn't want to talk to an AI, or doesn't want to be recorded or transcribed. The call then ends. When the agent recognizes the objection right away, nothing said from the objection on is kept, not even the objection itself. When it recognizes it late, what was said up to that moment can stay in the transcript, the objection included. The transcript keeps what was said before the objection.
+What the agent says when a caller doesn't want to talk to an AI, or doesn't want to be recorded or transcribed. The call or chat then ends. When the agent recognizes the objection right away, nothing said from the objection on is kept, not even the objection itself. When it recognizes it late, what was said up to that moment can stay in the transcript, the objection included. The transcript keeps what was said before the objection.
 
 The default is "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye." It's in English: choose **Custom** and write your own if the agent speaks another language.
 
 An agent with a [Custom LLM](/agents/custom-llm#what-works-differently) doesn't use it.
+
+## When a text chat can't work
+
+If a [text chat](/web-sdk/text-chat) can't start or has to stop, for any reason, the visitor reads a message from you. They never see the reason.
+
+- **Chat can't start**: by default, "Chat isn't available right now. Please contact us directly and our team will help you."
+- **Chat has to end**: by default, "Our chat has to end here. Please contact us directly and our team will help you."
+
+To write your own, choose **Custom**. A message is up to 500 characters. Say what the visitor can do next, such as calling you, and don't give a reason: the same message is used for every one.
+
+These messages cover an organization out of credit, too many open chats, an agent that is switched off, a model or key that fails, a server error, and a chat at its longest length. They aren't used when the visitor or the agent ends the chat, or when the visitor's own connection drops.
 
 ## Timezone
 
@@ -75,7 +88,7 @@ The timezone the agent uses for the date and time. It's the workspace's unless y
 
 ## Over the API
 
-These settings, and the [sounds](/agents/speech-and-model#background-sound), are in `runtimeConfig`, except `objectionClosingLine` and `timezone`, which are on the agent. Times ending in `Ms` are in milliseconds, where the dashboard shows seconds:
+These settings, and the [sounds](/agents/speech-and-model#background-sound), are in `runtimeConfig`, except `objectionClosingLine`, `chatUnavailableMessage`, `chatEndedMessage` and `timezone`, which are on the agent. For a message, `null` is the default. Times ending in `Ms` are in milliseconds, where the dashboard shows seconds:
 
 | Field | Setting | Unit |
 | --- | --- | --- |

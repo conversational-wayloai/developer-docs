@@ -5255,7 +5255,7 @@
     },
     "/usage": {
       "get": {
-        "description": "Counted usage for a range of session start times, one line per workspace, value of the session metadata key `metadataKey` and meter, with the quantity and the number of sessions it came from, ordered by those keys and offset-paginated. `session.connected` is connected seconds, `session.transferred` the seconds of warm transfers’ bridged calls after the handoff. The dashboard’s test calls are left out unless `includeTest` is true. Quantities only, no prices.\n\n**Access:** tenant_admin · API key `stats:read`",
+        "description": "Counted usage for a range of session start times, one line per workspace, value of the session metadata key `metadataKey` and meter, with the quantity and the number of sessions it came from, ordered by those keys and offset-paginated. `session.connected` is connected seconds, `session.transferred` the seconds of warm transfers’ bridged calls after the handoff, `chat.reply` the replies of text chats and `chat.tool_block` each further 3 tool calls one of them made after its first 3. The dashboard’s test calls are left out unless `includeTest` is true. Quantities only, no prices.\n\n**Access:** tenant_admin · API key `stats:read`",
         "operationId": "exportUsage",
         "parameters": [
           {
@@ -13175,6 +13175,7 @@
             "in": "path",
             "schema": {
               "enum": [
+                "chat_credit_out",
                 "document.check_failed",
                 "document.review_needed",
                 "low_credit",
@@ -17207,7 +17208,7 @@
     },
     "/sessions/web": {
       "post": {
-        "description": "Creates the session, its LiveKit room and the agent dispatch, and returns what a browser connects with. The participant token is short-lived and reaches one room only. `purpose` and `consentBasis` are optional. The session plays the agent’s inbound disclosure first, or none when the agent’s `disclosures.webSessions` is `none`. When it plays one and the Organization has no legal name yet, it plays Waylo’s unnamed line instead of the agent’s inbound wording.\n\n**Access:** workspace_member · API key `sessions:write`",
+        "description": "Creates the session, its LiveKit room and the agent dispatch, and returns what a browser connects with. The participant token is short-lived and reaches one room only. `purpose` and `consentBasis` are optional. The session plays the agent’s inbound disclosure first, or none when the agent’s `disclosures.webSessions` is `none`. When it plays one and the Organization has no legal name yet, it plays Waylo’s unnamed line instead of the agent’s inbound wording. A text session carries `visitorMessages`, and a refused one `error.visitorMessage`: the only parts written for the visitor to read.\n\n**Access:** workspace_member · API key `sessions:write`",
         "operationId": "createWebSession",
         "parameters": [
           {
@@ -17262,7 +17263,7 @@
             }
           },
           "402": {
-            "description": "Refused for a prepaid Organization: `reason` `insufficient_balance` when the balance does not cover a hold for every live session plus this one, `live_call_limit` at its live-call limit",
+            "description": "Refused for a prepaid Organization: `reason` `insufficient_balance` when the balance does not cover a hold for every live session plus this one, `live_call_limit` at its live-call limit. For a text session, `insufficient_balance` when there is no credit left, and `live_call_limit` at its live-chat limit",
             "content": {
               "application/json": {
                 "schema": {
@@ -17608,6 +17609,18 @@
             }
           },
           {
+            "name": "modality",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "voice",
+                "text"
+              ]
+            }
+          },
+          {
             "name": "endReason",
             "required": false,
             "in": "query",
@@ -17620,6 +17633,7 @@
                 "caller_not_joined",
                 "connection_lost",
                 "agent_end",
+                "insufficient_balance",
                 "disclosure_failed",
                 "caller_objected",
                 "busy",
@@ -18561,6 +18575,149 @@
           }
         ],
         "summary": "Speak in a session",
+        "tags": [
+          "sessions"
+        ],
+        "x-access": "workspace_member",
+        "x-api-scopes": [
+          "sessions:write"
+        ]
+      }
+    },
+    "/sessions/{id}/messages": {
+      "post": {
+        "description": "Sends what the person typed to the agent of a session created with `modality: \"text\"`. Messages are answered one at a time, in the order they reach the agent: wait for each answer before you send the next. At most 20 can wait for the agent; more are dropped, as are those still waiting when the chat ends. Read the reply with `GET /sessions/{id}/transcripts` or its wait route, as whole lines. A message sent just after the session was created waits up to 10 seconds for the agent to join. Accepted once LiveKit has taken it for delivery to the agent; that confirms neither receipt nor a reply, so send it again with the same `messageId` if no line appears: a repeat is accepted the same way and answered once.\n\n**Access:** workspace_member · API key `sessions:write`",
+        "operationId": "sendSessionMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendSessionMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Handed to the agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionMessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key does not hold `sessions:write`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such session, or you may not reach its workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A voice session, or one whose agent has not joined, that is ending or has ended, or the workspace is disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "LiveKit is unreachable or not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Send a message to a text session",
         "tags": [
           "sessions"
         ],
@@ -25623,6 +25780,10 @@
               "wrong_account",
               "no_password"
             ]
+          },
+          "visitorMessage": {
+            "type": "string",
+            "description": "On a refused text session: what to show the visitor, in the agent's own wording. It never says why, so it can go to a browser. Keep the other members on your server."
           }
         },
         "required": [
@@ -26243,6 +26404,10 @@
           "systemPrompt": {
             "type": "string"
           },
+          "textInstructions": {
+            "type": "string",
+            "nullable": true
+          },
           "language": {
             "type": "string"
           },
@@ -26397,6 +26562,14 @@
             "type": "string",
             "nullable": true
           },
+          "chatUnavailableMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "chatEndedMessage": {
+            "type": "string",
+            "nullable": true
+          },
           "vocabulary": {
             "type": "array",
             "items": {
@@ -26473,6 +26646,7 @@
           "name",
           "greeting",
           "systemPrompt",
+          "textInstructions",
           "language",
           "timezone",
           "sttProvider",
@@ -26502,6 +26676,8 @@
           "spokenReply",
           "spokenReplyPrompt",
           "objectionClosingLine",
+          "chatUnavailableMessage",
+          "chatEndedMessage",
           "vocabulary",
           "disclosures",
           "documents",
@@ -26653,6 +26829,12 @@
             "type": "string",
             "maxLength": 20000
           },
+          "textInstructions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "nullable": true
+          },
           "language": {
             "type": "string",
             "default": "en",
@@ -26817,6 +26999,20 @@
             "maxLength": 500,
             "nullable": true
           },
+          "chatUnavailableMessage": {
+            "type": "string",
+            "default": "Chat isn't available right now. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat with the agent can't start, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "chatEndedMessage": {
+            "type": "string",
+            "default": "Our chat has to end here. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat under way has to stop before it is finished, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
+            "maxLength": 500,
+            "nullable": true
+          },
           "vocabulary": {
             "maxItems": 50,
             "type": "array",
@@ -26883,6 +27079,12 @@
           "systemPrompt": {
             "type": "string",
             "maxLength": 20000
+          },
+          "textInstructions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "nullable": true
           },
           "language": {
             "type": "string",
@@ -27045,6 +27247,20 @@
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
             "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "chatUnavailableMessage": {
+            "type": "string",
+            "default": "Chat isn't available right now. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat with the agent can't start, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "chatEndedMessage": {
+            "type": "string",
+            "default": "Our chat has to end here. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat under way has to stop before it is finished, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
             "maxLength": 500,
             "nullable": true
           },
@@ -27163,6 +27379,10 @@
           },
           "systemPrompt": {
             "type": "string"
+          },
+          "textInstructions": {
+            "type": "string",
+            "nullable": true
           },
           "language": {
             "type": "string"
@@ -27304,6 +27524,14 @@
             "type": "string",
             "nullable": true
           },
+          "chatUnavailableMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "chatEndedMessage": {
+            "type": "string",
+            "nullable": true
+          },
           "vocabulary": {
             "type": "array",
             "items": {
@@ -27336,6 +27564,7 @@
           "name",
           "greeting",
           "systemPrompt",
+          "textInstructions",
           "language",
           "timezone",
           "sttProvider",
@@ -27364,6 +27593,8 @@
           "spokenReply",
           "spokenReplyPrompt",
           "objectionClosingLine",
+          "chatUnavailableMessage",
+          "chatEndedMessage",
           "vocabulary",
           "disclosures",
           "tools",
@@ -27445,6 +27676,12 @@
           "systemPrompt": {
             "type": "string",
             "maxLength": 20000
+          },
+          "textInstructions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "nullable": true
           },
           "language": {
             "type": "string",
@@ -27607,6 +27844,20 @@
             "type": "string",
             "default": "Understood. I'll end the call here, and nothing more from it will be kept. Goodbye.",
             "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "chatUnavailableMessage": {
+            "type": "string",
+            "default": "Chat isn't available right now. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat with the agent can't start, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "chatEndedMessage": {
+            "type": "string",
+            "default": "Our chat has to end here. Please contact us directly and our team will help you.",
+            "description": "What a visitor is shown when a text chat under way has to stop before it is finished, whatever the reason. The visitor never sees the reason, so don't name one. Null uses Waylo's default text.",
             "maxLength": 500,
             "nullable": true
           },
@@ -30496,7 +30747,9 @@
               "telephony.inbound",
               "telephony.outbound",
               "tool.invocation",
-              "embeddings.tokens"
+              "embeddings.tokens",
+              "chat.reply",
+              "chat.tool_block"
             ]
           },
           "unit": {
@@ -31522,6 +31775,14 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "chatReplies": {
+            "type": "number",
+            "description": "Agent replies in text chats."
+          },
+          "chatFee": {
+            "type": "number",
+            "description": "The fee for those replies and for the tool calls they made."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -31536,13 +31797,15 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `chatFee`, `usage`, `telephony` and `numbers`."
           }
         },
         "required": [
           "charges",
           "connectedSeconds",
           "platformFee",
+          "chatReplies",
+          "chatFee",
           "usage",
           "telephony",
           "numbers",
@@ -31564,6 +31827,14 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "chatReplies": {
+            "type": "number",
+            "description": "Agent replies in text chats."
+          },
+          "chatFee": {
+            "type": "number",
+            "description": "The fee for those replies and for the tool calls they made."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -31578,7 +31849,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `chatFee`, `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -31594,6 +31865,8 @@
           "charges",
           "connectedSeconds",
           "platformFee",
+          "chatReplies",
+          "chatFee",
           "usage",
           "telephony",
           "numbers",
@@ -31617,6 +31890,14 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "chatReplies": {
+            "type": "number",
+            "description": "Agent replies in text chats."
+          },
+          "chatFee": {
+            "type": "number",
+            "description": "The fee for those replies and for the tool calls they made."
+          },
           "usage": {
             "type": "number",
             "description": "The provider usage Waylo paid for, without telephony."
@@ -31631,7 +31912,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `chatFee`, `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -31653,6 +31934,8 @@
           "charges",
           "connectedSeconds",
           "platformFee",
+          "chatReplies",
+          "chatFee",
           "usage",
           "telephony",
           "numbers",
@@ -31851,6 +32134,13 @@
           "channel": {
             "type": "string"
           },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "text"
+            ]
+          },
           "direction": {
             "type": "string",
             "nullable": true
@@ -31894,6 +32184,7 @@
         },
         "required": [
           "channel",
+          "modality",
           "direction",
           "phoneNumberId",
           "fromAddressLast4",
@@ -32000,7 +32291,9 @@
               "telephony.inbound",
               "telephony.outbound",
               "tool.invocation",
-              "embeddings.tokens"
+              "embeddings.tokens",
+              "chat.reply",
+              "chat.tool_block"
             ]
           },
           "unit": {
@@ -32071,6 +32364,13 @@
           "channel": {
             "type": "string"
           },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "text"
+            ]
+          },
           "direction": {
             "type": "string",
             "nullable": true
@@ -32111,6 +32411,7 @@
         },
         "required": [
           "channel",
+          "modality",
           "direction",
           "startedAt",
           "endedAt",
@@ -34256,6 +34557,7 @@
           "type": {
             "type": "string",
             "enum": [
+              "chat_credit_out",
               "document.check_failed",
               "document.review_needed",
               "low_credit",
@@ -34344,6 +34646,7 @@
           "type": {
             "type": "string",
             "enum": [
+              "chat_credit_out",
               "document.check_failed",
               "document.review_needed",
               "low_credit",
@@ -34401,6 +34704,7 @@
           "type": {
             "type": "string",
             "enum": [
+              "chat_credit_out",
               "document.check_failed",
               "document.review_needed",
               "low_credit",
@@ -36275,6 +36579,14 @@
             "type": "string",
             "format": "uuid"
           },
+          "modality": {
+            "type": "string",
+            "default": "voice",
+            "enum": [
+              "voice",
+              "text"
+            ]
+          },
           "endUser": {
             "$ref": "#/components/schemas/EndUserDto"
           },
@@ -36371,6 +36683,23 @@
           "credential"
         ]
       },
+      "VisitorMessagesResponse": {
+        "type": "object",
+        "properties": {
+          "unavailable": {
+            "type": "string",
+            "description": "Shown when the chat can't start: the connection or the agent failed."
+          },
+          "ended": {
+            "type": "string",
+            "description": "Shown when the chat breaks off after it started."
+          }
+        },
+        "required": [
+          "unavailable",
+          "ended"
+        ]
+      },
       "WebSessionBootstrapResponse": {
         "type": "object",
         "properties": {
@@ -36391,7 +36720,14 @@
           },
           "participantToken": {
             "type": "string",
-            "description": "One room, one identity, media grants only."
+            "description": "One room, one identity. It carries audio in a voice session, and typed messages."
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "text"
+            ]
           },
           "expiresAt": {
             "type": "string",
@@ -36399,6 +36735,9 @@
           },
           "turn": {
             "$ref": "#/components/schemas/TurnServerResponse"
+          },
+          "visitorMessages": {
+            "$ref": "#/components/schemas/VisitorMessagesResponse"
           }
         },
         "required": [
@@ -36407,6 +36746,7 @@
           "roomName",
           "livekitUrl",
           "participantToken",
+          "modality",
           "expiresAt"
         ]
       },
@@ -36805,6 +37145,13 @@
               "telephony"
             ]
           },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "text"
+            ]
+          },
           "direction": {
             "type": "string",
             "enum": [
@@ -36853,6 +37200,7 @@
               "caller_not_joined",
               "connection_lost",
               "agent_end",
+              "insufficient_balance",
               "disclosure_failed",
               "caller_objected",
               "busy",
@@ -37041,6 +37389,7 @@
           "aiCalleeSuspected",
           "aiCalleeSuspectedAt",
           "channel",
+          "modality",
           "direction",
           "phoneNumberId",
           "fromAddress",
@@ -37692,6 +38041,13 @@
               "telephony"
             ]
           },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "voice",
+              "text"
+            ]
+          },
           "direction": {
             "type": "string",
             "enum": [
@@ -37740,6 +38096,7 @@
               "caller_not_joined",
               "connection_lost",
               "agent_end",
+              "insufficient_balance",
               "disclosure_failed",
               "caller_objected",
               "busy",
@@ -37963,6 +38320,7 @@
           "aiCalleeSuspected",
           "aiCalleeSuspectedAt",
           "channel",
+          "modality",
           "direction",
           "phoneNumberId",
           "fromAddress",
@@ -38069,6 +38427,37 @@
           "text"
         ],
         "additionalProperties": false
+      },
+      "SendSessionMessageDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Trimmed. Blank text and a lone surrogate are refused.",
+            "maxLength": 4000,
+            "minLength": 1
+          },
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "SessionMessageResponse": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "messageId"
+        ]
       },
       "AddSessionContextDto": {
         "type": "object",
@@ -38710,6 +39099,7 @@
               "caller_not_joined",
               "connection_lost",
               "agent_end",
+              "insufficient_balance",
               "disclosure_failed",
               "caller_objected",
               "busy",

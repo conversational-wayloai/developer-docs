@@ -6,6 +6,7 @@
   "pages": [
     "index",
     "scopes",
+    "text-chat",
     "reference"
   ]
 }

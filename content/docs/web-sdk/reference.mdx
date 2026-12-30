@@ -8,12 +8,13 @@ The full, generated reference is under [API reference](/web-sdk/api).
 
 ## WayloVoice
 
-One single-use voice call. Safe to create on page load. [Full reference](/web-sdk/api/classes/WayloVoice).
+One single-use voice call or text chat. Safe to create on page load. [Full reference](/web-sdk/api/classes/WayloVoice).
 
 | Member | What it does |
 | --- | --- |
 | `new WayloVoice(options)` | Create a call. Throws `RangeError` for invalid options. |
-| `start(options)` | Start the call with `{ agentId, metadata? }`. |
+| `start(options)` | Start the call with `{ agentId, metadata?, modality? }`. |
+| `sendMessage(text)` | Send a typed message, in a [text chat](/web-sdk/text-chat) or during a call. |
 | `stop()` | End or cancel the call. Safe at any time; never rejects. |
 | `getState()` | The current state snapshot. |
 | `on(event, listener)` / `off(event, listener)` | Listen to `state`, `transcript` and `error`. |

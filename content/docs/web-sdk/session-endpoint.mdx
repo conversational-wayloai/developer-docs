@@ -11,7 +11,7 @@ app.post('/api/waylo/session', express.json(), async (request, response) => {
 
   if (!user) return response.status(401).json({ error: 'auth_required' });
 
-  const { agentId, metadata } = request.body ?? {};
+  const { agentId, metadata, modality } = request.body ?? {};
 
   if (!userMayUse(user, agentId)) return response.status(403).json({ error: 'access_denied' });
 
@@ -21,17 +21,20 @@ app.post('/api/waylo/session', express.json(), async (request, response) => {
   const upstream = await fetch(`${WAYLO_API_URL}/sessions/web`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${WAYLO_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ workspaceId: WORKSPACE_ID, agentId, metadata: { orderId } }),
+    body: JSON.stringify({ workspaceId: WORKSPACE_ID, agentId, modality, metadata: { orderId } }),
   }).catch(error => console.error('Waylo API unreachable:', error.cause?.code ?? error.name));
 
   if (!upstream?.ok) {
-    // A Waylo 401, 403 or 404 is about your setup, not the visitor: log it and answer 502.
-    if (upstream) {
-      const { error } = await upstream.json().catch(() => ({}));
+    const { error } = (await upstream?.json().catch(() => undefined)) ?? {};
 
-      console.error('Waylo API returned', upstream.status, error?.code);
+    if (upstream) console.error('Waylo API returned', upstream.status, error?.code);
+
+    // A text chat gets one answer for every failure: what to tell the visitor, never why.
+    if (modality === 'text') {
+      return response.status(503).json({ visitorMessage: error?.visitorMessage });
     }
 
+    // A Waylo 401, 403 or 404 is about your setup, not the visitor: log it and answer 502.
     return response.status(upstream?.status === 429 ? 429 : 502).end();
   }
 
@@ -50,7 +53,9 @@ Create a fresh session for every request; never cache or reuse one. Each `start(
 
 ## What the SDK sends
 
-One `POST {sessionEndpoint}` per `start()` with JSON `{ "agentId": string, "metadata"?: object }`, your site's cookies and any `headers` you configured. No `Idempotency-Key`, no retry; `stop()` aborts it.
+One `POST {sessionEndpoint}` per `start()` with JSON `{ "agentId": string, "metadata"?: object, "modality"?: "text" }`, your site's cookies and any `headers` you configured. No `Idempotency-Key`, no retry; `stop()` aborts it.
+
+`modality` is `text` for a [text chat](/web-sdk/text-chat). Forward it as it is: without one, the Waylo API creates a voice session.
 
 ## What your endpoint answers
 
@@ -60,9 +65,11 @@ One `POST {sessionEndpoint}` per `start()` with JSON `{ "agentId": string, "meta
 | `401` | The visitor is not logged in. | `AUTH_REQUIRED` |
 | `403` | The visitor may not use this agent. | `ACCESS_DENIED` |
 | `429` | Too many calls; try again later. | `LIMIT_REACHED` |
-| Other, or no answer | Anything else, or no answer within 15 s. | `CONNECTION_FAILED` |
+| `503` | A text chat can't start. The body is `{ "visitorMessage": "…" }`. | `CHAT_UNAVAILABLE` |
+| Other, or no answer | Anything else, or no answer within 15 s. | `CONNECTION_FAILED`; in a text chat, `CHAT_UNAVAILABLE` for another status |
 
 - Answer `401` and `403` as JSON; never redirect. Any redirect fails with `AUTH_REQUIRED`.
+- When the Waylo API refuses a text chat, take only `error.visitorMessage` from its answer. The status, `error.code`, `error.reason` and `error.message` say why, so keep them in your server log. See [when a chat can't work](/web-sdk/text-chat#when-a-chat-cant-work).
 - A `200` whose body is not a valid session fails with `INVALID_SESSION`.
 - The SDK never falls back to any other (public) way of starting a call when your endpoint fails.
 
@@ -79,9 +86,11 @@ The SDK checks it; your page never sees it.
   sessionId: string;
   workspaceId: string;
   roomName: string;
+  modality?: 'voice' | 'text';
   livekitUrl: string;
   participantToken: string;
   expiresAt: string; // ISO 8601
   turn?: { urls: string[]; username: string; credential: string };
+  visitorMessages?: { unavailable: string; ended: string }; // text chats
 }
 ```

@@ -36,6 +36,8 @@ To add `transcript.final` to an existing destination, send `url` in the same upd
 | `transfer.connected` | When a [transfer](/phone-calls#transfer-to-a-person) connects the caller to the person who answered, beside `session.ended`. |
 | `transfer.ended` | When a warm transfer's call ends, after `session.ended`, with why it ended and how long it lasted. |
 
+A [text chat](/api/text-chat) sends `session.started`, `transcript.final` and `session.ended`. `data.modality` is `text` on the first and the last, and `voice` for a call.
+
 The API accepts other event names in `events`. For the fields of each event, see the `payload` of [get delivery](/api/reference/deliveries/getDelivery).
 
 Every body has the same envelope:

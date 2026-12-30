@@ -1,21 +1,24 @@
 ---
 title: Billing and credit
-description: See what your calls and numbers cost, and buy credit.
+description: See what your calls, chats and numbers cost, and buy credit.
 icon: CreditCard
 ---
 
-Calls and phone numbers are paid from your organization's credit. The owner sees billing in **Billing**, in the account menu.
+Calls, text chats and phone numbers are paid from your organization's credit. The owner sees billing in **Billing**, in the account menu.
 
 ## What you pay for
 
 | Charge | For |
 | --- | --- |
 | **Platform fee** | Each minute of a call, including the time a [warm transfer](/phone-calls#transfer-to-a-person) stays connected. |
-| **Provider usage** | The transcriber, model and voice used on a call. |
+| **Text chat** | Each reply the agent gives in a text chat, if your organization's price includes one for text chats. If it doesn't, or no price is set, text chats are free, and so is the model they use. A reply the agent gives only through a tool counts too, and one that uses many tools counts as more than one. |
+| **Provider usage** | The transcriber, model and voice used on a call, and the model used in a text chat that isn't free. |
 | **Telephony** | The phone line, on phone calls. |
 | **Phone numbers** | Each number bought from Waylo, every month. See [cost and renewal](/phone-numbers#cost-and-renewal). |
 
-Test calls you make with **Talk** are charged like any other call.
+Test calls you make with **Talk** are charged like any other call, and test chats you make with **Chat** like any other chat.
+
+In a text chat you don't pay for the greeting, for a reply that failed, or when nobody writes. An interrupted reply counts the same as a finished one, tools included, if any of it was shown, and not at all if none was. Typing during a voice call is part of the call and adds no text chat charge.
 
 ## See what you spent
 
@@ -31,14 +34,16 @@ To buy credit, click **Buy credits** in the sidebar or on the **Billing** page. 
 
 To redeem a coupon code, click **Apply coupon** under your credit on the **Billing** page. A code works once per organization and once per person: someone who used it in one organization can't use it in another.
 
-Each call in progress needs at least $1 of credit. **Live-call limit** is how many calls can be in progress at once: 5, or 10 once a card is saved.
+Each call in progress needs at least $1 of credit. **Live-call limit** is how many calls can be in progress at once: 5, or 10 once a card is saved. A text chat needs some credit left to start. Chats have a limit of their own, the same number as for calls, so 5 calls and 5 chats can be in progress together.
 
 ## When credit runs out
 
-- New calls are refused. Calls in progress go on.
+- New calls and text chats are refused.
+- Calls in progress go on. A text chat in progress ends after the reply the agent is giving, unless text chats are free.
+- Visitors see [the message set on the agent](/agents/advanced#when-a-text-chat-cant-work), never the reason. Owners get [a notification](/organization/notifications#chats-stopped-for-lack-of-credit).
 - A phone number due for renewal is held, and doesn't answer until you top up. See [cost and renewal](/phone-numbers#cost-and-renewal).
 
-Buy credit, and calls work again on the next call. Outgoing calls from a held number can take up to an hour longer: see [cost and renewal](/phone-numbers#cost-and-renewal).
+Buy credit, and the next call or chat works again. Outgoing calls from a held number can take up to an hour longer: see [cost and renewal](/phone-numbers#cost-and-renewal).
 
 ## Over the API
 

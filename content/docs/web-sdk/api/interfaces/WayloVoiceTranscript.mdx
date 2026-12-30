@@ -1,15 +1,17 @@
 ---
 title: "WayloVoiceTranscript"
-description: "One spoken line, sent again as it grows."
+description: "One line, spoken or typed, sent again as it grows."
 ---
 
-One spoken line, sent again as it grows.
+One line, spoken or typed, sent again as it grows.
 
 ## Properties
 
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
-| <a id="property-final"></a> `final` | `readonly` | `boolean` | True once the line stops changing. |
-| <a id="property-id"></a> `id` | `readonly` | `string` | Stable for one spoken line; replace the row with the same id. |
-| <a id="property-speaker"></a> `speaker` | `readonly` | `"agent"` \| `"user"` | Who said the line. |
+| <a id="property-failed"></a> `failed?` | `readonly` | `true` | Set when a message from `sendMessage()` did not reach the agent. |
+| <a id="property-final"></a> `final` | `readonly` | `boolean` | True once the line stops changing. A typed message that is still not final when the session ended was not answered. |
+| <a id="property-id"></a> `id` | `readonly` | `string` | Stable for one line; replace the row with the same id. |
+| <a id="property-order"></a> `order?` | `readonly` | `number` | In a text chat, where the line belongs: show lines from the lowest to the highest. Unset while a message is on its way to the agent; show those last. |
+| <a id="property-speaker"></a> `speaker` | `readonly` | `"agent"` \| `"user"` | Who said or typed the line. |
 | <a id="property-text"></a> `text` | `readonly` | `string` | The whole line so far. |

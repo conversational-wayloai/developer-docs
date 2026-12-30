@@ -1,0 +1,89 @@
+---
+title: Text chat over the API
+description: Run a text chat from your server, with no SDK and no browser.
+icon: ChatText
+---
+
+```sh
+curl -X POST {{API_URL}}/sessions/web \
+  -H "Authorization: Bearer $WAYLO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "workspaceId": "your-workspace-id", "agentId": "your-agent-id", "modality": "text" }'
+```
+
+`modality: "text"` starts a chat with the same agent that takes your calls, with the same tools and documents. It follows the same prompt too, unless the agent has [instructions for text chats](/agents#instructions-for-text-chats). Use the API alone for a mobile app, or for any chat that runs on your server. In a web page, the [Web SDK](/web-sdk/text-chat) is simpler and shows replies as they are written.
+
+The key needs `sessions:write`, and `transcripts:read` to read the replies. Keep `sessionId` from the answer. You don't need its other fields here.
+
+## Send a message
+
+```sh
+curl -X POST {{API_URL}}/sessions/$SESSION_ID/messages \
+  -H "Authorization: Bearer $WAYLO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "messageId": "0b7c5d1e-52a4-4c7b-9d0e-1f2a3b4c5d6e", "text": "What are your opening hours?" }'
+```
+
+- `202` means the message was accepted for delivery. The reply comes as a transcript line.
+- `messageId` is a UUID you choose. If you're not sure a message arrived, send it again with the same `messageId`: it is answered once.
+- A message sent right after the chat was created waits up to 10 seconds for the agent to join.
+- Messages are answered one at a time, in the order they reach the agent. To keep your order, wait for each answer before you send the next.
+- At most 20 messages can wait for the agent. More are dropped, and so are those still waiting when the chat ends. A message that was dropped has no line in the transcript.
+
+See [send a message](/api/reference/sessions/sendSessionMessage).
+
+## Read the replies
+
+```sh
+curl "{{API_URL}}/sessions/$SESSION_ID/transcripts/next?wait=20" \
+  -H "Authorization: Bearer $WAYLO_API_KEY"
+```
+
+[Wait for transcripts](/api/reference/transcripts/waitForTranscripts) answers with the new lines, or waits for one. Call it again with `cursor` set to the `nextCursor` you received, and stop once `complete` is `true`. The agent's opening lines come first: its disclosure, then its greeting.
+
+Lines arrive whole, not word by word. To have them sent to you instead, use a [webhook](/phone-calls/webhooks) with `transcript.final`.
+
+## End the chat
+
+```sh
+curl -X POST {{API_URL}}/sessions/$SESSION_ID/end \
+  -H "Authorization: Bearer $WAYLO_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "reason": "user_hangup" }'
+```
+
+The agent can end it too, if it has an [End call tool](/phone-calls#let-the-agent-hang-up), and it does when someone [declines AI or transcription](/agents/advanced#caller-declines-ai-or-transcription). After 10 minutes with no activity the chat ends with `caller_inactive`. When a prepaid organization runs out of credit, the chat ends after the reply in progress, with `insufficient_balance`, unless [text chats are free](/organization/billing#what-you-pay-for). A chat that has ended can't be reopened: create a new one.
+
+## Errors
+
+| Status | Means |
+| --- | --- |
+| `400` | The text is empty or over 4000 characters, or an id isn't a UUID. |
+| `402` | A prepaid organization has no credit, or too many chats are open. See [errors](/api#errors). |
+| `404` | The session or the agent doesn't exist, or the key can't reach it. |
+| `409` | The chat has ended or is ending, the agent hasn't joined yet, or the session is a voice call. |
+| `503` | The chat can't be reached right now. Send the message again with the same `messageId`. |
+
+## When a chat can't work
+
+When `POST /sessions/web` refuses a text chat, `error.visitorMessage` is what to show the person, in the words [set on the agent](/agents/advanced#when-a-text-chat-cant-work). Send only that text to the browser: the rest of the error says why.
+
+```json
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "…",
+    "visitorMessage": "Chat isn't available right now. Please contact us directly and our team will help you."
+  }
+}
+```
+
+A chat that starts has both texts in `visitorMessages`: `unavailable`, and `ended` for a chat that has to stop later. Show `ended` when the [session](/api/reference/sessions/getSession) ends with the status `failed`, or with the reason `insufficient_balance` or `max_duration`. A session you ended yourself has the reason `client_end`, and needs neither text.
+
+Both texts are the first agent's, also after a handoff.
+
+Show a message of your own when the API doesn't answer, or when the error has no `visitorMessage`: a wrong API key, a missing permission, a malformed request or too many requests.
+
+## In the records
+
+A chat is a session like any call. [Get session](/api/reference/sessions/getSession) returns `modality: "text"`, and [list sessions](/api/reference/sessions/listSessions) takes `modality=text` or `modality=voice`.

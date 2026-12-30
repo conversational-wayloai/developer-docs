@@ -48,4 +48,5 @@ wayloVoice.on('error', error => console.warn(error.code));
 
 - `getState()` returns the same snapshot. `on()` returns an unsubscribe function; `off()` works too.
 - After the final `state` (the one with `end`) nothing more is emitted.
+- To type instead of talk, pass `modality: 'text'`. See [Add a text chat](/web-sdk/text-chat).
 - What to show for each state: [Show call status](/web-sdk/status). Captions: [Show live captions](/web-sdk/captions). Mute and volume: [Mute, volume and blocked audio](/web-sdk/controls).

@@ -21,7 +21,9 @@ The agent is live and active right away. Nobody can reach it until you put it on
 
 Click **Talk** and allow the microphone. You're now on a call with your agent. Click **End** to hang up.
 
-Listen for three things: does it greet you as you want, does it answer correctly, and does it know when to stop? Then [review the call](/monitoring) to see what it did. Change the prompt and talk to it again. Your changes are [saved as a draft](/agents/versions) until you click **Publish**.
+Click **Chat** to type to it instead. A test chat needs no microphone, and it's a quick way to check answers.
+
+Either way, check three things: does it greet you as you want, does it answer correctly, and does it know when to stop? Then [review the session](/monitoring) to see what it did. Change the prompt and try again. Your changes are [saved as a draft](/agents/versions) until you click **Publish**.
 
 ## Write the prompt
 
@@ -61,6 +63,10 @@ The agent replies in its **Language**, even to a caller who speaks another. To l
 
 Only promise what the agent can do. Without a [tool](/agents/tools) that books appointments, it can talk about booking but can't book.
 
+### Instructions for text chats
+
+Your agent can also answer typed messages, in a [text chat](/web-sdk/text-chat) on your website. It follows the same prompt there. If a chat needs other instructions, for example to ask for an email address instead of a phone number, write them in **Text chat instructions**. They replace the whole prompt in a chat, so include what the agent needs to know. Calls never use them. Leave the field empty to use your prompt everywhere.
+
 ## Presets
 
 A preset gives the agent a job that Waylo already knows how to do, on top of your prompt. Choose one under **Preset**, or leave **None**.
@@ -73,7 +79,7 @@ A preset gives the agent a job that Waylo already knows how to do, on top of you
 ## Put it to work
 
 - **On the phone**: open the agent and, under **Phone numbers**, click **Phone number** to [get](/phone-numbers) or [import](/phone-numbers/import) a number for it. The agent is already picked.
-- **On your website**: ask your developer to follow [Web Calls](/get-started/web-calls).
+- **On your website**: ask your developer to follow [Web Calls](/get-started/web-calls), or [Add a text chat](/web-sdk/text-chat) for people who'd rather type.
 
 Every phone call starts with a [disclosure](/phone-calls#opening-disclosure) that says the caller is talking to an AI assistant. You can change its wording, but every phone call plays one.
 
@@ -96,4 +102,5 @@ Open the agent, then **More actions → Deactivate agent**. It stops answering r
 
 - [Create agent](/api/reference/agents/createAgent) needs every provider, model and voice. Take them from the [provider catalog](/api/reference/provider-catalog/getProviderCatalog).
 - Documents and tools can't be set on create. Attach them after.
+- **Text chat instructions** is `textInstructions`. Send `null` to go back to the prompt.
 - The greeting and the prompt can contain `{{calling_for}}` and `{{company}}`. Fill them per call with `variables` in [create web session](/api/reference/sessions/createWebSession). No other names are accepted.
