@@ -10,7 +10,7 @@ A key covers every agent in the organization that uses that provider. Providers 
 
 | Provider | Used for |
 | --- | --- |
-| **OpenAI** | Model, transcriber and voice |
+| **OpenAI** | Model, transcriber, voice and the checks of the [guardrails](/agents/guardrails) |
 | **Deepgram** | Transcriber |
 | **Cartesia** | Voice |
 
@@ -18,6 +18,8 @@ A key covers every agent in the organization that uses that provider. Providers 
 
 1. Go to **Integrations → Provider keys** and click **Add key** next to the provider.
 2. Paste the **API key** from your provider account and click **Add**.
+
+If you limit what an OpenAI key can do, let it use OpenAI's Decisions and Moderations endpoints too. Without them the guardrails can't run their checks, and calls go on unchecked.
 
 Waylo checks the key with the provider, then stores it encrypted. It's never shown again: the list shows only its last four characters.
 

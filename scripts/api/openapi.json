@@ -8167,7 +8167,7 @@
     },
     "/billing": {
       "get": {
-        "description": "The Organization's billing mode, its credit, unrounded, and its live-call limit.\n\n**Access:** tenant_owner · API key `billing:read`",
+        "description": "The Organization's billing mode, its credit, unrounded, its live-call limit and what a minute of a call with the paid guardrail checks costs.\n\n**Access:** tenant_owner · API key `billing:read`",
         "operationId": "getBilling",
         "parameters": [],
         "responses": {
@@ -8419,7 +8419,7 @@
     },
     "/billing/charges": {
       "get": {
-        "description": "What sessions started in the range were charged, 30 days to now by default and at most 366 days: the platform fee and the provider usage, by workspace and by agent, test calls included. A prepaid Organization sees what was debited from its credit.\n\n**Access:** tenant_owner · API key `billing:read`",
+        "description": "What sessions started in the range were charged, 30 days to now by default and at most 366 days: the platform fee, the guardrails fee and the provider usage, by workspace and by agent, test calls included. A prepaid Organization sees what was debited from its credit.\n\n**Access:** tenant_owner · API key `billing:read`",
         "operationId": "getBillingCharges",
         "parameters": [
           {
@@ -26082,6 +26082,27 @@
           }
         }
       },
+      "GuardrailAvoidEntryDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "`topic` is a subject, matched by its meaning in what the caller asks and what the agent says. `term` is a word or phrase, matched as written or in the plural, whatever the capitals and hyphens, and only in what the agent says.",
+            "enum": [
+              "topic",
+              "term"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ]
+      },
       "VocabularyEntryResponse": {
         "type": "object",
         "properties": {
@@ -26397,6 +26418,38 @@
             "type": "string",
             "nullable": true
           },
+          "guardrailMode": {
+            "type": "string",
+            "description": "What the guardrails do on a call. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. `block` and `watch` add a fee for each minute of a call they check; `watch_free` and `off` are free. That is also so for an agent with a custom LLM (`brainUrl`).",
+            "enum": [
+              "block",
+              "watch",
+              "watch_free",
+              "off"
+            ]
+          },
+          "guardrailAvoid": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuardrailAvoidEntryDto"
+            }
+          },
+          "guardrailLine": {
+            "type": "string",
+            "nullable": true
+          },
+          "guardrailProvider": {
+            "type": "string"
+          },
+          "guardrailModel": {
+            "type": "string"
+          },
+          "guardrailModerationProvider": {
+            "type": "string"
+          },
+          "guardrailModerationModel": {
+            "type": "string"
+          },
           "vocabulary": {
             "type": "array",
             "items": {
@@ -26502,6 +26555,13 @@
           "spokenReply",
           "spokenReplyPrompt",
           "objectionClosingLine",
+          "guardrailMode",
+          "guardrailAvoid",
+          "guardrailLine",
+          "guardrailProvider",
+          "guardrailModel",
+          "guardrailModerationProvider",
+          "guardrailModerationModel",
           "vocabulary",
           "disclosures",
           "documents",
@@ -26817,6 +26877,51 @@
             "maxLength": 500,
             "nullable": true
           },
+          "guardrailMode": {
+            "type": "string",
+            "default": "block",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` add a fee for each minute of a call they check, on Waylo's provider key or your own: `guardrailsFeePerMinute` of the billing, for who can read it. `watch_free` and `off` are free. An update that leaves this out keeps the current mode. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. That is also so for an agent with a custom LLM (`brainUrl`). No check runs while the agent is on a realtime model.",
+            "enum": [
+              "block",
+              "watch",
+              "watch_free",
+              "off"
+            ]
+          },
+          "guardrailAvoid": {
+            "description": "What the agent must stay away from. Replaced whole: send every entry you want to keep.",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuardrailAvoidEntryDto"
+            }
+          },
+          "guardrailLine": {
+            "type": "string",
+            "default": "Sorry, I can't help with that on this call. What else can I help you with?",
+            "maxLength": 300,
+            "nullable": true
+          },
+          "guardrailProvider": {
+            "type": "string",
+            "default": "openai",
+            "description": "The provider of `guardrailModel`."
+          },
+          "guardrailModel": {
+            "type": "string",
+            "default": "gpt-6-luna",
+            "description": "The model that looks for attempts to change the instructions and for topics to avoid, in `block` and `watch`. One of the `checks` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
+          },
+          "guardrailModerationProvider": {
+            "type": "string",
+            "default": "openai",
+            "description": "The provider of `guardrailModerationModel`."
+          },
+          "guardrailModerationModel": {
+            "type": "string",
+            "default": "omni-moderation-latest",
+            "description": "The model that looks for harmful replies, in every mode but `off`. One of the `moderation` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
+          },
           "vocabulary": {
             "maxItems": 50,
             "type": "array",
@@ -27047,6 +27152,45 @@
             "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
             "maxLength": 500,
             "nullable": true
+          },
+          "guardrailMode": {
+            "type": "string",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` add a fee for each minute of a call they check, on Waylo's provider key or your own: `guardrailsFeePerMinute` of the billing, for who can read it. `watch_free` and `off` are free. An update that leaves this out keeps the current mode. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. That is also so for an agent with a custom LLM (`brainUrl`). No check runs while the agent is on a realtime model.",
+            "enum": [
+              "block",
+              "watch",
+              "watch_free",
+              "off"
+            ]
+          },
+          "guardrailAvoid": {
+            "description": "What the agent must stay away from. Replaced whole: send every entry you want to keep.",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuardrailAvoidEntryDto"
+            }
+          },
+          "guardrailLine": {
+            "type": "string",
+            "maxLength": 300,
+            "nullable": true
+          },
+          "guardrailProvider": {
+            "type": "string",
+            "description": "The provider of `guardrailModel`."
+          },
+          "guardrailModel": {
+            "type": "string",
+            "description": "The model that looks for attempts to change the instructions and for topics to avoid, in `block` and `watch`. One of the `checks` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
+          },
+          "guardrailModerationProvider": {
+            "type": "string",
+            "description": "The provider of `guardrailModerationModel`."
+          },
+          "guardrailModerationModel": {
+            "type": "string",
+            "description": "The model that looks for harmful replies, in every mode but `off`. One of the `moderation` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
           },
           "vocabulary": {
             "maxItems": 50,
@@ -27304,6 +27448,38 @@
             "type": "string",
             "nullable": true
           },
+          "guardrailMode": {
+            "type": "string",
+            "description": "What the guardrails do on a call. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. `block` and `watch` add a fee for each minute of a call they check; `watch_free` and `off` are free. That is also so for an agent with a custom LLM (`brainUrl`).",
+            "enum": [
+              "block",
+              "watch",
+              "watch_free",
+              "off"
+            ]
+          },
+          "guardrailAvoid": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuardrailAvoidEntryDto"
+            }
+          },
+          "guardrailLine": {
+            "type": "string",
+            "nullable": true
+          },
+          "guardrailProvider": {
+            "type": "string"
+          },
+          "guardrailModel": {
+            "type": "string"
+          },
+          "guardrailModerationProvider": {
+            "type": "string"
+          },
+          "guardrailModerationModel": {
+            "type": "string"
+          },
           "vocabulary": {
             "type": "array",
             "items": {
@@ -27364,6 +27540,13 @@
           "spokenReply",
           "spokenReplyPrompt",
           "objectionClosingLine",
+          "guardrailMode",
+          "guardrailAvoid",
+          "guardrailLine",
+          "guardrailProvider",
+          "guardrailModel",
+          "guardrailModerationProvider",
+          "guardrailModerationModel",
           "vocabulary",
           "disclosures",
           "tools",
@@ -27609,6 +27792,45 @@
             "description": "What the agent says when the caller objects to talking to an AI, or to being recorded or transcribed. The call then ends, and nothing said from the objection on is kept, the objection itself included. If the agent recognizes it late, what was said up to that moment can stay. Null uses Waylo's default line. An agent on a custom LLM never says it.",
             "maxLength": 500,
             "nullable": true
+          },
+          "guardrailMode": {
+            "type": "string",
+            "description": "What the guardrails do on a call. `block` stops what they find and says `guardrailLine` instead. `watch` changes nothing and only records it on the session. `watch_free` also only records, and runs just the free checks: harmful replies and the `term` entries of `guardrailAvoid`. `off` runs no check. `block` and `watch` add a fee for each minute of a call they check, on Waylo's provider key or your own: `guardrailsFeePerMinute` of the billing, for who can read it. `watch_free` and `off` are free. An update that leaves this out keeps the current mode. With `block` and `watch`, what callers say, the agent's replies and its tool calls are sent to the providers of the guardrail models, OpenAI today; with `watch_free`, only the replies are. That is also so for an agent with a custom LLM (`brainUrl`). No check runs while the agent is on a realtime model.",
+            "enum": [
+              "block",
+              "watch",
+              "watch_free",
+              "off"
+            ]
+          },
+          "guardrailAvoid": {
+            "description": "What the agent must stay away from. Replaced whole: send every entry you want to keep.",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuardrailAvoidEntryDto"
+            }
+          },
+          "guardrailLine": {
+            "type": "string",
+            "maxLength": 300,
+            "nullable": true
+          },
+          "guardrailProvider": {
+            "type": "string",
+            "description": "The provider of `guardrailModel`."
+          },
+          "guardrailModel": {
+            "type": "string",
+            "description": "The model that looks for attempts to change the instructions and for topics to avoid, in `block` and `watch`. One of the `checks` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
+          },
+          "guardrailModerationProvider": {
+            "type": "string",
+            "description": "The provider of `guardrailModerationModel`."
+          },
+          "guardrailModerationModel": {
+            "type": "string",
+            "description": "The model that looks for harmful replies, in every mode but `off`. One of the `moderation` models under `guardrailModels` in `getProviderCatalog`. Runs on your own key for its provider when you have one."
           },
           "vocabulary": {
             "maxItems": 50,
@@ -28137,6 +28359,44 @@
           "updatedAt"
         ]
       },
+      "GuardrailModelResponse": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "openai",
+              "deepgram",
+              "cartesia"
+            ]
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "use": {
+            "type": "string",
+            "description": "`checks`: a `guardrailModel`. `moderation`: a `guardrailModerationModel`, for harmful replies.",
+            "enum": [
+              "checks",
+              "moderation"
+            ]
+          },
+          "free": {
+            "type": "boolean",
+            "description": "Whether the provider charges nothing for it."
+          }
+        },
+        "required": [
+          "provider",
+          "modelId",
+          "name",
+          "use",
+          "free"
+        ]
+      },
       "ProviderCatalogResponse": {
         "type": "object",
         "properties": {
@@ -28157,12 +28417,19 @@
             "items": {
               "$ref": "#/components/schemas/ProviderVoiceResponse"
             }
+          },
+          "guardrailModels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuardrailModelResponse"
+            }
           }
         },
         "required": [
           "providers",
           "models",
-          "voices"
+          "voices",
+          "guardrailModels"
         ]
       },
       "ToolFeedbackDto": {
@@ -30482,6 +30749,7 @@
               "llm.input_tokens",
               "llm.cached_input_tokens",
               "llm.output_tokens",
+              "llm.guardrail_input_tokens",
               "stt.audio",
               "tts.characters",
               "tts.audio",
@@ -31409,6 +31677,10 @@
             "type": "number",
             "nullable": true
           },
+          "guardrailsFeePerMinute": {
+            "type": "number",
+            "nullable": true
+          },
           "purchasesEnabled": {
             "type": "boolean"
           },
@@ -31432,6 +31704,7 @@
           "balance",
           "currency",
           "liveCallLimit",
+          "guardrailsFeePerMinute",
           "purchasesEnabled",
           "creditPurchaseMin",
           "creditPurchaseMax",
@@ -31522,9 +31795,13 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "guardrails": {
+            "type": "number",
+            "description": "The guardrails fee: the connected time of calls the paid guardrail checks ran on, each call at the fee in effect when it started. The time after a warm transfer, which `connectedSeconds` includes, is left out. It is the same on your own provider key."
+          },
           "usage": {
             "type": "number",
-            "description": "The provider usage Waylo paid for, without telephony."
+            "description": "The provider usage Waylo paid for, without telephony or the guardrail checks, which `guardrails` covers."
           },
           "telephony": {
             "type": "number",
@@ -31536,13 +31813,14 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `guardrails`, `usage`, `telephony` and `numbers`."
           }
         },
         "required": [
           "charges",
           "connectedSeconds",
           "platformFee",
+          "guardrails",
           "usage",
           "telephony",
           "numbers",
@@ -31564,9 +31842,13 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "guardrails": {
+            "type": "number",
+            "description": "The guardrails fee: the connected time of calls the paid guardrail checks ran on, each call at the fee in effect when it started. The time after a warm transfer, which `connectedSeconds` includes, is left out. It is the same on your own provider key."
+          },
           "usage": {
             "type": "number",
-            "description": "The provider usage Waylo paid for, without telephony."
+            "description": "The provider usage Waylo paid for, without telephony or the guardrail checks, which `guardrails` covers."
           },
           "telephony": {
             "type": "number",
@@ -31578,7 +31860,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `guardrails`, `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -31594,6 +31876,7 @@
           "charges",
           "connectedSeconds",
           "platformFee",
+          "guardrails",
           "usage",
           "telephony",
           "numbers",
@@ -31617,9 +31900,13 @@
             "type": "number",
             "description": "The platform fee for the connected time."
           },
+          "guardrails": {
+            "type": "number",
+            "description": "The guardrails fee: the connected time of calls the paid guardrail checks ran on, each call at the fee in effect when it started. The time after a warm transfer, which `connectedSeconds` includes, is left out. It is the same on your own provider key."
+          },
           "usage": {
             "type": "number",
-            "description": "The provider usage Waylo paid for, without telephony."
+            "description": "The provider usage Waylo paid for, without telephony or the guardrail checks, which `guardrails` covers."
           },
           "telephony": {
             "type": "number",
@@ -31631,7 +31918,7 @@
           },
           "total": {
             "type": "number",
-            "description": "`platformFee` plus `usage`, `telephony` and `numbers`."
+            "description": "`platformFee` plus `guardrails`, `usage`, `telephony` and `numbers`."
           },
           "id": {
             "type": "string",
@@ -31653,6 +31940,7 @@
           "charges",
           "connectedSeconds",
           "platformFee",
+          "guardrails",
           "usage",
           "telephony",
           "numbers",
@@ -31986,6 +32274,7 @@
               "llm.input_tokens",
               "llm.cached_input_tokens",
               "llm.output_tokens",
+              "llm.guardrail_input_tokens",
               "stt.audio",
               "tts.characters",
               "tts.audio",
@@ -32001,7 +32290,8 @@
               "telephony.outbound",
               "tool.invocation",
               "embeddings.tokens"
-            ]
+            ],
+            "description": "`llm.guardrail_input_tokens` is what the paid guardrail checks read. The guardrails fee covers it: it is never charged as provider usage."
           },
           "unit": {
             "type": "string",
@@ -38658,7 +38948,9 @@
               "llm_step",
               "synthesis",
               "agent_speech",
-              "brain_failed"
+              "brain_failed",
+              "guardrail_blocked",
+              "guardrail_check_failed"
             ]
           },
           "severity": {
@@ -38765,6 +39057,10 @@
               "brain_stopped_mid_reply",
               "brain_empty_reply",
               "brain_unknown",
+              "instructions",
+              "topic",
+              "term",
+              "harmful",
               "play_failed",
               null
             ],
@@ -38840,7 +39136,9 @@
             "llm_step",
             "synthesis",
             "agent_speech",
-            "brain_failed"
+            "brain_failed",
+            "guardrail_blocked",
+            "guardrail_check_failed"
           ],
           "audio": [
             "started",
