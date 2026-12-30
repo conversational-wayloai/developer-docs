@@ -14647,7 +14647,8 @@
             "schema": {
               "type": "string",
               "enum": [
-                "twilio"
+                "twilio",
+                "custom_sip"
               ]
             }
           },
@@ -15294,7 +15295,7 @@
             }
           },
           "409": {
-            "description": "Retire this connection's imported numbers and release its purchased ones first, restore its organization, or leave a managed connection's name, key and secure to Waylo",
+            "description": "Retire this connection's imported numbers and release its purchased ones first, restore its organization, or leave a managed connection's name, key and secure to Waylo. Also a `requestNote` with every address approved",
             "content": {
               "application/json": {
                 "schema": {
@@ -15304,7 +15305,7 @@
             }
           },
           "422": {
-            "description": "The carrier rejected these credentials",
+            "description": "The carrier rejected these credentials, or a `requestNote` on a connection that is not a SIP trunk",
             "content": {
               "application/json": {
                 "schema": {
@@ -15739,6 +15740,110 @@
         "x-api-scopes": [
           "telephony:read",
           "phone_numbers:read"
+        ]
+      }
+    },
+    "/telephony-connections/sip-setup": {
+      "get": {
+        "description": "Waylo's SIP addresses a carrier or PBX sends a SIP trunk connection's calls to, with the port and transports each takes. The same for every SIP trunk connection; the username a trunk's calls authenticate with is on the connection. 503 when telephony is not configured.\n\n**Access:** tenant_member · API key `telephony:read`",
+        "operationId": "getSipTrunkSetup",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SipSetupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key does not hold `telephony:read`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this caller; retry after `Retry-After` seconds",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the caller may retry",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Telephony is not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Get SIP trunk setup",
+        "tags": [
+          "telephony-connections"
+        ],
+        "x-access": "tenant_member",
+        "x-api-scopes": [
+          "telephony:read"
         ]
       }
     },
@@ -28190,7 +28295,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28316,7 +28421,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28381,7 +28486,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28711,7 +28816,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28804,9 +28909,11 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
-              "inbound"
+              "any",
+              "inbound",
+              "outbound"
             ],
             "default": "inbound"
           },
@@ -28862,7 +28969,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -28988,7 +29095,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29134,7 +29241,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29248,7 +29355,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29362,7 +29469,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29533,9 +29640,11 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
-              "inbound"
+              "any",
+              "inbound",
+              "outbound"
             ]
           },
           "config": {
@@ -29582,7 +29691,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -29933,7 +30042,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -30174,7 +30283,7 @@
           },
           "callMode": {
             "type": "string",
-            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool can only be `inbound`. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
+            "description": "Which calls the agent can use the tool on. `any` is every call. `talk` is web calls, including the test call in the dashboard. `inbound` is phone calls people make to your numbers. `outbound` is phone calls the agent places. A `transfer_call` tool takes `any`, `inbound` or `outbound`, and runs on phone calls only: for it, `any` leaves out web calls. Whatever the mode, an agent whose custom LLM is voice-only can use only its `end_call` tools.",
             "enum": [
               "any",
               "talk",
@@ -34300,6 +34409,7 @@
               "phone_number.payment_due",
               "phone_number.released",
               "caller_id_removal.blocked",
+              "cold_transfer.unmetered",
               "platform_setting.changed",
               "rate.missing",
               "usage.missing"
@@ -35168,6 +35278,92 @@
         ],
         "additionalProperties": false
       },
+      "SipConfigDto": {
+        "type": "object",
+        "properties": {
+          "allowedAddresses": {
+            "minItems": 1,
+            "maxItems": 20,
+            "example": [
+              "203.0.113.10",
+              "198.51.100.0/24"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "authUsername": {
+            "type": "string",
+            "pattern": "^[\\w.~-]{1,64}$"
+          },
+          "authPassword": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "transfersEnabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "outboundAddress": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?(?::(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d{2}|6[0-4]\\d{3}|[1-5]\\d{4}|[1-9]\\d{0,3}))?$",
+            "example": "sip.carrier.example:5060"
+          },
+          "outboundTransport": {
+            "type": "string",
+            "enum": [
+              "udp",
+              "tcp"
+            ],
+            "default": "udp"
+          },
+          "outboundUsername": {
+            "type": "string",
+            "pattern": "^[\\w.~-]{1,64}$"
+          },
+          "outboundPassword": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "allowedAddresses"
+        ]
+      },
+      "CreateSipConnectionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "secure": {
+            "type": "boolean",
+            "default": false
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "custom_sip"
+            ]
+          },
+          "config": {
+            "$ref": "#/components/schemas/SipConfigDto"
+          }
+        },
+        "required": [
+          "name",
+          "provider",
+          "config"
+        ],
+        "additionalProperties": false
+      },
       "TelephonyConnectionTransfersResponse": {
         "type": "object",
         "properties": {
@@ -35320,6 +35516,243 @@
           "config"
         ]
       },
+      "SipRequestResponse": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "feedback": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "note",
+          "feedback",
+          "submittedAt",
+          "decidedAt"
+        ]
+      },
+      "SipConfigResponse": {
+        "type": "object",
+        "properties": {
+          "allowedAddresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "authUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasAuthPassword": {
+            "type": "boolean"
+          },
+          "transfersEnabled": {
+            "type": "boolean"
+          },
+          "outboundAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "outboundTransport": {
+            "type": "string",
+            "enum": [
+              "udp",
+              "tcp",
+              null
+            ],
+            "nullable": true
+          },
+          "outboundUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasOutboundPassword": {
+            "type": "boolean"
+          },
+          "trunkId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "allowedAddresses",
+          "authUsername",
+          "hasAuthPassword",
+          "transfersEnabled",
+          "outboundAddress",
+          "outboundTransport",
+          "outboundUsername",
+          "hasOutboundPassword",
+          "trunkId"
+        ]
+      },
+      "SipAddressResponse": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "approved",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "blockedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "address",
+          "status",
+          "reason",
+          "blockedAt"
+        ]
+      },
+      "SipConnectionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "activating",
+              "active",
+              "failed"
+            ]
+          },
+          "statusReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "secure": {
+            "type": "boolean"
+          },
+          "transfers": {
+            "$ref": "#/components/schemas/TelephonyConnectionTransfersResponse"
+          },
+          "numberCount": {
+            "type": "number"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdByUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdByApiKeyId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "updatedByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "updatedByUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedByApiKeyId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "custom_sip"
+            ]
+          },
+          "config": {
+            "$ref": "#/components/schemas/SipConfigResponse"
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SipAddressResponse"
+            }
+          },
+          "request": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SipRequestResponse"
+              },
+              {
+                "type": "string",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "statusReason",
+          "active",
+          "secure",
+          "transfers",
+          "numberCount",
+          "createdByUserId",
+          "createdByUserName",
+          "createdByApiKeyId",
+          "updatedByUserId",
+          "updatedByUserName",
+          "updatedByApiKeyId",
+          "createdAt",
+          "updatedAt",
+          "provider",
+          "config",
+          "addresses",
+          "request"
+        ]
+      },
       "TwilioConfigUpdateDto": {
         "type": "object",
         "properties": {
@@ -35348,9 +35781,12 @@
             "maxLength": 100
           },
           "config": {
-            "oneOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/TwilioConfigUpdateDto"
+              },
+              {
+                "$ref": "#/components/schemas/SipConfigDto"
               }
             ]
           },
@@ -35359,6 +35795,11 @@
           },
           "secure": {
             "type": "boolean"
+          },
+          "requestNote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
           }
         },
         "additionalProperties": false
@@ -35445,6 +35886,53 @@
           "phoneNumber"
         ]
       },
+      "SipSetupAddressResponse": {
+        "type": "object",
+        "properties": {
+          "host": {
+            "type": "string",
+            "example": "sip.waylo.example"
+          },
+          "port": {
+            "type": "number",
+            "example": 5060
+          },
+          "transports": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "udp",
+                "tcp"
+              ]
+            }
+          },
+          "uri": {
+            "type": "string",
+            "example": "sip:sip.waylo.example:5060"
+          }
+        },
+        "required": [
+          "host",
+          "port",
+          "transports",
+          "uri"
+        ]
+      },
+      "SipSetupResponse": {
+        "type": "object",
+        "properties": {
+          "addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SipSetupAddressResponse"
+            }
+          }
+        },
+        "required": [
+          "addresses"
+        ]
+      },
       "PhoneNumberResponse": {
         "type": "object",
         "properties": {
@@ -35463,7 +35951,8 @@
           "provider": {
             "type": "string",
             "enum": [
-              "twilio"
+              "twilio",
+              "custom_sip"
             ]
           },
           "e164": {
@@ -35680,7 +36169,8 @@
           "provider": {
             "type": "string",
             "enum": [
-              "twilio"
+              "twilio",
+              "custom_sip"
             ]
           },
           "connectionId": {
@@ -40262,12 +40752,16 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/CreateTwilioConnectionDto"
+          },
+          {
+            "$ref": "#/components/schemas/CreateSipConnectionDto"
           }
         ],
         "discriminator": {
           "propertyName": "provider",
           "mapping": {
-            "twilio": "#/components/schemas/CreateTwilioConnectionDto"
+            "twilio": "#/components/schemas/CreateTwilioConnectionDto",
+            "custom_sip": "#/components/schemas/CreateSipConnectionDto"
           }
         }
       },
@@ -40275,12 +40769,16 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/TwilioConnectionResponse"
+          },
+          {
+            "$ref": "#/components/schemas/SipConnectionResponse"
           }
         ],
         "discriminator": {
           "propertyName": "provider",
           "mapping": {
-            "twilio": "#/components/schemas/TwilioConnectionResponse"
+            "twilio": "#/components/schemas/TwilioConnectionResponse",
+            "custom_sip": "#/components/schemas/SipConnectionResponse"
           }
         }
       }
