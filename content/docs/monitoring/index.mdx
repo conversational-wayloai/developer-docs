@@ -19,6 +19,7 @@ Each row shows:
 - the channel and how long it lasted;
 - how many items it captured, for an agent that writes requests down;
 - the status and why it ended;
+- for a call with [call analysis](/monitoring/call-analysis), whether it passed, the caller's sentiment and a short summary;
 - the voice and models;
 - **Origin**: who started it. That's the person who clicked **Talk**, or the caller's phone number.
 
@@ -27,6 +28,7 @@ Each row shows:
 Click a call to open it.
 
 - **Details**: why it ended, the voice and models, and when it started and ended. A phone call also shows its direction and the numbers it was from and to.
+- **Call analysis**: a summary, what passed or failed, and the details read from the call, when the agent has [call analysis](/monitoring/call-analysis) on.
 - **Captured items**: what the agent wrote down, for an agent with the Item Capture Assistant preset.
 - **Transcripts**: who said what, and when. Each caller line shows how sure the transcriber was of the words. A low number means the caller may have been misheard.
 - **Config**: the agent exactly as it was on this call: prompt, models, voice, preset, tools and settings. Changes you make later don't change it.
@@ -75,6 +77,8 @@ A call with status **Failed** had a problem. Open its **Events** to see where.
 | | Owner and admin | Workspace admin | Workspace member | Workspace viewer |
 | --- | --- | --- | --- | --- |
 | Calls, transcripts, captured items, config | ✓ | ✓ | ✓ | ✓ |
+| Call analysis | ✓ | ✓ | ✓ | ✓ |
+| Run call analysis again | ✓ | ✓ | ✓ | |
 | Events and response times | ✓ | ✓ | | |
 | Start a test call with **Talk** | ✓ | ✓ | ✓ | |
 

@@ -19,10 +19,10 @@ Workspace resources belong to one workspace:
 
 | Resource | Scopes | Covers |
 | --- | --- | --- |
-| Agents | `agents:read`, `agents:write` | Agents, drafts and versions. Listing an agent's tools or documents also needs `tools:read` or `documents:read`. |
-| Sessions | `sessions:read`, `sessions:write` | Calls, their events, items and deliveries. `sessions:write` starts web calls. `sessions:intervene` listens in on a live call and takes it over, where Waylo has enabled it. |
+| Agents | `agents:read`, `agents:write` | Agents, drafts and versions, and what their calls are [analyzed](/monitoring/call-analysis) for. Listing an agent's tools or documents also needs `tools:read` or `documents:read`. |
+| Sessions | `sessions:read`, `sessions:write` | Calls, their events, items and deliveries. `sessions:write` starts web calls and, with `transcripts:read`, analyzes a call again. `sessions:intervene` listens in on a live call and takes it over, where Waylo has enabled it. |
 | Calls | `calls:write` | Placing outbound calls. |
-| Transcripts | `transcripts:read` | What was said on each call. |
+| Transcripts | `transcripts:read` | What was said on each call, and its analysis. |
 | Orders | `orders:read` | Orders captured on calls. |
 | Catalogs | `catalogs:read`, `catalogs:write` | Catalogs and their items. |
 | Documents | `documents:read`, `documents:write` | Knowledge base documents. |
@@ -38,7 +38,7 @@ Organization resources belong to the whole organization:
 | Telephony | `telephony:read`, `telephony:write` | Carrier connections. |
 | Managed numbers | `managed_numbers:read`, `managed_numbers:write` | Numbers bought from Waylo: search, buy and release. |
 | Business profile | `business_profile:read`, `business_profile:write` | The organization's legal identity for [caller ID](/integrations/caller-id). |
-| Billing | `billing:read` | The balance and what the organization was charged. |
+| Billing | `billing:read` | The balance, what the organization was charged, and the prices of [call analysis](/monitoring/call-analysis#what-it-costs). |
 | Provider keys | `provider_keys:read`, `provider_keys:write` | Your keys for AI providers. |
 | Workspaces | `workspaces:read`, `workspaces:write` | Workspaces in the organization. |
 | Stats | `stats:read` | Organization counts. |

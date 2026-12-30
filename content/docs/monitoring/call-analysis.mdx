@@ -1,0 +1,133 @@
+---
+title: Call analysis
+description: Have each finished call summarized, passed or failed, and read for the details you need.
+icon: ClipboardText
+---
+
+After a call ends, Waylo can read its transcript and save:
+
+- a short **summary** of why the caller called and how it ended;
+- the caller's **sentiment**: **Positive**, **Neutral** or **Negative**;
+- a pass or fail for each **success criterion** you write;
+- a value for each **custom field**, such as the day the caller asked for.
+
+Use it to find the calls worth listening to, or to send the details of each call to your own system. It never changes the call.
+
+It's off for every agent until you turn it on. While it's on, the transcript of each finished call is sent once more to the model you choose, and each call that's analyzed is [charged](#what-it-costs) for it.
+
+## Choose the model
+
+The agent's **Analysis** tab has its own **Model**, apart from the one the agent talks with. Pick a smaller one to spend less, or a stronger one when a misread call matters. A smaller model is quicker to misread a call or to take a caller's word for something, so try a few calls before you rely on the results.
+
+**Same as the agent** is the choice until you change it, and follows the agent when you change its model. The text above the list says where the transcript goes. The owner also sees what each model costs.
+
+| You choose | The transcript goes to |
+| --- | --- |
+| A model from the list | That model, on Waylo's account with its provider, or on [your own provider key](/integrations/provider-keys) when you have one. |
+| **Same as the agent**, on a model from the list | That model. A test call on a draft is read by the model it ran on. |
+| **Same as the agent**, on an OpenAI realtime model, which only holds spoken conversations | GPT-5.6 Luna, also from OpenAI. |
+| **Same as the agent**, on a [custom LLM](/agents/custom-llm#call-analysis) | Your own endpoint, as one more request for each call. |
+
+If the model can't answer, the analysis fails and says why. The transcript isn't sent to a different model. A model that's being retired leaves the list and shows **No longer offered** where it's still chosen: pick another before it's switched off.
+
+## What it costs
+
+Each analysis of a call has two charges, both shown in [Billing](/organization/billing):
+
+| Charge | For | When |
+| --- | --- | --- |
+| **Analysis fee** | Each minute of the call, counted by the second. | For each analysis, whichever model reads it. |
+| **Provider usage** | The tokens the model uses. | For each analysis you ask for, on Waylo's account only. |
+
+- On your own provider key or custom LLM, your provider bills you for the model, and Waylo charges the analysis fee alone. If your key fails and **Failover** is on, the analysis runs on Waylo's key and its tokens are charged too.
+- **Run again** is charged like the first analysis: the fee for the whole call and, on Waylo's account, the tokens.
+- You don't pay for an analysis that fails, or for the second reading when the last words of a call come in late.
+- Time after a [warm transfer](/phone-calls#transfer-to-a-person), once your agent has left the call, has no analysis fee.
+- A price change applies to calls that start after it.
+- If your organization is prepaid and has no credit left, finished calls aren't analyzed, on your own key or custom LLM either. Top up, then click **Run again** on the ones you need.
+
+The owner sees both prices on the agent's **Analysis** tab. Everyone else sees that analysis is charged, without the amounts.
+
+## Say what to look for
+
+A workspace has one list, and each agent picks from it. You need to be an owner, an admin or a workspace admin to change it.
+
+1. Go to **Build → Call analysis** and click **Item**.
+2. Choose a **Kind**:
+   - **Success criterion** passes or fails the call.
+   - **Custom field** reads a value out of the call.
+3. Enter a **Name**. It's what you see beside the result.
+4. Under **What to look for**, explain it as you would to a colleague reading the transcript.
+5. For a custom field, choose a **Type**. For **List of options**, enter one option on each line.
+6. Click **Create**.
+
+| Type | Holds |
+| --- | --- |
+| **Text** | A few words. |
+| **Number** | A number. For an account, order or phone number, use **Text**. |
+| **Yes or no** | Yes or no. |
+| **List of options** | One of the options you wrote. |
+
+The kind and the type can't be changed later: create a new item instead. To stop using one, open it and turn off **Active**. Results you already have stay.
+
+### Write a clear criterion
+
+Say what counts as a pass, so that two people would agree on it. "The agent booked an appointment or said when someone would call back" works better than "The call went well."
+
+## Turn it on for an agent
+
+1. Open the agent and go to its **Analysis** tab.
+2. Turn on **Analyze this agent's calls**.
+3. Pick the **Model**.
+4. Pick its success criteria and custom fields, up to 30 in all. With none, you still get the summary and the sentiment.
+5. Click **Save analysis**.
+
+There's nothing to publish: calls that end from now on are analyzed. When a call moves between agents, the agent that ends it decides.
+
+## Read the results
+
+Results show in **Sessions** and on the call, under **Call analysis**, usually within a minute of its end.
+
+- **Passed** means every criterion passed. **Did not pass** means at least one failed.
+- **Not settled by the call** means the call didn't give an answer. A call with one of these and no failure shows neither.
+- **Not in the call** means nobody said the value. A field is left empty rather than guessed.
+
+An analysis is written by an AI model and can be wrong. Before you act on a result that matters, read the transcript.
+
+## Analyze a call again
+
+Open the call and click **Run again**. It uses the agent's setup as it is now, so you can try a new criterion on an older call. **Analyze this call** does the same for a call from before you turned analysis on. The old result stays until the new one is ready. Each run is [charged](#what-it-costs). A call can be analyzed 10 times.
+
+You can't analyze a call when:
+
+- its transcript was deleted, which happens at most [7 days](/phone-calls#read-what-happened) after the call;
+- the caller objected to AI or to being transcribed;
+- it's under a legal hold;
+- analysis is off for its agent;
+- your organization is prepaid and out of credit.
+
+## When an analysis fails
+
+The call shows **Analysis failed** and why. Waylo tries again up to four more times over about an hour and a half. After that, click **Run again**.
+
+- **Your provider key was refused or is out of credit**: fix the key in [Provider keys](/integrations/provider-keys#when-your-key-fails), then run it again.
+- **The model chosen for analysis is no longer available**: choose another on the agent's **Analysis** tab.
+- **The model refused the request**: your own key has no access to that model, or your custom LLM refused the credential or the request.
+- **The model gave an answer that could not be used**, on a custom LLM: your endpoint didn't answer with the JSON it was asked for. See [Call analysis](/agents/custom-llm#call-analysis) for your developer.
+
+The call, its transcript and everything else about it are unaffected.
+
+## When a transcript is deleted
+
+Deleting a transcript also deletes the summary, the reasons and the text and number values read from it. Whether the call passed, the sentiment, yes-or-no values and chosen options stay.
+
+## Checklist scoring
+
+On an Enterprise account, **Kind** also offers **Checklist item**: something the agent should do on every call, such as reading a phone number back. Each call shows a score and marks the items it missed. A missed item doesn't fail the call.
+
+## Over the API
+
+- [Create](/api/reference/analysis/createAnalysisDefinition) and [list](/api/reference/analysis/listAnalysisDefinitions) what to look for, and [save an agent's setup](/api/reference/analysis/saveAgentAnalysis). Listing needs `agents:read`; creating and saving need `agents:write`. [An agent's setup](/api/reference/analysis/getAgentAnalysis) lists the `models` you can choose. Their prices and `feePerMinute`, the analysis fee, are `null` unless the key has `billing:read`. Saving replaces the whole setup, so send the `model` you want to keep, or `null` for the same as the agent.
+- Results are in `analysis` on [get session](/api/reference/sessions/getSession) and [list sessions](/api/reference/sessions/listSessions). A key needs `sessions:read` and `transcripts:read`; without `transcripts:read`, `analysis` is `null`.
+- [Run it again](/api/reference/analysis/runSessionAnalysis) with `sessions:write` and `transcripts:read`.
+- To receive each result on your server, subscribe a destination to `session.analyzed`. See [Webhooks](/phone-calls/webhooks#call-analysis).

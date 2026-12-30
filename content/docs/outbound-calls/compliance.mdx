@@ -155,7 +155,7 @@ These windows aren't a statement of the law. Some laws set stricter hours, holid
 ## Records and transcripts
 
 - Calls are transcribed, not recorded. Waylo Voice doesn't store call audio.
-- Each call's transcript is kept for at most 7 days (you can set 1 to 7 days per organization or workspace), then deleted automatically. You can delete a call's transcript sooner through the API. The call record stays: numbers, times, purpose and consent basis.
+- Each call's transcript is kept for at most 7 days (you can set 1 to 7 days per organization or workspace), then deleted automatically. You can delete a call's transcript sooner through the API. What [call analysis](/monitoring/call-analysis#when-a-transcript-is-deleted) wrote down from it goes too. The call record stays: numbers, times, purpose and consent basis.
 - People in your workspace with transcript access can read transcripts in the dashboard and through the API, and you can receive them at your webhook destination.
 - To keep a transcript longer for a complaint, dispute or inquiry, place a legal hold on the session through the API (`PUT /sessions/{id}/legal-hold`, with an API key holding the `transcripts:hold` scope) before its transcript is deleted. Once a transcript is deleted, it can't be recovered.
 - Don't rely on Waylo Voice to keep your compliance records. Keep your own records of consent, disclosures and opt-outs for at least 5 years.
