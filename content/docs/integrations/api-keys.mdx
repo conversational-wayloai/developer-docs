@@ -60,6 +60,49 @@ An expired or revoked key answers `401 UNAUTHORIZED`.
 
 Revoking a key leaves the keys it [manages](#keys-that-manage-keys) working. To revoke them too, for a key that leaked, check **Also revoke the keys it manages, if it leaked**, shown for a key with **API keys: Write**.
 
+## If a key leaks
+
+Work through these in order. Steps that name a tool, such as `listActivity`, are for an AI agent, such as Claude, [signed in to the MCP server](/mcp-server/authorization) as an owner or admin.
+
+1. **[Revoke the key](#revoke-a-key).** If it can manage keys, revoke those too.
+
+   Don't rotate a leaked key that can manage keys. The keys it manages, including any that someone else made with it, would move to the new key and keep working. If you already rotated it, revoke its replacement the same way.
+2. **Check how long transcripts are kept.** Transcripts past the limit are deleted every hour, so do this now. Read each workspace's `retention` with `getWorkspace`. If its `transcriptDays` is fewer days than you chose, call `updateWorkspace` with `retention` set to `{ "transcriptDays": <days> }`, or to `{ "transcriptDays": null }` for the default.
+3. **Read what the key changed** in the activity log. No API key can read the log.
+   1. Call `listApiKeys` and find the key by its `name` and `keyHint`, its last four characters. The dashboard shows both, with the status filter on **All** for a revoked key. Take its `id`.
+   2. Call `listActivity` with that `id`:
+
+   ```json
+   { "actorApiKeyId": "<key id>" }
+   ```
+
+   Entries come newest first. Each has an `action`, such as `destination.created`, and the `targetType` and `targetId` of what it changed, but not the old value. When `nextCursor` isn't null, call again with it as `cursor` for the next page.
+
+   Read the log again a few minutes later. A request that was running when you revoked the key can still add an entry.
+4. **Check the keys it managed.** `listApiKeys` with `createdByApiKeyId` lists them. Read the log for each one, and [revoke](#revoke-a-key) in the dashboard those that still work. If you rotated the key, check both its old and its new `id`.
+5. **Turn off what they created** and you don't recognize. If they disabled one of your workspaces, first turn its **Active** back on: until then nothing in it can be edited, and its calls can't be ended. One they purged, `workspace.purge_requested` in the log, can't be turned back on.
+   - [Destinations](/integrations/destinations#change-or-turn-off-a-destination) first, then [tools](/agents/tools#turn-off-a-tool) and [agents](/agents#turn-it-off).
+   - [Credentials](/integrations/credentials#turn-it-off). One that an agent's custom LLM or a workspace's `inboundDecision` uses can't be turned off until you change that, even if the agent is off. If you do that in step 6, turn the credential off after it.
+   - Phone numbers. [Release](/phone-numbers#release-a-number) a number they bought, or it keeps costing you. That can't be undone. [Retire](/phone-numbers/import#retire-a-number) one they imported.
+6. **Put back what they changed:**
+   - Discard drafts you don't recognize, on every agent and tool. Don't publish them. In the dashboard, an agent with a draft can't go back to an earlier version until you discard or publish it. Going back through your AI agent discards the draft.
+   - Check credentials, catalogs, destinations, phone numbers, workspaces, provider keys, telephony connections, documents and the [business profile](/integrations/caller-id) by hand. They have no earlier version to go back to. Turn back on any credential or catalog they turned off: an agent or tool can't go back to a version that uses one that's off.
+   - Go back to an earlier version of each [tool](/agents/tools#go-back-to-an-earlier-version), then of each [agent](/agents/versions#go-back). Choose the last version from before the first change you don't recognize. A later one can still carry that change, even one your team saved or published. Then make your team's later changes again.
+   - Check what going back leaves as it is. For an agent: its disclosures, whether it's active, and the **Agent instructions** of its destinations. For a tool: whether it's active, and any agent [fixed to a version](/agents/tools#choose-the-version-an-agent-uses) with the change.
+   - Then look through all your agents and tools for anything you don't recognize.
+7. **End calls in progress.** A call keeps the agent it started with. End those that one of the keys started, those on an agent they created or changed, and those that have used a tool or destination they created or changed. In each workspace:
+   - List the calls with `listSessions`, with `status` `pending` and then `active`. Add `createdByApiKeyId` for the calls a key started, or `involvedAgentId` for the calls an agent took part in. If you can't tell which agents used a changed tool or destination, leave both out and end every call.
+   - End each one with `endSession` and the `reason` `policy`. An ended call leaves the list, so read the first page again until it is empty instead of asking for the next.
+   - Do the same for recent calls with `endReason` `transferred`, reading every page. After a **Warm** [transfer to a person](/phone-calls#transfer-to-a-person), the call can go on after its session ended, and `endSession` hangs it up. After a **Cold** one, the call has left Waylo and can't be ended from here.
+   - Keep the `id` of any call that answers `503`. Its session ended, so it's no longer in the list, but the call may still be open. Call `endSession` on it again until it succeeds. Wait a few seconds between tries, and longer after a `429`.
+8. **Replace secrets.**
+   - If a key was Standard or had **Credentials: Write**, replace the secrets of the credentials it could reach, in your own system and in [Credentials](/integrations/credentials#change-a-secret). A credential's secret is sent [wherever the tool, destination, custom LLM or `inboundDecision` that uses it points](/api/scopes#credentials).
+   - If the log shows `destination.rotated`, the key was given that destination's signing secret, and could sign requests as Waylo. Click [**Rotate signing secret**](/integrations/destinations#change-or-turn-off-a-destination), check **Stop the old secret now, if it leaked**, and give your system the new one.
+   - If it shows `tool.signing_secret.rotated`, call [`rotateToolSigningSecret`](/api/reference/tools/rotateToolSigningSecret) with the entry's `targetId` as `workspaceId`, and `expirePrevious` `true`. Call it over the API, not through your AI agent: the answer holds the new secret. Then give your system the new one.
+9. **Disable workspaces they created**, last of all: nothing in a disabled workspace can be edited, and its calls can't be ended. If one is the default, [make another the default](/organization#the-default-workspace) first. Then [disable it](/organization#disable-a-workspace).
+
+When someone deletes a transcript with `deleteTranscripts`, the log shows `session.transcript.deleted`, with the session as its target. A deleted transcript can't be brought back.
+
 ## Keys that manage keys
 
 A key with the API keys scopes lets a server issue keys of its own:
