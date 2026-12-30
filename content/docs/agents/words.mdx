@@ -1,0 +1,76 @@
+---
+title: Names, products and codes
+description: Set how the agent says a word, and help it catch words callers say.
+icon: TextAa
+---
+
+Voices guess at names, brands and product codes, and transcribers mishear them. List the words that matter, and the agent says and hears them your way.
+
+## When to add a word
+
+| What you notice | Do |
+| --- | --- |
+| The agent says a name or a code wrong | Add it, and fill in **Say it as** |
+| The transcript has the wrong word | Add it, and leave **Listen for it** on |
+| Both | One entry does both |
+
+Skip everyday words. A short list of the names callers use works best.
+
+## Add words
+
+For one agent, open its **Advanced** tab and find **Words**. For every agent in a workspace, go to **Organization → Workspaces**, open the workspace and click **Words**.
+
+1. Click **Add word**.
+2. In **Word**, write it as it should read in the transcript, such as `WX-100`.
+3. In **Say it as**, write it the way it sounds, such as `W X one hundred`. Leave it empty if the agent already says it well.
+4. Leave **Listen for it** on if callers say the word too.
+5. Click the speaker next to the word to hear it. If it sounds wrong, change **Say it as** and leave **Word** as it should read in the transcript.
+6. For a workspace's list, click **Save**. An agent's list saves as you type.
+7. Open an agent, click **Talk** and get it to say the word in a sentence.
+
+An agent's words are part of its draft, so **Publish** them. A workspace's words are live from the next call, once you save.
+
+An agent holds up to 50 words and a workspace up to 150. When both list the same word, the agent's entry is used.
+
+## Hear a word before you save it
+
+The speaker plays the word in the agent's own voice, with the voice and settings on the screen, saved or not. A workspace's list has no voice of its own, so pick an agent under **Hear words in the voice of**.
+
+- It's free, up to 10 plays a minute for each person and 200 a day for the organization. Playing the same word again soon after doesn't count.
+- If your organization uses [its own key](/integrations/provider-keys) for the voice, it runs on that key, and the provider may bill you for it.
+- You need to be able to edit the agent. An agent on a realtime model has no speaker button, because it doesn't use these words.
+
+## What counts as the word
+
+- **Say it as** changes only what callers hear. The transcript keeps the word as you wrote it.
+- Only the whole word changes. An entry for `Acme` leaves `Acmelon` alone, and one for `WX-100` leaves `WX-1000` alone.
+- Japanese, Chinese, Thai, Lao, Burmese and Khmer have no spaces between words, so an entry there also changes inside a longer word: `京都` is found in `東京都`. Add the longer word as its own entry to keep it. The longest entry wins.
+- A code joined to more text, as in `WX-100-B` or `WX-100/WX-200`, is left alone.
+- `Acme's` is covered by `Acme`. A plural, such as `Acmes`, needs its own entry. So does a Korean name with a particle written onto it.
+- Capitals don't matter, unless you turn on **Match capitals**. Use it for a word like `IT`, so `it` stays as it is.
+- The opening disclosure is always said as written. No entry changes it.
+- A [text chat](/web-sdk/text-chat) doesn't use these words. The agent reads and writes there, so nothing is said or listened for.
+
+## Which transcribers listen for words
+
+| Transcriber | Takes up to |
+| --- | --- |
+| GPT Live Transcribe, GPT Transcribe, Ink 2 | 100 words, 1,200 characters in all |
+| Flux English, Flux Multilingual, Nova 3 | 50 words, 500 characters in all |
+
+With another transcriber, **Say it as** still works, and the agent's **Words** section says that the transcriber can't listen for them.
+
+If the lists hold more than the transcriber takes, the last words are left out, starting with the workspace's. The **Words** section shows how many are used. Calls aren't affected.
+
+On a Deepgram transcriber, words in scripts such as Hindi, Chinese or Japanese take up more of the limit. A long list in one of them can lose its last words even when the screen counts them all.
+
+Deepgram charges extra to listen for words. That's only on your bill if your organization uses its own Deepgram key.
+
+## Over the API
+
+- An agent's list is `vocabulary`, on [create](/api/reference/agents/createAgent), [update](/api/reference/agents/updateAgent) and its draft. It's replaced whole, and `[]` clears it.
+- A workspace's list has its own [read](/api/reference/workspaces/getWorkspaceVocabulary) and [update](/api/reference/workspaces/updateWorkspaceVocabulary), which also replaces it whole.
+- An entry is `{ "word": "WX-100", "sayAs": "W X one hundred", "boost": true, "matchCase": false }`. `boost` is **Listen for it**, and is `false` when left out. Set `sayAs`, `boost` or both.
+- A list names a word once. A repeat answers `400`. So does an entry with neither `sayAs` nor `boost`, or a word with a line break, `<` or `>`. A disabled workspace refuses the update with `409`.
+- Each model's limit is `keyterms` in the [provider catalog](/api/reference/provider-catalog/getProviderCatalog). It's `null` when the model can't listen for words, and its `billedSeparately` says whether the provider charges extra for them. A list over the limit is still saved.
+- The [MCP server](/mcp-server/tools) has the same tools. A key limited to one workspace can set an agent's words, but can't read or change the workspace's.
